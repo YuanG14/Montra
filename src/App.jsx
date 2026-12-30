@@ -4,7 +4,6 @@ import { SERVICES } from './lib/data.js';
 import { iso, today } from './lib/utils.js';
 import { cap } from './components.jsx';
 import { Overview, Cards, GuidePage } from './pages.jsx';
-import CalendarPage from './CalendarPage.jsx';
 import InsightsPage from './InsightsPage.jsx';
 import LandingPage from './LandingPage.jsx';
 import { dueSoon } from './lib/reminders.js';
@@ -15,6 +14,8 @@ async function seed() {
   const S = (n, c, days) => { const v = SERVICES.find(x => x.name === n); return { name: n, cost: c, cycle: 'monthly', nextDate: d(days), category: v.category, color: v.color, status: 'active', trial: false, notes: '' }; };
   for (const s of [S('Netflix', 549, 2), S('Spotify', 149, 5), S('YouTube Premium', 159, 9), S('iCloud+', 179, 12), S('Disney+', 369, 21), S('Canva Pro', 500, 25)]) await store.create(s);
 }
+
+const Icon = ({ children }) => <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">{children}</svg>;
 
 export default function App() {
   const [subs, setSubs] = useState([]);
@@ -28,6 +29,7 @@ export default function App() {
   const [problem, setProblem] = useState(''); // storage failure, shown until dismissed or a later save works
   const [damaged, setDamaged] = useState(null); // key of the copy kept when saved data was unreadable
   const timer = useRef();
+  const page = useRef();
 
   const refresh = async () => {
     try {
@@ -68,6 +70,16 @@ export default function App() {
     if (media && media.addEventListener) media.addEventListener('change', apply);
     return () => { if (media && media.removeEventListener) media.removeEventListener('change', apply); };
   }, [set.theme]);
+  // The wallet and the month are parts of Overview, so their links scroll to them.
+  const goTo = h => {
+    const el = document.getElementById({ '#/wallet': 'wallet', '#/calendar': 'month' }[h]);
+    if (el) el.scrollIntoView(); else window.scrollTo(0, 0);
+  };
+  useEffect(() => {
+    if (!ready || (page.current === undefined && hash !== '#/wallet')) { if (ready) page.current = hash; return; }
+    page.current = hash;
+    if (!['#top', '#features', '#how-it-works'].includes(hash)) goTo(hash);
+  }, [hash, ready]);
   const toast = m => { setMsg(m); clearTimeout(timer.current); timer.current = setTimeout(() => setMsg(''), 2200); };
   const systemDark = typeof window !== 'undefined' && window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
   const isDark = set.theme === 'dark' || ((set.theme || 'system') === 'system' && systemDark);
@@ -90,38 +102,40 @@ export default function App() {
     remind: n => change(() => store.setSettings({ remind: n }), 'Reminder timing saved')
   };
 
-  const view = !hash || ['#/home', '#top', '#features', '#how-it-works'].includes(hash) ? 'landing' : hash === '#/cards' ? 'cards' : hash === '#/guide' ? 'guide' : hash === '#/calendar' ? 'calendar' : hash === '#/insights' ? 'insights' : 'overview';
+  const view = !hash || ['#/home', '#top', '#features', '#how-it-works'].includes(hash) ? 'landing' : hash === '#/cards' ? 'cards' : hash === '#/guide' ? 'guide' : hash === '#/insights' ? 'insights' : 'overview';
   const items = dueSoon(subs, set.remind, dismissed);
   const close = () => show(null);
   if (view === 'landing') return <LandingPage />;
 
   return (
     <>
-      <div className="wrap">
-        <header className="bar">
-          <a className="logo" href="#/home"><i>M</i>Montra</a>
-          <nav className="tabs" aria-label="Main">
-            <a href="#/overview" aria-current={view === 'overview' ? 'page' : undefined}>Overview</a>
-            <a href="#/guide" aria-current={view === 'guide' ? 'page' : undefined}>Cancel guide</a>
-            <a href="#/calendar" aria-current={view === 'calendar' ? 'page' : undefined}>Calendar</a>
-            <a href="#/insights" aria-current={view === 'insights' ? 'page' : undefined}>Insights</a>
-          </nav>
-          <div className="right">
-            <button className="ib theme-toggle" onClick={toggleTheme} aria-label={`Switch to ${isDark ? 'light' : 'dark'} mode`} title={`Switch to ${isDark ? 'light' : 'dark'} mode`} aria-pressed={isDark}>
-              {isDark ? '☀' : '☾'}
-            </button>
-            <button className="ib bell" onClick={A.reminders} aria-label={`Reminders, ${items.length} due`}>
-              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M6 16V11a6 6 0 0 1 12 0v5l1.5 2h-15z" /><path d="M10 21h4" /></svg>
-              {items.length > 0 && <span className="badge">{items.length}</span>}
-            </button>
-            <button className="ib" onClick={A.settings} aria-label="Settings">&#9881;</button>
-            <button className="btn" onClick={A.add}>+ Add</button>
-          </div>
-        </header>
+      <header className="site-head">
+        <nav className="site-nav" aria-label="Main">
+          <a href="#/insights" aria-current={view === 'insights' ? 'page' : undefined}>Spending</a>
+          <a href="#/wallet" onClick={() => goTo('#/wallet')}>Wallet</a>
+          <a href="#/guide" aria-current={view === 'guide' ? 'page' : undefined}>Cancel guide</a>
+        </nav>
+        <a className="brand" href="#/overview" aria-current={view === 'overview' ? 'page' : undefined} onClick={() => goTo('#/overview')}>Montra</a>
+        <div className="head-acts">
+          <button className="ib" onClick={toggleTheme} aria-label={`Switch to ${isDark ? 'light' : 'dark'} mode`} title={`Switch to ${isDark ? 'light' : 'dark'} mode`}>
+            <Icon>{isDark ? <><circle cx="12" cy="12" r="4" /><path d="M12 3v2M12 19v2M3 12h2M19 12h2M5.6 5.6 7 7M17 17l1.4 1.4M5.6 18.4 7 17M17 7l1.4-1.4" /></> : <path d="M20 14.5A8.5 8.5 0 0 1 9.5 4a8.5 8.5 0 1 0 10.5 10.5z" />}</Icon>
+          </button>
+          <button className="ib" onClick={A.reminders} aria-label={`Reminders, ${items.length} due`} title="Reminders">
+            <Icon><path d="M6 16V11a6 6 0 0 1 12 0v5l1.5 2h-15z" /><path d="M10 21h4" /></Icon>
+            {items.length > 0 && <span className="badge">{items.length}</span>}
+          </button>
+          <button className="ib" onClick={A.settings} aria-label="Settings" title="Settings">
+            <Icon><path d="M4 8h8M18 8h2M4 16h2M12 16h8" /><circle cx="15" cy="8" r="3" /><circle cx="9" cy="16" r="3" /></Icon>
+          </button>
+          <button className="btn" onClick={A.add} aria-label="Add subscription">Add<span className="wide">&nbsp;subscription</span></button>
+        </div>
+      </header>
+      <div className="wrap notices">
         {damaged && <div className="notice" role="alert"><p><b>Your saved data couldn’t be read, so Montra started empty.</b> Nothing was erased: a copy is kept in this browser’s storage as “{damaged}”.</p><button className="btn ghost sm-btn" onClick={() => setDamaged(null)}>Dismiss</button></div>}
         {problem && !dlg && <div className="notice" role="alert"><p>{problem}</p><button className="btn ghost sm-btn" onClick={() => setProblem('')}>Dismiss</button></div>}
-        <main>{ready && (view === 'cards' ? <Cards subs={subs} set={set} f={f} setF={setF} A={A} /> : view === 'guide' ? <GuidePage subs={subs} A={A} /> : view === 'calendar' ? <CalendarPage subs={subs} set={set} A={A} /> : view === 'insights' ? <InsightsPage subs={subs} set={set} A={A} /> : <Overview subs={subs} set={set} A={A} />)}</main>
       </div>
+      <main className={view === 'overview' ? undefined : 'wrap'}>{ready && (view === 'cards' ? <Cards subs={subs} set={set} f={f} setF={setF} A={A} /> : view === 'guide' ? <GuidePage subs={subs} A={A} /> : view === 'insights' ? <InsightsPage subs={subs} set={set} A={A} /> : <Overview subs={subs} set={set} A={A} />)}</main>
+      <footer className="site-foot"><b>Montra</b><span>Your data stays in this browser.</span><span>Logos are trademarks of their owners.</span><a href="#/home">About Montra</a></footer>
       {dlg && dlg.t === 'form' && <FormDialog key={dlg.id || 'new'} sub={dlg.id ? subs.find(s => s.id === dlg.id) : null} onSave={A.save} onClose={close} problem={problem} />}
       {dlg && dlg.t === 'settings' && <SettingsDialog set={set} onSave={A.saveSettings} onClose={close} problem={problem} />}
       {dlg && dlg.t === 'reminders' && <RemindersDialog items={items} remind={set.remind} cur={set.currency} A={A} onClose={close} problem={problem} />}

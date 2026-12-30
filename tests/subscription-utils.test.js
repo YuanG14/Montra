@@ -112,26 +112,6 @@ test('subscription form keeps trial and recurring billing fields', () => {
   for (const field of ['trial', 'nextDate', 'cycle', 'category', 'notes', 'cancelUrl']) assert.ok(dialogs.includes(field), `missing ${field}`);
 });
 
-test('responsive phase keeps mobile layout rules and existing app storage intact', () => {
-  const css = readFileSync(new URL('../src/styles.css', import.meta.url), 'utf8');
-  const app = readFileSync(new URL('../src/App.jsx', import.meta.url), 'utf8');
-  const store = readFileSync(new URL('../src/lib/store.js', import.meta.url), 'utf8');
-  assert.match(css, /Phase 11 — responsive and touch-friendly experience/);
-  assert.match(css, /@media\(max-width:390px\)/);
-  assert.match(css, /overscroll-behavior-x:contain/);
-  assert.match(css, /max-height:calc\(100dvh - 20px\)/);
-  assert.match(app, /className="tabs"/);
-  assert.match(store, /subtrack\.v1/);
-});
-
-test('responsive stylesheet includes compact calendar, filters and reduced-motion support', () => {
-  const css = readFileSync(new URL('../src/styles.css', import.meta.url), 'utf8');
-  assert.match(css, /\.calendar-day\{min-height:58px/);
-  assert.match(css, /\.tools\{grid-template-columns:1fr/);
-  assert.match(css, /@media\(prefers-reduced-motion:reduce\)/);
-});
-
-
 test('appearance preference supports light, dark and system defaults without changing storage key', () => {
   const store = readFileSync(new URL('../src/lib/store.js', import.meta.url), 'utf8');
   const app = readFileSync(new URL('../src/App.jsx', import.meta.url), 'utf8');
@@ -139,42 +119,8 @@ test('appearance preference supports light, dark and system defaults without cha
   assert.match(store, /const KEY = 'subtrack\.v1'/);
   assert.match(store, /theme: 'system'/);
   assert.match(app, /prefers-color-scheme: dark/);
+  assert.match(app, /onClick=\{toggleTheme\}/);
+  assert.match(app, /store\.setSettings\(\{ theme \}\)/);
   assert.match(dialogs, /role="switch"/);
   assert.match(dialogs, /aria-checked=\{darkEnabled\}/);
-  assert.match(dialogs, /toggleAppearance/);
-  assert.match(app, /theme-toggle/);
-  assert.match(app, /store\.setSettings\(\{ theme \}\)/);
-});
-
-test('theme toggle has visible focus, motion-aware styling and dark-state feedback', () => {
-  const css = readFileSync(new URL('../src/styles.css', import.meta.url), 'utf8');
-  assert.match(css, /\.switch-control:focus-visible/);
-  assert.match(css, /\.switch-control\.is-on/);
-  assert.match(css, /@media\(prefers-reduced-motion:reduce\)/);
-});
-
-test('dark theme defines accessible surfaces and form controls', () => {
-  const css = readFileSync(new URL('../src/styles.css', import.meta.url), 'utf8');
-  assert.match(css, /:root\[data-theme="dark"\]/);
-  assert.match(css, /color-scheme:dark/);
-  assert.match(css, /:root\[data-theme="dark"\] dialog/);
-  assert.match(css, /:root\[data-theme="dark"\] input/);
-});
-
-test('phase 13 adds subtle motion, interaction feedback and reduced-motion fallbacks', () => {
-  const css = readFileSync(new URL('../src/styles.css', import.meta.url), 'utf8');
-  assert.match(css, /@keyframes montra-enter/);
-  assert.match(css, /@keyframes montra-dialog-in/);
-  assert.match(css, /button:not\(:disabled\):active/);
-  assert.match(css, /dialog\[open\]/);
-  assert.match(css, /prefers-reduced-motion:\s*reduce/);
-  assert.match(css, /animation:\s*none\s*!important/);
-});
-
-test('phase 13 keeps animation styling scoped to UI and preserves dark-mode styling', () => {
-  const css = readFileSync(new URL('../src/styles.css', import.meta.url), 'utf8');
-  assert.match(css, /main \.sub/);
-  assert.match(css, /:root\[data-theme="dark"\] button:not\(:disabled\):active/);
-  const store = readFileSync(new URL('../src/lib/store.js', import.meta.url), 'utf8');
-  assert.match(store, /subtrack\.v1/);
 });

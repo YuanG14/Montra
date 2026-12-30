@@ -1,6 +1,7 @@
 import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { money, fmt, monthly, r2 } from './lib/utils.js';
 import { simulateYearly } from './lib/insights.js';
+import { count } from './lib/month.js';
 import { CYC, Tile, info } from './components.jsx';
 
 // Card backgrounds: hand-picked shades for some brand colours, otherwise the
@@ -135,11 +136,11 @@ export default function Wallet({ subs, cur, A }) {
   const closeWait = open ? 0 : 380; // cards return before the cover shuts
 
   return (
-    <section className="panel wallet-panel" aria-label="Your wallet" onKeyDown={onKey}>
+    <section id="wallet" className="leaf wallet-panel" aria-label="Your wallet" onKeyDown={onKey}>
       <div className="wallet-head">
-        <div><h2>Your wallet</h2><p className="mu sm">{n} {n === 1 ? 'card' : 'cards'}, {money(total, cur)} a month</p></div>
+        <div><h2 className="big">Your wallet, {count(n, 'card').toLowerCase()}</h2><p>{money(total, cur)} a month in all.</p></div>
         {open && total > 0 && <button ref={simButton} className="btn ghost sim-start" aria-pressed={!!off} onClick={off ? endSim : startSim}>Simulate savings</button>}
-        <a className="text-action" href="#/cards">Manage all →</a>
+        <a className="text-action" href="#/cards">Manage all</a>
       </div>
 
       <div ref={stage} className={`wallet-stage ${open ? 'is-open' : 'is-closed'}`} style={{ height: L ? L.h : 320, '--close-wait': closeWait + 'ms' }}>

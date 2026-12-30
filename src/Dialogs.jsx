@@ -39,7 +39,6 @@ export function FormDialog({ sub, onSave, onClose, problem }) {
       <form className="subscription-form" onSubmit={submit}>
         <div className="dialog-heading">
           <div className="dialog-heading-copy">
-            <span className="dialog-eyebrow">SUBSCRIPTION DETAILS</span>
             <h2>{sub ? 'Edit subscription' : 'Add a subscription'}</h2>
             <p className="mu sm">{sub ? 'Update the details you want Montra to track.' : 'Keep the price and renewal date in one place.'}</p>
           </div>
@@ -136,6 +135,10 @@ export function RemindersDialog({ items, remind, cur, A, onClose, problem }) {
             ))}
           </ul>
         ) : <p className="mu" style={{ margin: '12px 0' }}>All clear. Nothing is due in the next {remind} day{remind > 1 ? 's' : ''}.</p>}
+        <label>Remind me
+          <select value={remind} onChange={e => A.remind(+e.target.value)}>{[1, 3, 7].map(n => <option key={n} value={n}>{n} day{n > 1 ? 's' : ''} before renewal</option>)}</select>
+        </label>
+        <p className="mu sm">Free trials and yearly plans get at least 7 days.</p>
         <div className="acts"><button className="btn" onClick={onClose}>Close</button></div>
       </div>
     </Modal>

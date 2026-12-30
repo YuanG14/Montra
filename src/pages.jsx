@@ -1,16 +1,20 @@
 import { useState } from 'react';
-import { money, r2, monthly, yearly, nextRenewal } from './lib/utils.js';
+import { money, r2, monthly, nextRenewal } from './lib/utils.js';
 import { CATEGORIES, SERVICES } from './lib/data.js';
-import { SubCard, AddTile, Pill, Tile, CYCW, info } from './components.jsx';
+import { buildInsights } from './lib/insights.js';
+import { longDay } from './lib/month.js';
+import { guideFor, safeUrl, GENERIC } from './lib/cancel.js';
+import { SubCard, AddTile, Tile, info } from './components.jsx';
+import Month from './Month.jsx';
 import Wallet from './Wallet.jsx';
 
 function tip(act, cur) {
   const g = {};
   act.forEach(s => (g[s.category] = g[s.category] || []).push(s));
   const best = Object.entries(g).filter(([c, l]) => l.length > 1 && c !== 'Other').sort((a, b) => b[1].length - a[1].length)[0];
-  if (!best) return { t: 'Nothing overlaps', p: 'None of your active subscriptions share a category.' };
+  if (!best) return 'None of your active subscriptions share a category.';
   const l = best[1].slice().sort((a, b) => monthly(a) - monthly(b));
-  return { t: `${l[0].name} and ${l[1].name} overlap`, p: `You have ${l.length} ${best[0].toLowerCase()} subscriptions. Cancelling the cheapest, ${l[0].name}, could save ${money(r2(monthly(l[0])), cur)} a month.` };
+  return `You have ${l.length} ${best[0].toLowerCase()} subscriptions. Cancelling the cheapest, ${l[0].name}, could save ${money(r2(monthly(l[0])), cur)} a month.`;
 }
 
 export function Overview({ subs, set, A }) {
@@ -25,95 +29,57 @@ export function Overview({ subs, set, A }) {
     );
   }
   const act = subs.filter(s => s.status === 'active');
-  const m = r2(act.reduce((a, s) => a + monthly(s), 0)), b = set.budget;
-  const up = act.map(s => ({ s, ...info(s) })).sort((a, c) => a.d - c.d);
-  const week = up.filter(x => x.days <= 7).length;
-  const pct = b > 0 ? Math.min(100, Math.round(m / b * 100)) : 0, over = b > 0 && m > b;
-  const t = tip(act, cur);
+  const upcoming = act.map(s => ({ s, ...info(s) })).sort((a, c) => a.d - c.d);
   return (
     <>
-      <div className="dashboard-heading">
+      <Month subs={subs} cur={cur} upcoming={upcoming} A={A} />
+      {act.length > 0 && <Spending subs={subs} set={set} act={act} A={A} />}
+      <Wallet subs={subs} cur={cur} A={A} />
+      {act.length > 0 && <Leaving {...upcoming[0]} />}
+    </>
+  );
+}
+
+function Spending({ subs, set, act, A }) {
+  const cur = set.currency, x = buildInsights(subs, set.budget);
+  return (
+    <section className="band" aria-label="Spending">
+      <div className="leaf">
         <div>
-          <p className="dashboard-kicker">YOUR SUBSCRIPTION SPACE</p>
-          <h1 className="dashboard-title">Overview</h1>
-          <p className="mu">A clear picture of what you pay for and what’s coming next.</p>
+          <h2 className="big">A year of these comes to {money(x.yearlyTotal, cur)}</h2>
+          <p>{tip(act, cur)}</p>
+          {x.budget > 0
+            ? <p>You use {x.budgetPercent}% of your {money(x.budget, cur)} monthly budget, {x.budgetRemaining < 0 ? <b className="bad">{money(-x.budgetRemaining, cur)} over</b> : <>with {money(x.budgetRemaining, cur)} left</>}.</p>
+            : <p>You have no monthly budget yet. <button className="text-action" onClick={A.settings}>Set a budget</button></p>}
         </div>
-        <span className="dashboard-date">{new Date().toLocaleDateString('en-US', { weekday: 'long', month: 'long', day: 'numeric', year: 'numeric' })}</span>
+        <div>
+          <dl className="sums">
+            {x.categories.map(c => <div key={c.name}><dt>{c.name}</dt><dd>{money(c.monthly, cur)}</dd></div>)}
+            <div><dt>Each month</dt><dd>{money(x.monthlyTotal, cur)}</dd></div>
+          </dl>
+          <a className="text-action" href="#/insights">See all spending</a>
+        </div>
       </div>
-      <section className="hero dashboard-hero">
-        <div className="spend-summary">
-          <p className="mu">Estimated monthly spend</p>
-          <h1>{money(m, cur)}</h1>
-          <div className="chips2">
-            <span className="pill pur">{money(r2(act.reduce((a, s) => a + yearly(s), 0)), cur)} yearly equivalent</span>
-            {week > 0 && <span className="pill red">{week} due this week</span>}
+    </section>
+  );
+}
+
+// Cancel steps for the subscription that renews next.
+function Leaving({ s, d }) {
+  const guide = guideFor(s.name), url = safeUrl(s.cancelUrl) || (guide && guide.url);
+  return (
+    <section className="leaving" aria-label="Cancel guide">
+      <div className="leaf">
+        <div><h2 className="big">Cancelling {s.name}</h2><p>It renews next, on {longDay(d)}. {guide ? 'Menus change, so a step may look different.' : 'There is no guide for it yet, so these are the usual steps.'}</p></div>
+        <div>
+          <ol>{(guide ? guide.steps : GENERIC).map(t => <li key={t}>{t}</li>)}</ol>
+          <div className="acts">
+            {url && <a className="btn" href={url} target="_blank" rel="noopener noreferrer">Open account page</a>}
+            <a className="text-action" href="#/guide">Steps for other services</a>
           </div>
         </div>
-        <div className="panel">
-          {b > 0 ? (
-            <div className="ring">
-              <svg viewBox="0 0 120 120" width="120" height="120" role="img" aria-label={`${pct}% of monthly budget used`}>
-                <g transform="rotate(-90 60 60)" fill="none" strokeWidth="12" strokeLinecap="round">
-                  <circle cx="60" cy="60" r="48" stroke="var(--acs)" />
-                  <circle cx="60" cy="60" r="48" stroke={over ? '#D6334A' : 'var(--ac)'} strokeDasharray={`${(pct * 3.016).toFixed(1)} 301.6`} />
-                </g>
-                <text x="60" y="68" textAnchor="middle" fontSize="24" fontWeight="700" fill="currentColor">{pct}%</text>
-              </svg>
-              <div>
-                <b>Monthly budget</b>
-                <div className="big2">{money(m, cur)} <span className="mu">of {money(b, cur)}</span></div>
-                <div className={over ? 'bad' : 'good'}>{over ? 'Over budget' : 'On track'}</div>
-              </div>
-            </div>
-          ) : (
-            <div><b>Monthly budget</b><p className="mu">Set a limit to see how much of it your subscriptions use.</p><button className="btn ghost" onClick={A.settings}>Set a budget</button></div>
-          )}
-        </div>
-      </section>
-      <Wallet subs={subs} cur={cur} A={A} />
-      <section className="dashboard-stats" aria-label="Subscription summary">
-        <article className="dashboard-stat">
-          <span className="stat-icon">↗</span>
-          <div><p className="mu">Active subscriptions</p><strong>{act.length}</strong><small>Currently being tracked</small></div>
-        </article>
-        <article className="dashboard-stat">
-          <span className="stat-icon">◷</span>
-          <div><p className="mu">Renewing in 30 days</p><strong>{up.filter(x => x.days <= 30).length}</strong><small>Upcoming charges</small></div>
-        </article>
-        <article className="dashboard-stat">
-          <span className="stat-icon">Ⅱ</span>
-          <div><p className="mu">Paused</p><strong>{subs.filter(s => s.status === 'paused').length}</strong><small>Not included in spend</small></div>
-        </article>
-      </section>
-      <div className="two dashboard-lower">
-        <section className="panel renewal-panel">
-          <div className="panel-heading"><div><h2>Upcoming renewals</h2><p className="mu sm">Your next scheduled subscription charges</p></div><a href="#/calendar" className="text-action">Open calendar</a></div>
-          {up.length ? (
-            <ul className="tl">
-              {up.slice(0, 4).map(x => (
-                <li key={x.s.id}>
-                  <span className="dt"><small>{x.d.toLocaleDateString('en-US', { month: 'short' })}</small><b>{x.d.getDate()}</b></span>
-                  <i className="dot" />
-                  <span><b>{x.s.name}</b><br /><small className="mu">{money(x.s.cost, cur)} / {CYCW[x.s.cycle]}</small></span>
-                  <Pill days={x.days} />
-                </li>
-              ))}
-            </ul>
-          ) : <p className="mu">No upcoming renewals.</p>}
-        </section>
-        <div className="stack">
-          <section className="panel tip"><b>Smart tip</b><h3>{t.t}</h3><p>{t.p}</p></section>
-          <section className="panel">
-            <label className="inl">Remind me
-              <select value={set.remind} onChange={e => A.remind(+e.target.value)}>
-                {[1, 3, 7].map(n => <option key={n} value={n}>{n} day{n > 1 ? 's' : ''} before</option>)}
-              </select>
-            </label>
-            <p className="mu sm">Due renewals show under the bell at the top. Free trials and yearly plans get at least 7 days.</p>
-          </section>
-        </div>
       </div>
-    </>
+    </section>
   );
 }
 
