@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { money, r2, monthly, nextRenewal } from './lib/utils.js';
 import { CATEGORIES, SERVICES } from './lib/data.js';
 import { SubCard, AddTile, Pill, Tile, CYCW, info } from './components.jsx';
+import Wallet from './Wallet.jsx';
 
 function tip(act, cur) {
   const g = {};
@@ -69,6 +70,7 @@ export function Overview({ subs, set, A }) {
           )}
         </div>
       </section>
+      <Wallet subs={subs} cur={cur} A={A} />
       <section className="dashboard-stats" aria-label="Subscription summary">
         <article className="dashboard-stat">
           <span className="stat-icon">↗</span>
@@ -83,8 +85,6 @@ export function Overview({ subs, set, A }) {
           <div><p className="mu">Paused</p><strong>{subs.filter(s => s.status === 'paused').length}</strong><small>Not included in spend</small></div>
         </article>
       </section>
-      <div className="sec dashboard-section-title"><div><h2>Your subscriptions</h2><p className="mu sm">The next services scheduled to renew</p></div><a className="mu" href="#/cards">View all →</a></div>
-      <div className="grid">{up.slice(0, 5).map(x => <SubCard key={x.s.id} s={x.s} cur={cur} A={A} />)}<AddTile A={A} /></div>
       <div className="two dashboard-lower">
         <section className="panel renewal-panel">
           <div className="panel-heading"><div><h2>Upcoming renewals</h2><p className="mu sm">Your next scheduled subscription charges</p></div><a href="#/calendar" className="text-action">Open calendar</a></div>
@@ -125,7 +125,8 @@ export function Cards({ subs, set, f, setF, A }) {
   const on = key => e => setF({ ...f, [key]: e.target.value });
   return (
     <>
-      <div className="sec"><h1 className="h1s">Cards</h1></div>
+      <a className="text-action" href="#/overview">← Overview</a>
+      <div className="sec"><h1 className="h1s">All subscriptions</h1></div>
       <div className="tools">
         <input type="search" placeholder="Search subscriptions" aria-label="Search subscriptions" value={f.q} onChange={on('q')} />
         <select aria-label="Status" value={f.status} onChange={on('status')}>

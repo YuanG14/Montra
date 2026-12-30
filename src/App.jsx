@@ -80,7 +80,6 @@ export default function App() {
           <a className="logo" href="#/home"><i>M</i>Montra</a>
           <nav className="tabs" aria-label="Main">
             <a href="#/overview" aria-current={view === 'overview' ? 'page' : undefined}>Overview</a>
-            <a href="#/cards" aria-current={view === 'cards' ? 'page' : undefined}>Cards</a>
             <a href="#/guide" aria-current={view === 'guide' ? 'page' : undefined}>Cancel guide</a>
             <a href="#/calendar" aria-current={view === 'calendar' ? 'page' : undefined}>Calendar</a>
             <a href="#/insights" aria-current={view === 'insights' ? 'page' : undefined}>Insights</a>

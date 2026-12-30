@@ -21,7 +21,8 @@ Run core utility tests: `npm test`
 - Shared UI design system with semantic color, spacing, radius and shadow tokens; consistent controls, cards, dialogs, focus states and responsive refinements.
 
 - Overview: monthly and yearly subscription totals, budget ring, upcoming renewals and overlap tip.
-- Cards: search, filter, sort, add, edit, pause, cancel and delete subscriptions.
+- Wallet on the Overview page: opens to deal out your active and paused subscriptions as cards; select one to edit, pause or see how to cancel.
+- All subscriptions (Overview → Manage all): search, filter, sort, add, edit, pause, cancel and delete subscriptions.
 - Cancel guide: cancellation guidance for popular services.
 - Calendar: monthly renewal calendar, selected-day details and upcoming renewal list.
 - Insights: monthly and annual recurring-spend estimates, category breakdown, budget usage, highest recurring costs and billing-frequency mix.
@@ -35,7 +36,8 @@ Existing subscription data remains under the original localStorage key `subtrack
 ## Project structure
 
 - `src/App.jsx`: app shell and navigation.
-- `src/pages.jsx`: Overview, Cards and Cancel Guide.
+- `src/pages.jsx`: Overview, All subscriptions and Cancel Guide.
+- `src/Wallet.jsx`: the Overview wallet and its opening animation.
 - `src/CalendarPage.jsx`: monthly renewal calendar and selected-day details.
 - `src/InsightsPage.jsx`: recurring-spend insights and category analytics.
 - `src/lib/insights.js`: pure calculations for spending summaries and breakdowns.
