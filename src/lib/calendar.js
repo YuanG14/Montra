@@ -1,11 +1,9 @@
 import { addCycle, iso, parse } from './utils.js';
 
-// Return every active subscription renewal that falls inside a local calendar month.
+// Return every active subscription renewal from `start` up to, but not including, `end`.
 // Dates are calculated from the saved billing anchor, not from the current date,
 // so users can inspect both previous and future months.
-export function renewalsInMonth(subs, year, month) {
-  const start = new Date(year, month, 1);
-  const end = new Date(year, month + 1, 1);
+function renewalsBetween(subs, start, end) {
   const events = [];
 
   for (const sub of subs) {
@@ -29,6 +27,14 @@ export function renewalsInMonth(subs, year, month) {
   }
 
   return events.sort((a, b) => a.date - b.date || a.sub.name.localeCompare(b.sub.name));
+}
+
+export const renewalsInMonth = (subs, year, month) => renewalsBetween(subs, new Date(year, month, 1), new Date(year, month + 1, 1));
+
+// Renewals on every day `monthGrid` shows, including the days of the months either side.
+export function renewalsInGrid(subs, year, month) {
+  const start = monthGrid(year, month)[0].date;
+  return renewalsBetween(subs, start, new Date(start.getFullYear(), start.getMonth(), start.getDate() + 42));
 }
 
 export function monthGrid(year, month) {

@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
-import { store } from './lib/store.js';
+import { store, attempt } from './lib/store.js';
 import { SERVICES } from './lib/data.js';
 import { iso, today } from './lib/utils.js';
 import { cap } from './components.jsx';
@@ -25,9 +25,30 @@ export default function App() {
   const [f, setF] = useState({ q: '', status: 'active', cat: 'all', sort: 'next' });
   const [dlg, setDlg] = useState(null);
   const [msg, setMsg] = useState('');
+  const [problem, setProblem] = useState(''); // storage failure, shown until dismissed or a later save works
+  const [damaged, setDamaged] = useState(null); // key of the copy kept when saved data was unreadable
   const timer = useRef();
 
-  const refresh = async () => { setSubs(await store.list()); setSet(await store.settings()); setDismissed(await store.dismissed()); setReady(true); };
+  const refresh = async () => {
+    try {
+      setSubs(await store.list()); setSet(await store.settings()); setDismissed(await store.dismissed());
+      const key = await store.damaged();
+      if (key) setDamaged(key);
+    } catch (e) {
+      console.error(e);
+      setProblem("Montra can't use this browser's storage. It may be full or blocked, so changes may not be saved.");
+    }
+    setReady(true);
+  };
+  // Runs a change, reloads, and reports whether it was saved.
+  const change = async (fn, done) => {
+    const failed = await attempt(fn);
+    setProblem('');
+    await refresh();
+    if (failed) setProblem(failed); else if (done) toast(done);
+    return !failed;
+  };
+  const show = d => { setProblem(''); setDlg(d); };
   useEffect(() => {
     refresh();
     const h = () => setHash(location.hash);
@@ -50,27 +71,28 @@ export default function App() {
   const toast = m => { setMsg(m); clearTimeout(timer.current); timer.current = setTimeout(() => setMsg(''), 2200); };
   const systemDark = typeof window !== 'undefined' && window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
   const isDark = set.theme === 'dark' || ((set.theme || 'system') === 'system' && systemDark);
-  const toggleTheme = async () => { const theme = isDark ? 'light' : 'dark'; await store.setSettings({ theme }); await refresh(); toast(`${theme === 'dark' ? 'Dark' : 'Light'} mode enabled`); };
+  const toggleTheme = () => { const theme = isDark ? 'light' : 'dark'; return change(() => store.setSettings({ theme }), `${theme === 'dark' ? 'Dark' : 'Light'} mode enabled`); };
 
   const A = {
-    add: () => setDlg({ t: 'form' }),
-    edit: id => setDlg({ t: 'form', id }),
-    settings: () => setDlg({ t: 'settings' }),
-    reminders: () => setDlg({ t: 'reminders' }),
-    cancel: id => setDlg({ t: 'cancel', id }),
-    guide: name => setDlg({ t: 'cancel', name }),
-    dismiss: async key => { await store.dismiss(key); await refresh(); },
-    save: async (p, id) => { if (id) await store.update(id, p); else await store.create({ ...p, status: 'active' }); setDlg(null); await refresh(); toast(id ? 'Changes saved' : 'Subscription added'); },
-    status: async (id, to) => { await store.update(id, { status: to }); await refresh(); toast(to === 'active' ? 'Back to active' : cap(to)); },
-    del: async id => { if (!confirm('Delete this subscription? This cannot be undone.')) return; await store.remove(id); await refresh(); toast('Subscription deleted'); },
-    seed: async () => { await seed(); await refresh(); },
-    saveSettings: async p => { await store.setSettings(p); setDlg(null); await refresh(); toast('Settings saved'); },
-    remind: async n => { await store.setSettings({ remind: n }); await refresh(); toast('Reminder timing saved'); }
+    add: () => show({ t: 'form' }),
+    edit: id => show({ t: 'form', id }),
+    settings: () => show({ t: 'settings' }),
+    reminders: () => show({ t: 'reminders' }),
+    cancel: id => show({ t: 'cancel', id }),
+    guide: name => show({ t: 'cancel', name }),
+    dismiss: key => change(() => store.dismiss(key)),
+    // Dialogs stay open when a save fails, so nothing typed is lost.
+    save: async (p, id) => { if (await change(() => id ? store.update(id, p) : store.create({ ...p, status: 'active' }), id ? 'Changes saved' : 'Subscription added')) setDlg(null); },
+    status: (id, to) => change(() => store.update(id, { status: to }), to === 'active' ? 'Back to active' : cap(to)),
+    del: id => { if (confirm('Delete this subscription? This cannot be undone.')) return change(() => store.remove(id), 'Subscription deleted'); },
+    seed: () => change(seed),
+    saveSettings: async p => { if (await change(() => store.setSettings(p), 'Settings saved')) setDlg(null); },
+    remind: n => change(() => store.setSettings({ remind: n }), 'Reminder timing saved')
   };
 
   const view = !hash || ['#/home', '#top', '#features', '#how-it-works'].includes(hash) ? 'landing' : hash === '#/cards' ? 'cards' : hash === '#/guide' ? 'guide' : hash === '#/calendar' ? 'calendar' : hash === '#/insights' ? 'insights' : 'overview';
   const items = dueSoon(subs, set.remind, dismissed);
-  const close = () => setDlg(null);
+  const close = () => show(null);
   if (view === 'landing') return <LandingPage />;
 
   return (
@@ -96,12 +118,14 @@ export default function App() {
             <button className="btn" onClick={A.add}>+ Add</button>
           </div>
         </header>
+        {damaged && <div className="notice" role="alert"><p><b>Your saved data couldn’t be read, so Montra started empty.</b> Nothing was erased: a copy is kept in this browser’s storage as “{damaged}”.</p><button className="btn ghost sm-btn" onClick={() => setDamaged(null)}>Dismiss</button></div>}
+        {problem && !dlg && <div className="notice" role="alert"><p>{problem}</p><button className="btn ghost sm-btn" onClick={() => setProblem('')}>Dismiss</button></div>}
         <main>{ready && (view === 'cards' ? <Cards subs={subs} set={set} f={f} setF={setF} A={A} /> : view === 'guide' ? <GuidePage subs={subs} A={A} /> : view === 'calendar' ? <CalendarPage subs={subs} set={set} A={A} /> : view === 'insights' ? <InsightsPage subs={subs} set={set} A={A} /> : <Overview subs={subs} set={set} A={A} />)}</main>
       </div>
-      {dlg && dlg.t === 'form' && <FormDialog key={dlg.id || 'new'} sub={dlg.id ? subs.find(s => s.id === dlg.id) : null} onSave={A.save} onClose={close} />}
-      {dlg && dlg.t === 'settings' && <SettingsDialog set={set} onSave={A.saveSettings} onClose={close} />}
-      {dlg && dlg.t === 'reminders' && <RemindersDialog items={items} remind={set.remind} cur={set.currency} A={A} onClose={close} />}
-      {dlg && dlg.t === 'cancel' && <CancelDialog key={dlg.id || dlg.name} sub={dlg.id ? subs.find(s => s.id === dlg.id) : null} name={dlg.name} A={A} onClose={close} />}
+      {dlg && dlg.t === 'form' && <FormDialog key={dlg.id || 'new'} sub={dlg.id ? subs.find(s => s.id === dlg.id) : null} onSave={A.save} onClose={close} problem={problem} />}
+      {dlg && dlg.t === 'settings' && <SettingsDialog set={set} onSave={A.saveSettings} onClose={close} problem={problem} />}
+      {dlg && dlg.t === 'reminders' && <RemindersDialog items={items} remind={set.remind} cur={set.currency} A={A} onClose={close} problem={problem} />}
+      {dlg && dlg.t === 'cancel' && <CancelDialog key={dlg.id || dlg.name} sub={dlg.id ? subs.find(s => s.id === dlg.id) : null} name={dlg.name} A={A} onClose={close} problem={problem} />}
       <div id="toast" className={msg ? 'on' : ''} role="status" aria-live="polite">{msg}</div>
     </>
   );

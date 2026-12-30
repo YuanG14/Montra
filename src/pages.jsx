@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { money, r2, monthly, nextRenewal } from './lib/utils.js';
+import { money, r2, monthly, yearly, nextRenewal } from './lib/utils.js';
 import { CATEGORIES, SERVICES } from './lib/data.js';
 import { SubCard, AddTile, Pill, Tile, CYCW, info } from './components.jsx';
 import Wallet from './Wallet.jsx';
@@ -45,7 +45,7 @@ export function Overview({ subs, set, A }) {
           <p className="mu">Estimated monthly spend</p>
           <h1>{money(m, cur)}</h1>
           <div className="chips2">
-            <span className="pill pur">{money(r2(m * 12), cur)} yearly equivalent</span>
+            <span className="pill pur">{money(r2(act.reduce((a, s) => a + yearly(s), 0)), cur)} yearly equivalent</span>
             {week > 0 && <span className="pill red">{week} due this week</span>}
           </div>
         </div>

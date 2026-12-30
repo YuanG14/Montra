@@ -21,6 +21,9 @@ const ST = {};
   };
   ST.daysUntil = d => Math.round((d - ST.today()) / 864e5);
   ST.monthly = s => s.cost * ({ weekly: 52 / 12, monthly: 1, yearly: 1 / 12 }[s.cycle] || 1);
+  ST.yearly = s => s.cost * ({ weekly: 52, monthly: 12, yearly: 1 }[s.cycle] || 12);
+  // A trial ends on its saved date; every renewal after that is a normal paid one
+  ST.onTrial = s => !!s.trial && ST.parse(s.nextDate) >= ST.today();
   ST.r2 = n => Math.round(n * 100) / 100;
   ST.money = (n, cur) => {
     const f = Number.isInteger(n) ? 0 : 2;
@@ -38,4 +41,4 @@ const ST = {};
     return (r * 299 + g * 587 + b * 114) / 1000 > 150 ? '#111' : '#fff';
   };
 }
-export const { iso, parse, today, addCycle, nextRenewal, daysUntil, monthly, r2, money, fmt, slug, ink } = ST;
+export const { iso, parse, today, addCycle, nextRenewal, daysUntil, monthly, yearly, onTrial, r2, money, fmt, slug, ink } = ST;

@@ -10,10 +10,10 @@ A subscription tracking website where users can view all their subscriptions in 
 
 The wallet, savings simulator, leather look, new card design and logos are all built and working.
 
-- 28 of 28 tests pass and the production build succeeds.
+- Audit findings 1 to 5 are fixed, each with a test, and checked in the browser on desktop in dark mode. 37 of 37 tests pass and the production build succeeds.
 - Checked in the browser at desktop and phone sizes. The wallet and the new card design were also checked in dark mode at both sizes.
-- Branch: `main`. Committed: the wallet (`b0f8823`), the savings simulator (`d71e8b2`), and the leather look, new cards and logos (`9ac7cc9`). The logo credit and dark-mode button contrast are in `7002fa5`. Not committed yet: the Insights dark colours (`src/styles.css`) and this file.
-- Everything up to `7002fa5` is pushed. Do not commit or push without the user's go-ahead.
+- Branch: `main`. Everything up to `fd83523` is committed and pushed, including the Insights dark colours and the audit file. **Not committed:** the fixes for findings 1 to 5 and this update. Do not commit or push without the user's go-ahead.
+- **Redesign waiting for a choice.** The user said the main pages look like an app, not a website, and asked for three variations to choose from. They are in a private artifact: https://claude.ai/artifact/684F98iVRFPWJeCZob2NjF (slug `2979e614-8948-4c2e-81a1-b86f22c9950e`, made from the Design type, files under `project/`). No app code has been changed for this.
 
 ## 3. Files being worked on
 
@@ -23,6 +23,8 @@ The wallet, savings simulator, leather look, new card design and logos are all b
 | `src/styles.css` | Wallet styles are the last block, starting at the comment "Wallet on the Overview page" |
 | `src/lib/insights.js` | `simulateYearly(subs, offIds)`, the simulator maths |
 | `tests/savings-simulator.test.js` | Tests for that maths |
+| `tests/audit-fixes.test.js` | Tests for audit findings 1 to 5 |
+| `src/lib/store.js` | Saved data, the damaged-data copy, and `attempt()` for failed saves |
 | `src/pages.jsx` | `Overview` shows `<Wallet>`; `Cards` is the "All subscriptions" page |
 | `src/App.jsx` | Routes and navigation |
 | `src/components.jsx` | `Tile` loads `/logos/<slug>.svg` and falls back to the first letter |
@@ -40,10 +42,16 @@ The wallet, savings simulator, leather look, new card design and logos are all b
 7. **Logo credit:** the HBO Max credit (selfh.st/icons, CC BY 4.0) is shown at the bottom of the Cancel guide. Keep it while that logo is used.
 8. **Dark-mode contrast:** the dark accent (`#A18AFF`) is light, so anything filled with it uses dark text `#17141F` (buttons, logo M, today on the calendar, the Insights switch). Contrast is 6.6:1.
 9. **Insights in dark mode:** the period switch, bars, ranking numbers and Billing frequency note now have dark colours. All text on that page passes 4.5:1 in dark mode.
+10. **Audit findings 1 to 5:**
+    - Unreadable saved data is copied to `subtrack.v1.damaged` (then `-2`, `-3`) before anything overwrites it, and a notice tells the user. If the copy cannot be made, saving is refused.
+    - Failed saves show a message on the page, or inside the open dialog, which stays open with what was typed. All changes in `src/App.jsx` go through `change()`.
+    - Yearly figures use `yearly()` in `src/lib/utils.js` and round only at the end. One older test expected the wrong total (8199.96) and now expects 8200.
+    - `onTrial()` decides whether a trial is still running: it ends after its saved date. Editing an ended trial opens with the box unticked.
+    - The calendar grid uses `renewalsInGrid()`, so days of the months either side show their renewals.
 
 ## 5. What failed
 
-No change made so far has failed, but the audit found existing bugs (see section 6). Things that cost time:
+No change made so far has failed. Things that cost time:
 
 - Python is not installed. Use Node for scripted edits.
 - Source files can have CRLF line endings, so normalise them before matching text in a script.
@@ -54,9 +62,9 @@ No change made so far has failed, but the audit found existing bugs (see section
 
 ## 6. What comes next
 
-1. The user asked for their skills to be run on the project. The result is `anti-slop/audit-001-2026-12-30.md`: 19 numbered findings, nothing fixed yet. Read it, then ask which numbers to fix. **Do not fix any number the user has not approved.** Recommended first: 1 to 5 (saved data, yearly totals, trials, calendar), then 6 to 12 (readability and phone use).
-2. Ask whether to commit the Insights dark colours, this file and the audit file.
-3. Findings 1, 3, 4 and 5 are real bugs, reproduced against the code. Add a test with each fix.
+1. Ask which redesign the user wants: A, B, C or a mix. **Build nothing until they choose.** Then read the chosen artboard and plan how Overview, All subscriptions, Calendar, Insights and the Cancel guide move to it.
+2. Ask whether to commit the fixes for findings 1 to 5, ideally before the redesign starts.
+3. Ask which of findings 6 to 19 in `anti-slop/audit-001-2026-12-30.md` to fix. **Do not fix any number the user has not approved.** Recommended next: 6 to 12 (readability and phone use).
 
 Ideas suggested to the user but **not approved**; ask before building any:
 
@@ -83,6 +91,13 @@ Ideas suggested to the user but **not approved**; ask before building any:
 - Card sizes scale from the `--cw` variable. Three per row on wide screens, two on phones, where the renewal date moves under the price.
 - Paused cards are muted and not counted. Cancelled ones are not in the wallet.
 - Keep these working: light and dark mode, reduced motion, keyboard use, and Escape (leaves the simulator, then clears the selection, then closes the wallet).
+
+**Proposed redesigns (not approved yet).** All three drop the floating pill navigation and the grid of cards, and use full-width sections, one long page, and a footer.
+
+- **A, "The page is the wallet"** (`Main.dc.html`): teal `#17444A`, tan leather, Bricolage Grotesque. Cards stick out of a full-width leather pocket; picking one changes the name on the leather and the cancel steps.
+- **B, "Sized by cost"** (`Stripes.dc.html`): white, black and purple `#4B2BD0`, Archivo. Each subscription is a full-width stripe whose height matches its price. Switching one off lowers the yearly total. No wallet.
+- **C, "The desk diary"** (`Diary.dc.html`): pale blue `#D6E4F2`, navy `#1A2550`, Besley. The month is the main feature and the wallet has its own section.
+- Dark mode is not designed for any of them yet, and the app needs it.
 
 ## 9. Security
 

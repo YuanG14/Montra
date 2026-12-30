@@ -1,6 +1,6 @@
 import { useMemo, useState } from 'react';
 import { money, iso, today, fmt } from './lib/utils.js';
-import { monthGrid, renewalsInMonth } from './lib/calendar.js';
+import { monthGrid, renewalsInGrid, renewalsInMonth } from './lib/calendar.js';
 import { Tile, Pill, CYCW } from './components.jsx';
 
 const sameDay = (a, b) => iso(a) === iso(b);
@@ -11,16 +11,17 @@ export default function CalendarPage({ subs, set, A }) {
   const [month, setMonth] = useState(new Date(now.getFullYear(), now.getMonth(), 1));
   const [selected, setSelected] = useState(now);
   const events = useMemo(() => renewalsInMonth(subs, month.getFullYear(), month.getMonth()), [subs, month]);
+  const gridEvents = useMemo(() => renewalsInGrid(subs, month.getFullYear(), month.getMonth()), [subs, month]);
   const grid = useMemo(() => monthGrid(month.getFullYear(), month.getMonth()), [month]);
   const byDay = useMemo(() => {
     const map = new Map();
-    events.forEach(event => {
+    gridEvents.forEach(event => {
       const key = iso(event.date);
       if (!map.has(key)) map.set(key, []);
       map.get(key).push(event);
     });
     return map;
-  }, [events]);
+  }, [gridEvents]);
   const selectedEvents = byDay.get(iso(selected)) || [];
   const activeCount = subs.filter(s => s.status === 'active').length;
 

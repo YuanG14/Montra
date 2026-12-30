@@ -37,7 +37,7 @@ export default function InsightsPage({ subs, set, A }) {
     <div className="insight-metrics">
       <Metric label={`${period === 'monthly' ? 'Monthly' : 'Annual'} recurring spend`} value={money(total, cur)} detail="Based on active subscriptions" />
       <Metric label="Active subscriptions" value={data.activeCount} detail={`${data.pausedCount} paused · ${data.cancelledCount} cancelled`} />
-      <Metric label="Average per subscription" value={money(period === 'yearly' ? data.averageMonthly * 12 : data.averageMonthly, cur)} detail="Average recurring cost" />
+      <Metric label="Average per subscription" value={money(period === 'yearly' ? data.averageYearly : data.averageMonthly, cur)} detail="Average recurring cost" />
       <Metric label="Next 30 days" value={money(data.upcoming30Days, cur)} detail="Expected renewals in the next 30 days" />
     </div>
 
@@ -67,7 +67,7 @@ export default function InsightsPage({ subs, set, A }) {
         <h2>Highest recurring costs</h2>
         <p className="mu sm insight-subtitle">Ranked by monthly-equivalent price.</p>
         <ol className="top-cost-list">{data.topSubscriptions.map((sub, index) => <li key={sub.id || `${sub.name}-${index}`}>
-          <span className="rank-number">{index + 1}</span><Tile s={sub}/><span className="top-cost-name"><b>{sub.name}</b><small className="mu">{sub.category || 'Other'}</small></span><b className="top-cost-price">{money(period === 'yearly' ? sub.monthlyEquivalent * 12 : sub.monthlyEquivalent, cur)}<small className="mu">/{period === 'yearly' ? 'yr' : 'mo'}</small></b>
+          <span className="rank-number">{index + 1}</span><Tile s={sub}/><span className="top-cost-name"><b>{sub.name}</b><small className="mu">{sub.category || 'Other'}</small></span><b className="top-cost-price">{money(period === 'yearly' ? sub.yearlyEquivalent : sub.monthlyEquivalent, cur)}<small className="mu">/{period === 'yearly' ? 'yr' : 'mo'}</small></b>
         </li>)}</ol>
         <a className="insight-link" href="#/cards">Manage subscriptions →</a>
       </section>

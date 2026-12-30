@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
-import { money, fmt, nextRenewal, daysUntil, ink, slug } from './lib/utils.js';
+import { money, fmt, nextRenewal, daysUntil, ink, slug, onTrial } from './lib/utils.js';
 
 export const CYC = { weekly: 'wk', monthly: 'mo', yearly: 'yr' };
 export const CYCW = { weekly: 'week', monthly: 'month', yearly: 'year' };
@@ -56,7 +56,7 @@ export function SubCard({ s, cur, A }) {
           <h3>{s.name}</h3>
           <span className="sub-category">{s.category || 'Other'}</span>
         </div>
-        {s.trial && <span className="pill pur">Trial</span>}
+        {onTrial(s) && <span className="pill pur">Trial</span>}
         <Menu s={s} A={A} />
       </div>
       <div className="sub-card-price-row">

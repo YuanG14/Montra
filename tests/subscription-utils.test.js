@@ -67,7 +67,7 @@ test('insights normalize active weekly, monthly and yearly costs', () => {
   assert.equal(result.activeCount, 3);
   assert.equal(result.pausedCount, 1);
   assert.equal(result.monthlyTotal, 683.33);
-  assert.equal(result.yearlyTotal, 8199.96);
+  assert.equal(result.yearlyTotal, 8200);
   assert.equal(result.budgetPercent, 68);
   assert.equal(result.categories[0].name, 'Music');
   assert.equal(result.topSubscriptions[0].name, 'Weekly');
