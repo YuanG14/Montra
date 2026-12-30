@@ -1,5 +1,6 @@
 import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { money, fmt, monthly, r2 } from './lib/utils.js';
+import { simulateYearly } from './lib/insights.js';
 import { CYC, Tile, info } from './components.jsx';
 
 // Black or white, whichever has the higher contrast on the card colour.
@@ -37,16 +38,60 @@ function delay(open, n, i) {
   return open ? 300 + i * gap : (n - 1 - i) * gap * .5;
 }
 
+// Rolls the displayed number towards `value` so a falling total is visible.
+function useRolling(value) {
+  const [shown, setShown] = useState(value);
+  const current = useRef(value);
+  useEffect(() => {
+    const from = current.current, start = performance.now();
+    const set = v => { current.current = v; setShown(v); };
+    if (from === value) return;
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return set(value);
+    let raf = requestAnimationFrame(function tick(now) {
+      const t = Math.min(1, Math.max(0, now - start) / 500);
+      set(t === 1 ? value : Math.round(from + (value - from) * (1 - (1 - t) ** 3)));
+      if (t < 1) raf = requestAnimationFrame(tick);
+    });
+    return () => cancelAnimationFrame(raf);
+  }, [value]);
+  return shown;
+}
+
+function SimulatorBar({ result, cur, onReset, onDone }) {
+  const total = useRolling(result.after);
+  return (
+    <div className="wallet-detail wallet-sim">
+      <div>
+        <p className="mu sm">Yearly total</p>
+        <strong className="sim-total" aria-hidden="true">{money(total, cur)}</strong>
+        <p className={'sm ' + (result.off ? 'good' : 'mu')} role="status">
+          <span className="sim-sr">Yearly total {money(result.after, cur)}. </span>
+          {result.off ? `You’d save ${money(result.saved, cur)} a year` : 'Switch cards off to see what you’d save'}
+        </p>
+      </div>
+      <div className="sim-side">
+        <div className="wallet-actions">
+          <button className="btn ghost" onClick={onReset} disabled={!result.off}>Reset</button>
+          <button className="btn" onClick={onDone}>Done</button>
+        </div>
+        <p className="mu sm">Preview only. Your subscriptions don’t change.</p>
+      </div>
+    </div>
+  );
+}
+
 export default function Wallet({ subs, cur, A }) {
   const [open, setOpen] = useState(false);
   const [selId, setSelId] = useState(null);
   const [settled, setSettled] = useState(false); // true once the opening stagger is over
   const [W, setW] = useState(0);
-  const stage = useRef();
+  const [off, setOff] = useState(null); // ids switched off in the simulator; null when it is closed. Never saved.
+  const stage = useRef(), simButton = useRef();
 
   const list = subs.filter(s => s.status !== 'cancelled').map(s => ({ s, ...info(s) }))
     .sort((a, b) => (a.s.status === 'paused') - (b.s.status === 'paused') || a.d - b.d);
   const n = list.length, sel = list.findIndex(x => x.s.id === selId), picked = list[sel];
+  const sim = off ? simulateYearly(subs, off) : null;
   const total = r2(subs.filter(s => s.status === 'active').reduce((a, s) => a + monthly(s), 0));
 
   useLayoutEffect(() => {
@@ -66,11 +111,16 @@ export default function Wallet({ subs, cur, A }) {
   const toggle = () => {
     if (!n) return A.add();
     setSelId(null);
+    setOff(null);
     setOpen(o => !o);
   };
+  const flip = id => setOff(o => { const next = new Set(o); if (!next.delete(id)) next.add(id); return next; });
+  const startSim = () => { setSelId(null); setOff(new Set()); };
+  const endSim = () => { setOff(null); simButton.current.focus(); };
   const onKey = e => {
     if (e.key !== 'Escape' || !open) return;
-    if (picked) setSelId(null);
+    if (off) endSim();
+    else if (picked) setSelId(null);
     else { setOpen(false); stage.current.querySelector('.w-front button').focus(); }
   };
 
@@ -83,6 +133,7 @@ export default function Wallet({ subs, cur, A }) {
     <section className="panel wallet-panel" aria-label="Your wallet" onKeyDown={onKey}>
       <div className="wallet-head">
         <div><h2>Your wallet</h2><p className="mu sm">{n} {n === 1 ? 'card' : 'cards'}, {money(total, cur)} a month</p></div>
+        {open && total > 0 && <button ref={simButton} className="btn ghost sim-start" aria-pressed={!!off} onClick={off ? endSim : startSim}>Simulate savings</button>}
         <a className="text-action" href="#/cards">Manage all →</a>
       </div>
 
@@ -91,19 +142,21 @@ export default function Wallet({ subs, cur, A }) {
           <div className="w-back" style={place(0)} onClick={toggle} aria-hidden="true" />
           <div id="wallet-cards" className="wallet-cards" {...(open ? {} : { inert: '' })}>
             {list.map(({ s, d }, i) => {
-              const c = L.cards[i], color = s.color || '#6C47FF', paused = s.status === 'paused';
+              const c = L.cards[i], color = s.color || '#6C47FF', paused = s.status === 'paused', isOff = !!off && !paused && off.has(s.id);
               return (
                 <div key={s.id} className="wc" style={{
                   width: L.cw, height: L.ch, zIndex: c.z, transitionDelay: (settled ? 0 : delay(open, n, i)) + 'ms',
                   transform: `translate(${c.x}px,${c.y}px) perspective(900px) rotateY(${c.ry}deg) scale(${c.s})`
                 }}>
-                  <button className="wc-in" aria-pressed={i === sel} onClick={() => setSelId(i === sel ? null : s.id)}
+                  <button className="wc-in" {...(off
+                    ? { role: 'switch', 'aria-checked': !paused && !isOff, disabled: paused, onClick: () => flip(s.id) }
+                    : { 'aria-pressed': i === sel, onClick: () => setSelId(i === sel ? null : s.id) })}
                     aria-label={`${s.name}, ${money(s.cost, cur)} per ${CYC[s.cycle] || 'mo'}, ${paused ? 'paused' : 'renews ' + fmt(d)}`}>
-                    <span className={'wc-face' + (L.cw < 200 ? ' compact' : '') + (paused ? ' paused' : '')} style={{ background: color, color: cardInk(color) }}>
+                    <span className={'wc-face' + (L.cw < 200 ? ' compact' : '') + (paused ? ' paused' : '') + (isOff ? ' is-off' : '')} style={isOff ? undefined : { background: color, color: cardInk(color) }}>
                       <Tile s={{ ...s, color: '#ffffff' }} />
                       <b className="wc-name">{s.name}</b>
                       <span className="wc-price">{money(s.cost, cur)}<small>/{CYC[s.cycle] || 'mo'}</small></span>
-                      <span className="wc-renew">{paused ? 'Paused' : `Renews ${fmt(d)}`}</span>
+                      <span className="wc-renew">{paused ? 'Paused' : isOff ? 'Switched off' : `Renews ${fmt(d)}`}</span>
                       <span className="wc-cat">{s.category || 'Other'}</span>
                     </span>
                     <span className="wc-reverse" aria-hidden="true">M</span>
@@ -121,7 +174,7 @@ export default function Wallet({ subs, cur, A }) {
         </>}
       </div>
 
-      {open && n > 0 && (picked ? (
+      {open && n > 0 && (sim ? <SimulatorBar result={sim} cur={cur} onReset={() => setOff(new Set())} onDone={endSim} /> : picked ? (
         <div className="wallet-detail" key={picked.s.id}>
           <div><b>{picked.s.name}</b><p className="mu sm">{money(picked.s.cost, cur)}/{CYC[picked.s.cycle] || 'mo'}, {picked.s.status === 'paused' ? 'paused' : `renews ${fmt(picked.d)}`}</p></div>
           <div className="wallet-actions">

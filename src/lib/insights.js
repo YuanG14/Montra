@@ -61,3 +61,10 @@ export function buildInsights(subs, budget = 0, now = today()) {
     topSubscriptions
   };
 }
+
+// What a year would cost with some subscriptions switched off. Read-only: never changes `subs`.
+export function simulateYearly(subs, offIds) {
+  const yearly = list => r2(r2(list.reduce((sum, s) => sum + monthly({ ...s, cost: Number(s.cost) }), 0)) * 12);
+  const active = activeOnly(subs), now = yearly(active), after = yearly(active.filter(s => !offIds.has(s.id)));
+  return { now, after, saved: r2(now - after), off: active.filter(s => offIds.has(s.id)).length };
+}
