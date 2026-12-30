@@ -84,26 +84,33 @@ button:disabled{opacity:.55}
 .month-head p{max-width:27ch;font-size:21px}
 .month-nav{display:flex;flex-wrap:wrap;gap:0 28px;margin:44px 0 8px}
 .month-nav button:last-child{margin-left:auto}
-.paper{display:grid;grid-template-columns:minmax(0,2.1fr) minmax(290px,1fr);background:var(--card);border-radius:6px;box-shadow:0 2px 0 var(--card),0 5px 0 var(--edge),0 7px 0 var(--card),0 10px 0 var(--edge2)}
+.paper{position:relative;background:var(--card);border-radius:6px;box-shadow:0 2px 0 var(--card),0 5px 0 var(--edge),0 7px 0 var(--card),0 10px 0 var(--edge2)}
 .month-sheet{min-width:0;padding:clamp(10px,2.4vw,32px)}
 .week,.days{display:grid;grid-template-columns:repeat(7,minmax(0,1fr))}
 .week{padding-bottom:8px;font-size:14px;font-weight:600}.week span{padding-left:6px}
-.day{min-width:0;height:92px;padding:7px 4px 6px 6px;border:0;border-top:1px solid var(--edge);background:linear-gradient(var(--pick),var(--pick)) no-repeat 0 0/0 100%;color:var(--tx);text-align:left;overflow:hidden;display:flex;flex-direction:column;justify-content:space-between;transition:background-color .15s ease,background-size .3s cubic-bezier(.22,.9,.28,1)}
+.day{min-width:0;height:104px;padding:7px 4px 6px 6px;border:0;border-top:1px solid var(--edge);background:linear-gradient(var(--pick),var(--pick)) no-repeat 0 0/0 100%;color:var(--tx);text-align:left;overflow:hidden;display:flex;flex-direction:column;justify-content:space-between;transition:background-color .15s ease,background-size .3s cubic-bezier(.22,.9,.28,1)}
 .day.outside{color:var(--out)}
-.day[aria-pressed=true]{background-size:100% 100%;color:var(--on-pick)}
+.day[aria-expanded=true]{background-size:100% 100%;color:var(--on-pick)}
 .day:focus-visible{outline-offset:-3px}
 .day-n{line-height:1.3}
 .day[aria-current] .day-n{align-self:flex-start;min-width:28px;margin:-2px 0 0 -4px;padding:1px 4px;border-radius:4px;background:var(--ac);color:var(--on-ac);font-weight:700;text-align:center}
 .day-due{display:flex;align-items:center;gap:6px;font-size:14px;font-weight:700;line-height:1.2;white-space:nowrap}
 .day-due .tile{width:26px;height:26px;border-radius:6px;font-size:13px}
-.day-page{padding:32px;border-left:1px solid var(--edge)}
-.day-page h2{font-size:30px;line-height:1.15;letter-spacing:-.025em}
-.day-page h3{margin-top:28px;padding-top:22px;border-top:1px solid var(--edge);font-size:19px}
+.next{padding:26px clamp(16px,3vw,38px) 32px;border-top:1px solid var(--edge)}
+.next h2{font-size:21px;letter-spacing:-.02em}
 .day-list,.next-list{list-style:none;margin:0;padding:0}
-.day-list li{margin-top:18px}.day-list p{font-size:19px}.day-list div{display:flex;gap:0 20px}
-.day-none{margin-top:18px;font-size:19px}
-.next-list li{display:flex;justify-content:space-between;align-items:baseline;gap:12px;padding:9px 0}
-.next-list small{display:block;color:var(--mu);font-size:15px}.next-list b{overflow-wrap:anywhere}
+.next-list{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:20px 28px;margin-top:16px}
+.next-list b{display:block;overflow-wrap:anywhere}.next-list small{display:block;margin-bottom:8px;color:var(--mu);font-size:15px}
+.day-pop{position:absolute;left:var(--x,0);top:var(--down,auto);bottom:var(--up,auto);z-index:6;width:min(370px,calc(100% - 24px));padding:16px 14px 18px 22px;border:1px solid var(--bd);border-radius:6px;background:var(--card);box-shadow:var(--pop)}
+.day-pop:focus-visible{outline:0}
+.day-pop:before{content:"";position:absolute;left:var(--tip);top:-8px;width:14px;height:14px;margin-left:-8px;border:1px solid var(--bd);border-width:1px 0 0 1px;background:var(--card);transform:rotate(45deg)}
+.day-pop.above:before{top:auto;bottom:-8px;border-width:0 1px 1px 0}
+.day-shade{display:none}
+.day-top{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.day-top h2{font-size:23px;line-height:1.2;letter-spacing:-.025em}.day-top .ib:hover{background:var(--acs)}
+.day-list li{display:flex;gap:14px;padding:14px 8px 4px 0}.day-list li+li{margin-top:8px;border-top:1px solid var(--edge)}
+.day-acts{display:flex;gap:0 20px}
+.day-none{margin-top:6px}
 
 /* The spending band */
 .band{--focus:#F2A66F;--line:var(--band-bd);background:var(--band);color:var(--on-band)}
@@ -238,15 +245,16 @@ main{overflow-x:clip}
 @keyframes ink{from{clip-path:inset(-20% 100% -25% -5%)}to{clip-path:inset(-20% -5% -25% -5%)}}
 .month-stage{position:relative;min-width:0;perspective:2600px}
 .turn{position:absolute;inset:0;z-index:3;pointer-events:none;transform-style:preserve-3d}
-.turn-leaf{position:absolute;inset:0;border-radius:6px 0 0 6px;background:var(--card);transform-origin:50% 0;backface-visibility:hidden}
+.turn-leaf{position:absolute;inset:0;border-radius:6px 6px 0 0;background:var(--card);transform-origin:50% 0;backface-visibility:hidden}
 .turn-leaf.moving{box-shadow:var(--pop)}
 .turn *{animation:none!important}
 .day-due{animation:stamp .32s cubic-bezier(.3,1.4,.5,1) calc(220ms + var(--i,0)*16ms) both}
 .day-due .tile{transition:transform .2s ease}
 .stamped{animation:stamp .32s cubic-bezier(.3,1.4,.5,1) both}
 @keyframes stamp{from{opacity:0;transform:scale(1.7) rotate(-14deg)}60%{opacity:1}to{opacity:1;transform:none}}
-.day-entry{animation:entry .28s ease-out both}
-@keyframes entry{from{opacity:0;transform:translateX(-10px)}to{opacity:1;transform:none}}
+.day-pop{transform-origin:var(--tip) 0;animation:pop .22s cubic-bezier(.22,.9,.28,1)}.day-pop.above{transform-origin:var(--tip) 100%}
+@keyframes pop{from{opacity:0;transform:scale(.9)}}
+@keyframes sheet{from{transform:translateY(100%)}}
 .roll{position:relative;display:inline-block;max-width:100%;font-variant-numeric:tabular-nums}
 .roll-live{position:absolute;inset:0}
 .sums.drawn div{border-color:transparent;background:linear-gradient(var(--line),var(--line)) no-repeat 0 100%/0 1px border-box;transition:background-size .7s cubic-bezier(.22,.9,.28,1) calc(var(--i,0)*90ms)}
@@ -262,26 +270,27 @@ dialog[open]{animation:lift .26s cubic-bezier(.22,.9,.28,1)}
 dialog[open]::backdrop{animation:dim .2s ease-out}
 @keyframes lift{from{opacity:0;transform:translateY(22px) rotate(-.6deg)}}
 @keyframes dim{from{opacity:0}}
-/* Between pages the new one is drawn across; changing theme spreads from the sun or moon button. */
+/* Changing theme spreads from the sun or moon button. */
 [data-turn]::view-transition-old(root){animation:none;z-index:0}
 [data-turn]::view-transition-new(root){z-index:1;mix-blend-mode:normal}
 [data-turn]::view-transition-old(root){mix-blend-mode:normal}
-[data-turn=page]::view-transition-new(root){animation:across .42s cubic-bezier(.6,.05,.2,1) both}
 [data-turn=theme]::view-transition-new(root){animation:spread .65s cubic-bezier(.5,.1,.3,1) both}
-@keyframes across{from{clip-path:inset(0 0 0 100%)}to{clip-path:inset(0)}}
 @keyframes spread{from{clip-path:circle(0 at var(--at-x) var(--at-y))}to{clip-path:circle(150vmax at var(--at-x) var(--at-y))}}
 
-@media(hover:hover){.day:not([aria-pressed=true]):hover{background-color:var(--acs)}.day:hover .tile{transform:rotate(-7deg) scale(1.1)}}
+@media(hover:hover){.day:not([aria-expanded=true]):hover{background-color:var(--acs)}.day:hover .tile{transform:rotate(-7deg) scale(1.1)}}
 @media(max-width:900px){
   .site-head{grid-template-columns:1fr auto}.brand{order:-2}.head-acts{order:-1}.site-nav{grid-column:1/-1}
-  .paper{grid-template-columns:minmax(0,1fr)}.day-page{border-left:0;border-top:1px solid var(--edge)}
+  .next-list{grid-template-columns:1fr 1fr}
   .hero-cols,.guide-list,.spending section{grid-template-columns:minmax(0,1fr)}.guide-list li:nth-child(2){border-top:1px solid var(--bd)}
 }
 @media(max-width:600px){
   .wrap,.leaf{padding-inline:16px}.wrap{padding-block:20px 64px}
   .site-head{padding:12px 16px}.brand{font-size:25px}.head-acts .btn{margin-left:4px;padding-inline:14px}.wide{display:none}
   .month{padding-block:20px 72px}.month-head p{font-size:19px}.month-nav{margin-top:24px;gap:0 20px}
-  .day{height:70px;padding:5px 2px 5px 4px}.day-due{gap:3px}.day-cost{display:none}.day-page{padding:24px 18px 28px}
+  .day{height:70px;padding:5px 2px 5px 4px}.day-due{gap:3px}.day-cost{display:none}
+  .day-shade{display:block;position:fixed;inset:0;z-index:14;background:rgba(10,16,36,.55);animation:dim .2s ease-out}
+  .day-pop{position:fixed;inset:auto 0 0;z-index:15;width:auto;max-height:80dvh;overflow-y:auto;padding:14px 12px calc(24px + env(safe-area-inset-bottom)) 20px;border-width:1px 0 0;border-radius:12px 12px 0 0;animation:sheet .3s cubic-bezier(.22,.9,.28,1)}
+  .day-pop:before{display:none}
   .week span{padding-left:4px}
   .band .leaf,.leaving .leaf{padding-block:60px}
   .sub-list,.guide-list{padding:6px 16px}.spending section{padding:32px 16px}.preview{padding:22px 18px 12px}

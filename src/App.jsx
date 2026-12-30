@@ -1,5 +1,4 @@
 import { useEffect, useRef, useState } from 'react';
-import { flushSync } from 'react-dom';
 import { store, attempt } from './lib/store.js';
 import { SERVICES } from './lib/data.js';
 import { iso, today } from './lib/utils.js';
@@ -57,13 +56,7 @@ export default function App() {
   const show = d => { setProblem(''); setDlg(d); };
   useEffect(() => {
     refresh();
-    let last = viewOf(location.hash);
-    const h = () => {
-      const to = location.hash, view = viewOf(to);
-      if (view === last) return setHash(to);
-      last = view;
-      transition('page', () => flushSync(() => setHash(to)));
-    };
+    const h = () => setHash(location.hash);
     window.addEventListener('hashchange', h);
     return () => window.removeEventListener('hashchange', h);
   }, []);

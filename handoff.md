@@ -14,7 +14,7 @@ The user chose **design C, "the desk diary"**. Audit findings 6 to 13, 15 and 18
 - **Font changed on 2026-12-31:** the user disliked "the editorial look with underlines". They chose **Figtree** instead of Besley, and bold links that tint on hover instead of underlines. Do not bring back serif type or underlines.
 - 41 of 41 tests pass and the production build succeeds. At 375px, in both themes, all five pages and four dialogs had no sideways scroll, no text under 4.5:1 and no target under 44px. That contrast scan ran before the font change; the colours did not change.
 - Not checked: a full Tab-key run by hand, reduced motion live in the browser (only its CSS rule is tested), pages with no subscriptions, paused or cancelled rows, a filled-in budget, real phones.
-- The page conversions and font change are committed (`0811ac9`). **The animations below (items 15 and 16) are uncommitted** and wait for the user's feedback. Do not commit or push without the user's go-ahead.
+- The page conversions and font change are committed (`0811ac9`). The animations and card tilt (items 15 and 16) are committed (`63d3c51`). **The day popup and page slide removal (items 17 and 18) are uncommitted**; all three wait for the user's feedback. Do not commit or push without the user's go-ahead.
 
 ## 3. Files being worked on
 
@@ -23,7 +23,7 @@ The user chose **design C, "the desk diary"**. Audit findings 6 to 13, 15 and 18
 | `src/styles.css` | All styles. Colour tokens at the top, then header, month, band, cancel steps, lists, Spending, landing, dialogs, phone rules, wallet |
 | `src/fonts/` | Figtree files and their open licence (`OFL.txt`) |
 | `src/LandingPage.jsx` | The landing page: same words, new layout |
-| `src/Month.jsx` | The month: name, sentence, date grid, the selected day's page, "Coming up" |
+| `src/Month.jsx` | The month: name, sentence, date grid, `DayPopup`, "Coming up" |
 | `src/lib/month.js` | `monthSummary()`, `count()`, `longDay()` |
 | `src/pages.jsx` | `Overview`, `Spending` (the band), `Leaving` (cancel steps), `Cards`, `GuidePage` |
 | `src/InsightsPage.jsx` | The Spending page |
@@ -58,8 +58,10 @@ The user chose **design C, "the desk diary"**. Audit findings 6 to 13, 15 and 18
 12. **Seven old tests replaced:** they matched exact text in the old stylesheet, such as "Phase 11" comments. `tests/design.test.js` checks the real qualities instead.
 13. **Remaining pages converted:** one white sheet with ruled rows instead of card grids. `SubCard` and `AddTile` became `SubRow`; `src/landing.css` was deleted. Escape now closes the options menu on a row. All subscriptions has a "Show all subscriptions" button when filters match nothing.
 14. **Figtree replaced Besley and all underlines were removed.** The current page in the menu has a filled background.
-15. **Animations (2026-12-31):** the user asked for more creativity, animations and effects. All come from the diary idea and play once: month leaves turn, the month name is inked in, renewal logos are stamped on, the selected day is swept with colour, amounts count up, spending lines and bars draw when reached, pages are drawn across, the theme spreads from its button, dialogs lift, and landing logos settle into their rows. The wallet's leather, dealing and card design were left alone on purpose.
+15. **Animations (2026-12-31):** the user asked for more creativity, animations and effects. All come from the diary idea and play once: month leaves turn, the month name is inked in, renewal logos are stamped on, the selected day is swept with colour, amounts count up, spending lines and bars draw when reached, the theme spreads from its button, dialogs lift, and landing logos settle into their rows. The wallet's leather, dealing and card design were left alone on purpose.
 16. **Card tilt and shine (approved by the user):** open wallet cards lean towards the mouse, with a faint glow and a bright edge. Mouse only; off for touch, reduced motion, while dealing, and no shine on cards switched off in the simulator. Keep the glow at 8% or less: the lowest text contrast is 4.66:1 on the Spotify card.
+17. **Day popup (the user asked for it):** clicking a date opens its renewals beside the square, or as a sheet from the bottom on phones. It closes with the X, Escape, a click outside or a second click on the date, and stays open behind Edit and How to cancel. The side panel is gone, the calendar has the full width, and "Coming up" is one row under it. Only an open day is highlighted.
+18. **Page slide removed (the user asked):** switching pages is instant again. Do not add a transition between pages.
 
 ## 5. What failed
 
@@ -82,7 +84,7 @@ No change made so far has failed. Things that cost time:
 
 ## 6. What comes next
 
-1. Get the user's feedback on the animations, the font and the converted pages.
+1. Get the user's feedback on the day popup, the animations, the font and the converted pages.
 2. Check what section 2 lists as not checked, using test data in a separate browser profile so the user's saved data is not changed.
 3. Ask before committing.
 4. Ask separately before findings 14, 16, 17 or 19. `src/pages/ImportPage.jsx` is unlinked; leave it.
@@ -125,6 +127,7 @@ Ideas suggested to the user but **not approved**; ask before building any:
 - Keep working: light and dark mode, reduced motion, keyboard use, and Escape (leaves the simulator, then clears the selection, then closes the wallet).
 - The original mockup is `project/Diary.dc.html` in https://claude.ai/artifact/684F98iVRFPWJeCZob2NjF (slug `2979e614-8948-4c2e-81a1-b86f22c9950e`).
 
+- `.day-pop` must stay outside `.month-stage`: its perspective would trap the phone sheet, which is fixed to the screen.
 - New motion belongs in the Motion block of `src/styles.css` or `src/motion.jsx`, plays once, never loops, and must do nothing under reduced motion (`calm()` in scripts).
 
 ## 9. Security
