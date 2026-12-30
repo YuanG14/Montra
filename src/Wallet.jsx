@@ -3,24 +3,29 @@ import { money, fmt, monthly, r2 } from './lib/utils.js';
 import { simulateYearly } from './lib/insights.js';
 import { CYC, Tile, info } from './components.jsx';
 
-// Black or white, whichever has the higher contrast on the card colour.
-const cardInk = hex => {
+// Card backgrounds: hand-picked shades for some brand colours, otherwise the
+// subscription's own colour darkened until white text is comfortable to read on it.
+const SHADES = { '#E50914': '#B20710', '#1DB954': '#137A38', '#E62117': '#C4211B', '#3693F5': '#1668C7', '#113CCF': '#1437A5', '#7D2AE8': '#641FBF' };
+const cardColor = hex => {
+  if (SHADES[hex.toUpperCase()]) return SHADES[hex.toUpperCase()];
   const n = parseInt(hex.slice(1), 16);
-  const [r, g, b] = [n >> 16, (n >> 8) & 255, n & 255].map(v => { v /= 255; return v <= .04045 ? v / 12.92 : ((v + .055) / 1.055) ** 2.4; });
-  return .2126 * r + .7152 * g + .0722 * b > .179 ? '#111' : '#fff';
+  let rgb = [n >> 16, (n >> 8) & 255, n & 255];
+  const light = () => rgb.map(v => { v /= 255; return v <= .04045 ? v / 12.92 : ((v + .055) / 1.055) ** 2.4; }).reduce((sum, v, i) => sum + v * [.2126, .7152, .0722][i], 0);
+  while (1.05 / (light() + .05) < 5.6) rgb = rgb.map(v => v * .95);
+  return `rgb(${rgb.map(Math.round).join(' ')})`;
 };
 
 // Pure geometry: where the wallet and every card sit, in stage pixels.
 // Closed: cards lie face down inside the bifold. Open: they are dealt into a grid below it.
 function layout(W, n, open, sel) {
   const ww = Math.min(340, W - 16), wh = ww * .6;
-  const cols = Math.max(2, Math.floor((W + 16) / 256));
-  const cw = Math.min(290, (W - 16 * (cols - 1)) / cols), ch = cw < 200 ? cw * .72 : cw / 1.6;
+  const cols = Math.max(2, Math.floor((W + 16) / 296));
+  const cw = Math.min(340, (W - 16 * (cols - 1)) / cols), ch = cw < 200 ? cw * .84 : cw / 1.6;
 
   if (!open) {
-    const wallet = { ww, wh, x: (W - ww) / 2, y: 24, s: 1, ry: 0 }, s = Math.min(1, (ww - 28) / cw);
+    const wallet = { ww, wh, x: (W - ww) / 2, y: ww * .2 + 14, s: 1, ry: 0 }, s = Math.min(1, (ww - 28) / cw);
     const card = { x: (W - cw) / 2, y: wallet.y + (wh - ch) / 2, ry: 180, s };
-    return { cw, ch, wallet, cards: Array.from({ length: n }, (_, i) => ({ ...card, z: 10 + i })), h: wallet.y + wh + 20 };
+    return { cw, ch, wallet, cards: Array.from({ length: n }, (_, i) => ({ ...card, z: 10 + i })), h: wallet.y + wh + 34 };
   }
 
   const s = Math.min(.6, (W - 8) / (ww * 2));
@@ -137,27 +142,27 @@ export default function Wallet({ subs, cur, A }) {
         <a className="text-action" href="#/cards">Manage all →</a>
       </div>
 
-      <div ref={stage} className={`wallet-stage ${open ? 'is-open' : 'is-closed'}`} style={{ height: L ? L.h : 248, '--close-wait': closeWait + 'ms' }}>
+      <div ref={stage} className={`wallet-stage ${open ? 'is-open' : 'is-closed'}`} style={{ height: L ? L.h : 320, '--close-wait': closeWait + 'ms' }}>
         {L && <>
+          {n > 0 && <div className="w-peek" style={place(0)} aria-hidden="true">{n > 1 && <i />}<i /></div>}
           <div className="w-back" style={place(0)} onClick={toggle} aria-hidden="true" />
           <div id="wallet-cards" className="wallet-cards" {...(open ? {} : { inert: '' })}>
             {list.map(({ s, d }, i) => {
-              const c = L.cards[i], color = s.color || '#6C47FF', paused = s.status === 'paused', isOff = !!off && !paused && off.has(s.id);
+              const c = L.cards[i], color = cardColor(s.color || '#6C47FF'), paused = s.status === 'paused', isOff = !!off && !paused && off.has(s.id);
               return (
                 <div key={s.id} className="wc" style={{
-                  width: L.cw, height: L.ch, zIndex: c.z, transitionDelay: (settled ? 0 : delay(open, n, i)) + 'ms',
+                  '--cw': L.cw + 'px', width: L.cw, height: L.ch, zIndex: c.z, transitionDelay: (settled ? 0 : delay(open, n, i)) + 'ms',
                   transform: `translate(${c.x}px,${c.y}px) perspective(900px) rotateY(${c.ry}deg) scale(${c.s})`
                 }}>
                   <button className="wc-in" {...(off
                     ? { role: 'switch', 'aria-checked': !paused && !isOff, disabled: paused, onClick: () => flip(s.id) }
                     : { 'aria-pressed': i === sel, onClick: () => setSelId(i === sel ? null : s.id) })}
                     aria-label={`${s.name}, ${money(s.cost, cur)} per ${CYC[s.cycle] || 'mo'}, ${paused ? 'paused' : 'renews ' + fmt(d)}`}>
-                    <span className={'wc-face' + (L.cw < 200 ? ' compact' : '') + (paused ? ' paused' : '') + (isOff ? ' is-off' : '')} style={isOff ? undefined : { background: color, color: cardInk(color) }}>
+                    <span className={'wc-face' + (L.cw < 200 ? ' compact' : '') + (paused ? ' paused' : '') + (isOff ? ' is-off' : '')} style={isOff ? undefined : { background: color }}>
                       <Tile s={{ ...s, color: '#ffffff' }} />
                       <b className="wc-name">{s.name}</b>
                       <span className="wc-price">{money(s.cost, cur)}<small>/{CYC[s.cycle] || 'mo'}</small></span>
                       <span className="wc-renew">{paused ? 'Paused' : isOff ? 'Switched off' : `Renews ${fmt(d)}`}</span>
-                      <span className="wc-cat">{s.category || 'Other'}</span>
                     </span>
                     <span className="wc-reverse" aria-hidden="true">M</span>
                   </button>
