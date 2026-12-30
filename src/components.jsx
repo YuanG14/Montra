@@ -59,7 +59,7 @@ export function SubRow({ s, cur, A }) {
         {s.notes && <p className="note">{s.notes}</p>}
       </div>
       <div className="sub-when">
-        {on ? <><span>{onTrial(s) ? 'Trial ends' : 'Renews'} {fmt(d)}</span><Pill days={days} /></> : <span className={'pill ' + (s.status === 'cancelled' ? 'red' : 'amb')}>{cap(s.status || 'active')}</span>}
+        {on ? <><span>{onTrial(s) ? 'Trial ends' : 'Renews'} {fmt(d)}</span><Pill days={days} /></> : <span key={s.status} className={'pill stamped ' + (s.status === 'cancelled' ? 'red' : 'amb')}>{cap(s.status || 'active')}</span>}
         {onTrial(s) && <span className="pill">Trial</span>}
       </div>
       <div className="sub-price"><b>{money(s.cost, cur)}</b><small>{on ? 'every' : 'was every'} {CYCW[s.cycle] || 'month'}</small></div>

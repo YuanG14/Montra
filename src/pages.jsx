@@ -5,6 +5,7 @@ import { buildInsights } from './lib/insights.js';
 import { longDay } from './lib/month.js';
 import { guideFor, safeUrl, GENERIC } from './lib/cancel.js';
 import { SubRow, Tile, info } from './components.jsx';
+import { Amount, useSeen } from './motion.jsx';
 import Month from './Month.jsx';
 import Wallet from './Wallet.jsx';
 
@@ -42,19 +43,20 @@ export function Overview({ subs, set, A }) {
 
 function Spending({ subs, set, act, A }) {
   const cur = set.currency, x = buildInsights(subs, set.budget);
+  const [sums, seen] = useSeen();
   return (
     <section className="band" aria-label="Spending">
       <div className="leaf">
         <div>
-          <h2 className="big">A year of these comes to {money(x.yearlyTotal, cur)}</h2>
+          <h2 className="big">A year of these comes to <Amount value={x.yearlyTotal} cur={cur} /></h2>
           <p>{tip(act, cur)}</p>
           {x.budget > 0
             ? <p>You use {x.budgetPercent}% of your {money(x.budget, cur)} monthly budget, {x.budgetRemaining < 0 ? <b className="bad">{money(-x.budgetRemaining, cur)} over</b> : <>with {money(x.budgetRemaining, cur)} left</>}.</p>
             : <p>You have no monthly budget yet. <button className="text-action" onClick={A.settings}>Set a budget</button></p>}
         </div>
         <div>
-          <dl className="sums">
-            {x.categories.map(c => <div key={c.name}><dt>{c.name}</dt><dd>{money(c.monthly, cur)}</dd></div>)}
+          <dl ref={sums} className={'sums drawn' + (seen ? ' in' : '')}>
+            {x.categories.map((c, i) => <div key={c.name} style={{ '--i': i }}><dt>{c.name}</dt><dd>{money(c.monthly, cur)}</dd></div>)}
             <div><dt>Each month</dt><dd>{money(x.monthlyTotal, cur)}</dd></div>
           </dl>
           <a className="text-action" href="#/insights">See all spending</a>

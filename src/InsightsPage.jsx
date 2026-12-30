@@ -2,10 +2,14 @@ import { useMemo, useState } from 'react';
 import { buildInsights } from './lib/insights.js';
 import { money } from './lib/utils.js';
 import { Tile } from './components.jsx';
+import { Amount, useSeen } from './motion.jsx';
 
 const cycleLabels = { weekly: 'Weekly', monthly: 'Monthly', yearly: 'Yearly' };
 
-const Bar = ({ percent, over }) => <div className="bar"><i className={over ? 'over' : undefined} style={{ width: `${Math.min(percent, 100)}%` }} /></div>;
+function Bar({ percent, over }) {
+  const [ref, seen] = useSeen();
+  return <div className="bar" ref={ref}><i className={over ? 'over' : undefined} style={{ width: `${seen ? Math.min(percent, 100) : 0}%` }} /></div>;
+}
 
 export default function InsightsPage({ subs, set, A }) {
   const [period, setPeriod] = useState('monthly');
@@ -34,7 +38,7 @@ export default function InsightsPage({ subs, set, A }) {
       <section>
         <div aria-live="polite">
           <h2>{isYear ? 'Annual' : 'Monthly'} recurring spend</h2>
-          <p className="total">{money(total, cur)}</p>
+          <p className="total"><Amount value={total} cur={cur} /></p>
           <p className="mu">Based on active subscriptions</p>
         </div>
         <dl className="sums">

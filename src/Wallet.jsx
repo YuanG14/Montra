@@ -3,6 +3,7 @@ import { money, fmt, monthly, r2 } from './lib/utils.js';
 import { simulateYearly } from './lib/insights.js';
 import { count } from './lib/month.js';
 import { CYC, Tile, info } from './components.jsx';
+import { calm, useRolling } from './motion.jsx';
 
 // Card backgrounds: hand-picked shades for some brand colours, otherwise the
 // subscription's own colour darkened until white text is comfortable to read on it.
@@ -44,24 +45,16 @@ function delay(open, n, i) {
   return open ? 300 + i * gap : (n - 1 - i) * gap * .5;
 }
 
-// Rolls the displayed number towards `value` so a falling total is visible.
-function useRolling(value) {
-  const [shown, setShown] = useState(value);
-  const current = useRef(value);
-  useEffect(() => {
-    const from = current.current, start = performance.now();
-    const set = v => { current.current = v; setShown(v); };
-    if (from === value) return;
-    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return set(value);
-    let raf = requestAnimationFrame(function tick(now) {
-      const t = Math.min(1, Math.max(0, now - start) / 500);
-      set(t === 1 ? value : Math.round(from + (value - from) * (1 - (1 - t) ** 3)));
-      if (t < 1) raf = requestAnimationFrame(tick);
-    });
-    return () => cancelAnimationFrame(raf);
-  }, [value]);
-  return shown;
+// A card leans towards the mouse and catches the light there. Touch and reduced motion skip it.
+function tilt(e) {
+  if (e.pointerType !== 'mouse' || calm()) return;
+  const card = e.currentTarget, box = card.parentElement.getBoundingClientRect(); // the holder doesn't lean, so the numbers stay steady
+  const x = Math.min(1, Math.max(0, (e.clientX - box.x) / box.width)), y = Math.min(1, Math.max(0, (e.clientY - box.y) / box.height));
+  Object.entries({ '--lean-x': (.5 - y) * 14 + 'deg', '--lean-y': (x - .5) * 16 + 'deg', '--light-x': x * 100 + '%', '--light-y': y * 100 + '%' })
+    .forEach(([k, v]) => card.style.setProperty(k, v));
+  card.dataset.lit = '';
 }
+const untilt = e => { delete e.currentTarget.dataset.lit; };
 
 function SimulatorBar({ result, cur, onReset, onDone }) {
   const total = useRolling(result.after);
@@ -155,11 +148,11 @@ export default function Wallet({ subs, cur, A }) {
                   '--cw': L.cw + 'px', width: L.cw, height: L.ch, zIndex: c.z, transitionDelay: (settled ? 0 : delay(open, n, i)) + 'ms',
                   transform: `translate(${c.x}px,${c.y}px) perspective(900px) rotateY(${c.ry}deg) scale(${c.s})`
                 }}>
-                  <button className="wc-in" {...(off
+                  <button className="wc-in" onPointerMove={settled ? tilt : undefined} onPointerLeave={untilt} {...(off
                     ? { role: 'switch', 'aria-checked': !paused && !isOff, disabled: paused, onClick: () => flip(s.id) }
                     : { 'aria-pressed': i === sel, onClick: () => setSelId(i === sel ? null : s.id) })}
                     aria-label={`${s.name}, ${money(s.cost, cur)} per ${CYC[s.cycle] || 'mo'}, ${paused ? 'paused' : 'renews ' + fmt(d)}`}>
-                    <span className={'wc-face' + (L.cw < 200 ? ' compact' : '') + (paused ? ' paused' : '') + (isOff ? ' is-off' : '')} style={isOff ? undefined : { background: color }}>
+                    <span className={'wc-face' + (L.cw < 200 ? ' compact' : '') + (paused ? ' paused' : '') + (isOff ? ' is-off' : '')} style={isOff ? undefined : { backgroundColor: color }}>
                       <Tile s={{ ...s, color: '#ffffff' }} />
                       <b className="wc-name">{s.name}</b>
                       <span className="wc-price">{money(s.cost, cur)}<small>/{CYC[s.cycle] || 'mo'}</small></span>

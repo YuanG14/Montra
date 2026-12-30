@@ -88,9 +88,9 @@ button:disabled{opacity:.55}
 .month-sheet{min-width:0;padding:clamp(10px,2.4vw,32px)}
 .week,.days{display:grid;grid-template-columns:repeat(7,minmax(0,1fr))}
 .week{padding-bottom:8px;font-size:14px;font-weight:600}.week span{padding-left:6px}
-.day{min-width:0;height:92px;padding:7px 4px 6px 6px;border:0;border-top:1px solid var(--edge);background:none;color:var(--tx);text-align:left;overflow:hidden;display:flex;flex-direction:column;justify-content:space-between;transition:background-color .15s ease}
+.day{min-width:0;height:92px;padding:7px 4px 6px 6px;border:0;border-top:1px solid var(--edge);background:linear-gradient(var(--pick),var(--pick)) no-repeat 0 0/0 100%;color:var(--tx);text-align:left;overflow:hidden;display:flex;flex-direction:column;justify-content:space-between;transition:background-color .15s ease,background-size .3s cubic-bezier(.22,.9,.28,1)}
 .day.outside{color:var(--out)}
-.day[aria-pressed=true]{background:var(--pick);color:var(--on-pick)}
+.day[aria-pressed=true]{background-size:100% 100%;color:var(--on-pick)}
 .day:focus-visible{outline-offset:-3px}
 .day-n{line-height:1.3}
 .day[aria-current] .day-n{align-self:flex-start;min-width:28px;margin:-2px 0 0 -4px;padding:1px 4px;border-radius:4px;background:var(--ac);color:var(--on-ac);font-weight:700;text-align:center}
@@ -167,7 +167,7 @@ p.page-note{max-width:80ch}
 .spending h2+p.mu{margin-top:10px}
 .total{margin:10px 0 4px;font-size:clamp(40px,5vw,60px);font-weight:700;line-height:1.1;letter-spacing:-.045em;overflow-wrap:anywhere}
 .bar{flex:1 0 100%;height:8px;background:var(--acs)}
-.bar i{display:block;height:100%;background:var(--ac)}.bar .over{background:var(--bad)}
+.bar i{display:block;height:100%;background:var(--ac);transition:width .8s cubic-bezier(.22,.9,.28,1)}.bar .over{background:var(--bad)}
 .rank{width:20px;font-weight:700}
 .budget-line{margin-bottom:14px;font-size:19px}.budget-line b{font-size:32px;letter-spacing:-.03em}
 .budget-foot{display:flex;flex-wrap:wrap;justify-content:space-between;gap:4px 16px;margin-top:12px}
@@ -231,7 +231,47 @@ dialog .acts{justify-content:flex-end}
 .switch-control span{position:absolute;left:4px;top:11px;width:22px;height:22px;border-radius:50%;background:var(--card);transition:transform .18s ease}
 .switch-control.is-on:before{background:var(--ac)}.switch-control.is-on span{transform:translateX(26px)}
 
-@media(hover:hover){.day:not([aria-pressed=true]):hover{background:var(--acs)}}
+/* Motion. The diary's own: ink, stamps, ruled lines, turning leaves. Everything plays once. */
+main{overflow-x:clip}
+.btn:active:not(:disabled),.ib:active{transform:translateY(1px)}
+.inked{animation:ink .75s cubic-bezier(.5,.1,.3,1) both}
+@keyframes ink{from{clip-path:inset(-20% 100% -25% -5%)}to{clip-path:inset(-20% -5% -25% -5%)}}
+.month-stage{position:relative;min-width:0;perspective:2600px}
+.turn{position:absolute;inset:0;z-index:3;pointer-events:none;transform-style:preserve-3d}
+.turn-leaf{position:absolute;inset:0;border-radius:6px 0 0 6px;background:var(--card);transform-origin:50% 0;backface-visibility:hidden}
+.turn-leaf.moving{box-shadow:var(--pop)}
+.turn *{animation:none!important}
+.day-due{animation:stamp .32s cubic-bezier(.3,1.4,.5,1) calc(220ms + var(--i,0)*16ms) both}
+.day-due .tile{transition:transform .2s ease}
+.stamped{animation:stamp .32s cubic-bezier(.3,1.4,.5,1) both}
+@keyframes stamp{from{opacity:0;transform:scale(1.7) rotate(-14deg)}60%{opacity:1}to{opacity:1;transform:none}}
+.day-entry{animation:entry .28s ease-out both}
+@keyframes entry{from{opacity:0;transform:translateX(-10px)}to{opacity:1;transform:none}}
+.roll{position:relative;display:inline-block;max-width:100%;font-variant-numeric:tabular-nums}
+.roll-live{position:absolute;inset:0}
+.sums.drawn div{border-color:transparent;background:linear-gradient(var(--line),var(--line)) no-repeat 0 100%/0 1px border-box;transition:background-size .7s cubic-bezier(.22,.9,.28,1) calc(var(--i,0)*90ms)}
+.sums.drawn.in div:not(:last-child){background-size:100% 1px}
+/* Landing: three loose logos settle into their ruled lines. */
+.settle .tile{animation:settle .9s cubic-bezier(.22,.9,.28,1) .35s both}
+.settle:not(.in) .tile{animation-play-state:paused}
+.settle li:nth-child(1) .tile{--from:translate(150px,-120px) rotate(38deg)}
+.settle li:nth-child(2) .tile{--from:translate(-70px,-190px) rotate(-50deg);animation-delay:.47s}
+.settle li:nth-child(3) .tile{--from:translate(240px,-60px) rotate(75deg);animation-delay:.59s}
+@keyframes settle{from{opacity:0;transform:var(--from)}30%{opacity:1}to{opacity:1;transform:none}}
+dialog[open]{animation:lift .26s cubic-bezier(.22,.9,.28,1)}
+dialog[open]::backdrop{animation:dim .2s ease-out}
+@keyframes lift{from{opacity:0;transform:translateY(22px) rotate(-.6deg)}}
+@keyframes dim{from{opacity:0}}
+/* Between pages the new one is drawn across; changing theme spreads from the sun or moon button. */
+[data-turn]::view-transition-old(root){animation:none;z-index:0}
+[data-turn]::view-transition-new(root){z-index:1;mix-blend-mode:normal}
+[data-turn]::view-transition-old(root){mix-blend-mode:normal}
+[data-turn=page]::view-transition-new(root){animation:across .42s cubic-bezier(.6,.05,.2,1) both}
+[data-turn=theme]::view-transition-new(root){animation:spread .65s cubic-bezier(.5,.1,.3,1) both}
+@keyframes across{from{clip-path:inset(0 0 0 100%)}to{clip-path:inset(0)}}
+@keyframes spread{from{clip-path:circle(0 at var(--at-x) var(--at-y))}to{clip-path:circle(150vmax at var(--at-x) var(--at-y))}}
+
+@media(hover:hover){.day:not([aria-pressed=true]):hover{background-color:var(--acs)}.day:hover .tile{transform:rotate(-7deg) scale(1.1)}}
 @media(max-width:900px){
   .site-head{grid-template-columns:1fr auto}.brand{order:-2}.head-acts{order:-1}.site-nav{grid-column:1/-1}
   .paper{grid-template-columns:minmax(0,1fr)}.day-page{border-left:0;border-top:1px solid var(--edge)}
@@ -252,6 +292,7 @@ dialog .acts{justify-content:flex-end}
   dialog{padding:20px}
 }
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{transition:none!important;animation:none!important}}
+@media(prefers-reduced-motion:reduce){dialog::backdrop{animation:none!important}}
 
 /* Wallet on the Overview page. Positions come from Wallet.jsx; motion lives here. */
 .wallet-panel{padding-block:88px 96px}
@@ -285,6 +326,7 @@ dialog .acts{justify-content:flex-end}
 .wc-face{display:grid;grid-template:auto auto 1fr/1fr auto;align-items:end;overflow:hidden;padding:calc(var(--cw)*.066);color:#fff}
 .wc-face:before{content:"";box-sizing:border-box;position:absolute;left:36.2%;top:calc(var(--cw)*-.266);width:84.7%;aspect-ratio:1;border:calc(var(--cw)*.0985) solid rgba(255,255,255,.12);border-radius:50%}
 .wc-face>*{position:relative}
+.wc-face:after{content:"";position:absolute;inset:0;padding:2px;border-radius:inherit;background:radial-gradient(circle at var(--light-x,50%) var(--light-y,50%),rgba(255,255,255,.95),rgba(255,255,255,.12) 55%);-webkit-mask:linear-gradient(#000 0 0) content-box exclude,linear-gradient(#000 0 0);mask:linear-gradient(#000 0 0) content-box exclude,linear-gradient(#000 0 0);opacity:0;transition:opacity .22s ease;pointer-events:none}
 .wc-face .tile{grid-column:1/-1;width:calc(var(--cw)*.212);height:calc(var(--cw)*.212);border-radius:50%;font-size:calc(var(--cw)*.09);box-shadow:none}
 .wc-face .tile img{inset:19%;width:62%;height:62%}
 .wc-name{grid-column:1/-1;margin-top:calc(var(--cw)*.045);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:max(13px,calc(var(--cw)*.05));font-weight:600;line-height:1.35}
@@ -310,6 +352,10 @@ dialog .acts{justify-content:flex-end}
 @media(hover:hover){
   .is-closed .w-front button:hover{transform:perspective(900px) rotateY(-16deg)}
   .is-open .wc-in:hover{transform:translateY(-5px)}
+  .is-open .wc-in[data-lit]:hover{transform:translateY(-5px) rotateX(var(--lean-x)) rotateY(var(--lean-y))}
+  /* The glow stays faint so white text keeps its contrast; the bright part is the card's edge. */
+  .is-open [data-lit]:hover .wc-face:not(.is-off){background-image:radial-gradient(circle at var(--light-x) var(--light-y),rgba(255,255,255,.08),transparent 60%)}
+  .is-open [data-lit]:hover .wc-face:not(.is-off):after{opacity:1}
 }
 @media(max-width:680px){
   .sim-side{width:100%;justify-items:start}.wallet-head>div:first-child{flex-basis:100%}

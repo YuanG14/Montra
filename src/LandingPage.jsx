@@ -1,4 +1,5 @@
 import { Tile } from './components.jsx';
+import { useSeen } from './motion.jsx';
 
 const preview = [
   { name: 'Netflix', detail: 'Renews in 2 days', amount: '₱549', color: '#E50914' },
@@ -20,6 +21,7 @@ const steps = [
 ];
 
 export default function LandingPage() {
+  const [rows, seen] = useSeen();
   return <>
     <header className="site-head" id="top">
       <nav className="site-nav" aria-label="Landing page"><a href="#features">Features</a><a href="#how-it-works">How it works</a></nav>
@@ -29,7 +31,7 @@ export default function LandingPage() {
 
     <main>
       <section className="leaf hero">
-        <h1>Subscriptions, <span>under control.</span></h1>
+        <h1 className="inked">Subscriptions, <span>under control.</span></h1>
         <div className="hero-cols">
           <div>
             <p className="lede">All your subscriptions in one simple place. Keep track of renewals, understand your spending, and make every recurring expense count.</p>
@@ -42,7 +44,7 @@ export default function LandingPage() {
             <p className="total">₱1,905</p>
             <p className="mu">Across 6 active subscriptions, 76% of budget</p>
             <p className="preview-title"><b>Your subscriptions</b></p>
-            <ul className="ruled">{preview.map(s => <li key={s.name}><Tile s={s} /><span className="grow"><b>{s.name}</b><small>{s.detail}</small></span><b>{s.amount}</b></li>)}</ul>
+            <ul ref={rows} className={'ruled settle' + (seen ? ' in' : '')}>{preview.map(s => <li key={s.name}><Tile s={s} /><span className="grow"><b>{s.name}</b><small>{s.detail}</small></span><b>{s.amount}</b></li>)}</ul>
           </figure>
         </div>
       </section>

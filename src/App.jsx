@@ -1,8 +1,10 @@
 import { useEffect, useRef, useState } from 'react';
+import { flushSync } from 'react-dom';
 import { store, attempt } from './lib/store.js';
 import { SERVICES } from './lib/data.js';
 import { iso, today } from './lib/utils.js';
 import { cap } from './components.jsx';
+import { transition } from './motion.jsx';
 import { Overview, Cards, GuidePage } from './pages.jsx';
 import InsightsPage from './InsightsPage.jsx';
 import LandingPage from './LandingPage.jsx';
@@ -16,6 +18,8 @@ async function seed() {
 }
 
 const Icon = ({ children }) => <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">{children}</svg>;
+
+const viewOf = hash => !hash || ['#/home', '#top', '#features', '#how-it-works'].includes(hash) ? 'landing' : { '#/cards': 'cards', '#/guide': 'guide', '#/insights': 'insights' }[hash] || 'overview';
 
 export default function App() {
   const [subs, setSubs] = useState([]);
@@ -53,7 +57,13 @@ export default function App() {
   const show = d => { setProblem(''); setDlg(d); };
   useEffect(() => {
     refresh();
-    const h = () => setHash(location.hash);
+    let last = viewOf(location.hash);
+    const h = () => {
+      const to = location.hash, view = viewOf(to);
+      if (view === last) return setHash(to);
+      last = view;
+      transition('page', () => flushSync(() => setHash(to)));
+    };
     window.addEventListener('hashchange', h);
     return () => window.removeEventListener('hashchange', h);
   }, []);
@@ -83,7 +93,14 @@ export default function App() {
   const toast = m => { setMsg(m); clearTimeout(timer.current); timer.current = setTimeout(() => setMsg(''), 2200); };
   const systemDark = typeof window !== 'undefined' && window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
   const isDark = set.theme === 'dark' || ((set.theme || 'system') === 'system' && systemDark);
-  const toggleTheme = () => { const theme = isDark ? 'light' : 'dark'; return change(() => store.setSettings({ theme }), `${theme === 'dark' ? 'Dark' : 'Light'} mode enabled`); };
+  const toggleTheme = e => {
+    const theme = isDark ? 'light' : 'dark', box = e.currentTarget.getBoundingClientRect();
+    transition('theme', async () => {
+      const saved = await change(() => store.setSettings({ theme }), `${theme === 'dark' ? 'Dark' : 'Light'} mode enabled`);
+      if (saved) document.documentElement.dataset.theme = theme;
+      await new Promise(done => setTimeout(done)); // lets React draw the new icon before the picture is taken
+    }, { x: box.x + box.width / 2, y: box.y + box.height / 2 });
+  };
 
   const A = {
     add: () => show({ t: 'form' }),
@@ -102,7 +119,7 @@ export default function App() {
     remind: n => change(() => store.setSettings({ remind: n }), 'Reminder timing saved')
   };
 
-  const view = !hash || ['#/home', '#top', '#features', '#how-it-works'].includes(hash) ? 'landing' : hash === '#/cards' ? 'cards' : hash === '#/guide' ? 'guide' : hash === '#/insights' ? 'insights' : 'overview';
+  const view = viewOf(hash);
   const items = dueSoon(subs, set.remind, dismissed);
   const close = () => show(null);
   if (view === 'landing') return <LandingPage />;
