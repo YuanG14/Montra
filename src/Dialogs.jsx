@@ -122,8 +122,8 @@ export function RemindersDialog({ items, remind, cur, A, onClose, problem }) {
                 <Tile s={x.s} />
                 <div>
                   <b>{x.s.name}</b>
-                  {x.trial && <span className="pill pur" style={{ marginLeft: 8 }}>Trial ends</span>}
-                  {!x.trial && x.s.cycle === 'yearly' && <span className="pill pur" style={{ marginLeft: 8 }}>Yearly</span>}
+                  {x.trial && <span className="pill">Trial ends</span>}
+                  {!x.trial && x.s.cycle === 'yearly' && <span className="pill">Yearly</span>}
                   <div className="mu sm">{money(x.s.cost, cur)} on {fmt(x.d)}</div>
                 </div>
                 <div className="racts">
@@ -134,7 +134,7 @@ export function RemindersDialog({ items, remind, cur, A, onClose, problem }) {
               </li>
             ))}
           </ul>
-        ) : <p className="mu" style={{ margin: '12px 0' }}>All clear. Nothing is due in the next {remind} day{remind > 1 ? 's' : ''}.</p>}
+        ) : <p className="all-clear">All clear. Nothing is due in the next {remind} day{remind > 1 ? 's' : ''}.</p>}
         <label>Remind me
           <select value={remind} onChange={e => A.remind(+e.target.value)}>{[1, 3, 7].map(n => <option key={n} value={n}>{n} day{n > 1 ? 's' : ''} before renewal</option>)}</select>
         </label>

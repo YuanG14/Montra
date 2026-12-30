@@ -8,26 +8,26 @@ A subscription tracking website where users can view all their subscriptions in 
 
 ## 2. Where we are now
 
-The user chose **design C, "the desk diary"**, and approved the plan with audit findings **6 to 13, 15 and 18** included. Findings 14, 16, 17 and 19 are **not approved**.
+The user chose **design C, "the desk diary"**. Audit findings 6 to 13, 15 and 18 are approved and done. Findings 14, 16, 17 and 19 are **not approved**.
 
-- **Built:** the base (colours for both modes, project-hosted Besley font, header, footer) and Overview with the month, spending band, wallet and cancel steps.
-- **Paused here for the user to review Overview**, as the plan promised, before the other pages are converted.
-- 41 of 41 tests pass and the production build succeeds. Overview was checked in the browser: desktop in light and dark; at phone size the month in light and the wallet in dark. No sideways scroll and one `h1` on every app page at 375px.
-- Not checked yet: full keyboard run, reduced motion in the browser, dialogs in the new look, the landing page, empty and paused states, real phones.
-- Branch `main`. Findings 1 to 5 are committed and pushed (`015d1ed`). **All redesign work is uncommitted.** Do not commit or push without the user's go-ahead.
-- Spending (Insights), All subscriptions, Cancel guide and the dialogs already use the new colours and font, but still have the old box layouts. The landing page has its old layout with the new font.
+- **Every page is converted:** Overview, Spending, All subscriptions, Cancel guide, dialogs and the landing page (now with dark mode).
+- **Font changed on 2026-12-31:** the user disliked "the editorial look with underlines". They chose **Figtree** instead of Besley, and bold links that tint on hover instead of underlines. Do not bring back serif type or underlines.
+- 41 of 41 tests pass and the production build succeeds. At 375px, in both themes, all five pages and four dialogs had no sideways scroll, no text under 4.5:1 and no target under 44px. That contrast scan ran before the font change; the colours did not change.
+- Not checked: a full Tab-key run by hand, reduced motion live in the browser (only its CSS rule is tested), pages with no subscriptions, paused or cancelled rows, a filled-in budget, real phones.
+- The base and Overview are committed (`91a3212`). **The page conversions and the font change are uncommitted.** Do not commit or push without the user's go-ahead.
 
 ## 3. Files being worked on
 
 | File | What it holds |
 |---|---|
-| `src/styles.css` | Rewritten. Colour tokens for both modes at the top, then header, month, band, cancel steps, lists, Spending, dialogs, phone rules. The wallet block near the end is the old one with small changes |
-| `src/landing.css` | The old landing styles, moved out unchanged. Replace in the landing step |
-| `src/fonts/` | Besley files and their open licence (`OFL.txt`) |
+| `src/styles.css` | All styles. Colour tokens at the top, then header, month, band, cancel steps, lists, Spending, landing, dialogs, phone rules, wallet |
+| `src/fonts/` | Figtree files and their open licence (`OFL.txt`) |
+| `src/LandingPage.jsx` | The landing page: same words, new layout |
 | `src/Month.jsx` | The month: name, sentence, date grid, the selected day's page, "Coming up" |
 | `src/lib/month.js` | `monthSummary()`, `count()`, `longDay()` |
 | `src/pages.jsx` | `Overview`, `Spending` (the band), `Leaving` (cancel steps), `Cards`, `GuidePage` |
-| `src/InsightsPage.jsx` | The Spending page, still to be converted |
+| `src/InsightsPage.jsx` | The Spending page |
+| `src/components.jsx` | `SubRow` (one line of All subscriptions), `Tile`, `Pill`, the options menu |
 | `src/App.jsx` | Routes, header, footer, `goTo()` scrolling |
 | `src/Dialogs.jsx` | All dialogs. Reminder timing now also lives in the reminders dialog |
 | `src/Wallet.jsx` | The wallet. Only its heading changed |
@@ -55,6 +55,8 @@ The user chose **design C, "the desk diary"**, and approved the plan with audit 
     - The calendar grid uses `renewalsInGrid()`, so days of the months either side show their renewals.
 11. **Redesign C, first part:** see section 2. The calendar merged into Overview (`#/calendar` still works), `#/wallet` scrolls to the wallet, the brand link now goes to Overview, and "About Montra" in the footer opens the landing page. The stat boxes, budget ring and reminder panel left Overview.
 12. **Seven old tests replaced:** they matched exact text in the old stylesheet, such as "Phase 11" comments. `tests/design.test.js` checks the real qualities instead.
+13. **Remaining pages converted:** one white sheet with ruled rows instead of card grids. `SubCard` and `AddTile` became `SubRow`; `src/landing.css` was deleted. Escape now closes the options menu on a row. All subscriptions has a "Show all subscriptions" button when filters match nothing.
+14. **Figtree replaced Besley and all underlines were removed.** The current page in the menu has a filled background.
 
 ## 5. What failed
 
@@ -63,7 +65,8 @@ No change made so far has failed. Things that cost time:
 - `.wrap` rules in the phone section override single-class rules, which left a gap above the month. Fixed with `.wrap.notices`.
 - The Browser pane closed itself once during a long scripted check. It was not an app error.
 - To check dark mode without changing the saved theme, set `document.documentElement.dataset.theme` in the page.
-- Besley has no ₱ sign, so that character comes from a fallback font. It looks fine on Windows.
+- Figtree has no ₱ sign, so that character comes from the fallback sans-serif. It looks fine on Windows.
+- The browser pane keeps no script variables between separate script calls. Put helpers in the same call.
 
 - Python is not installed. Use Node for scripted edits.
 - Source files can have CRLF line endings, so normalise them before matching text in a script.
@@ -74,15 +77,10 @@ No change made so far has failed. Things that cost time:
 
 ## 6. What comes next
 
-1. Get the user's feedback on Overview and make any changes.
-2. **Spending** (`src/InsightsPage.jsx`): rename the heading from Insights to Spending; keep every figure and the monthly/yearly switch; use ruled lists instead of boxes.
-3. **All subscriptions** (`Cards`, `SubCard`): a ruled list on white paper instead of a card grid. Keep search, filters and every action. A test checks for `sub-card-price-row` and `sub-category` in `components.jsx`; update it if those names go.
-4. **Cancel guide** (`GuidePage`): a searchable list of services with the same steps dialog. Keep the HBO Max credit, and remove inline styles.
-5. **Dialogs, notices, empty states:** same behaviour, new look. Check contrast inside them.
-6. **Landing page:** same words, new look, and dark mode for the first time. Includes findings 6 and 9 there. Do not change the copy (17) or add the wallet (16).
-7. **Clean-up:** remove unused classes and `src/landing.css`. `src/pages/ImportPage.jsx` is unlinked and lost some styling; leave it.
-8. **Final checks:** all tests, the build, every page in both modes on desktop and phone, keyboard, Escape in the wallet, reduced motion.
-9. Ask before committing. Ask separately before findings 14, 16, 17 or 19.
+1. Get the user's feedback on the new font and the converted pages.
+2. Check what section 2 lists as not checked, using test data in a separate browser profile so the user's saved data is not changed.
+3. Ask before committing.
+4. Ask separately before findings 14, 16, 17 or 19. `src/pages/ImportPage.jsx` is unlinked; leave it.
 
 Ideas suggested to the user but **not approved**; ask before building any:
 
@@ -103,7 +101,7 @@ Ideas suggested to the user but **not approved**; ask before building any:
 
 ## 8. Design
 
-**The desk diary.** A pale blue desk by day, a navy one at night, with white (or navy) paper on it. Besley throughout. The month's name is the biggest thing on the site. Full-width sections, ruled lines instead of boxes, 4px buttons, 6px paper.
+**The desk diary.** A pale blue desk by day, a navy one at night, with white (or navy) paper on it. Figtree throughout, no underlines: links are bold and tint on hover (`--tint`). The month's name is the biggest thing on the site. Full-width sections, ruled lines instead of boxes, 4px buttons, 6px paper.
 
 | Part | Token | Light | Dark |
 |---|---|---|---|

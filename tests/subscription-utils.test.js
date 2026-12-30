@@ -98,7 +98,7 @@ test('subscription card and form refinements preserve the existing data contract
   const components = readFileSync(new URL('../src/components.jsx', import.meta.url), 'utf8');
   const dialogs = readFileSync(new URL('../src/Dialogs.jsx', import.meta.url), 'utf8');
   const store = readFileSync(new URL('../src/lib/store.js', import.meta.url), 'utf8');
-  assert.match(components, /sub-card-price-row/);
+  assert.match(components, /sub-price/);
   assert.match(components, /sub-category/);
   assert.match(components, /aria-label=\{`Options for \$\{s\.name\}`\}/);
   assert.match(dialogs, /BRAND_COLORS/);

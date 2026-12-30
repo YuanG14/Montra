@@ -4,7 +4,7 @@ import { CATEGORIES, SERVICES } from './lib/data.js';
 import { buildInsights } from './lib/insights.js';
 import { longDay } from './lib/month.js';
 import { guideFor, safeUrl, GENERIC } from './lib/cancel.js';
-import { SubCard, AddTile, Tile, info } from './components.jsx';
+import { SubRow, Tile, info } from './components.jsx';
 import Month from './Month.jsx';
 import Wallet from './Wallet.jsx';
 
@@ -105,11 +105,15 @@ export function Cards({ subs, set, f, setF, A }) {
           <option value="next">Next renewal</option><option value="cost">Highest cost</option><option value="name">Name</option>
         </select>
       </div>
-      <div className="grid">
-        {list.map(s => <SubCard key={s.id} s={s} cur={set.currency} A={A} />)}
-        <AddTile A={A} />
-        {!list.length && <p className="mu none">No subscriptions match these filters.</p>}
-      </div>
+      {list.length > 0 ? (
+        <ul className="sheet ruled sub-list">{list.map(s => <SubRow key={s.id} s={s} cur={set.currency} A={A} />)}</ul>
+      ) : (
+        <div className="sheet nothing">
+          <p>{subs.length ? 'No subscriptions match these filters.' : 'You have no subscriptions yet.'}</p>
+          {subs.length > 0 && <button className="btn ghost" onClick={() => setF({ ...f, q: '', status: 'all', cat: 'all' })}>Show all subscriptions</button>}
+        </div>
+      )}
+      <button className="text-action page-note" onClick={A.add}>Add subscription</button>
     </>
   );
 }
@@ -120,20 +124,22 @@ export function GuidePage({ subs, A }) {
   const list = SERVICES.filter(x => x.name.toLowerCase().includes(q.toLowerCase()));
   return (
     <>
-      <div className="sec"><h1 className="h1s">Cancel guide</h1></div>
-      <p className="mu" style={{ marginBottom: 16 }}>Short steps for popular services. Menus change, so treat these as a map, not a promise.</p>
+      <h1 className="h1s">Cancel guide</h1>
+      <p className="intro">Short steps for popular services. Menus change, so treat these as a map, not a promise.</p>
       <div className="tools"><input type="search" placeholder="Search services" aria-label="Search services" value={q} onChange={e => setQ(e.target.value)} /></div>
-      <div className="grid">
-        {list.map(x => (
-          <article className="sub" key={x.name} style={{ '--c': x.color }}>
-            <div className="top"><Tile s={x} /><h3>{x.name}</h3>{mine.has(x.name.toLowerCase()) && <span className="pill pur">You have this</span>}</div>
-            <p className="note">{x.category}</p>
-            <div className="acts" style={{ justifyContent: 'flex-start' }}><button className="btn ghost" onClick={() => A.guide(x.name)}>How to cancel</button></div>
-          </article>
-        ))}
-        {!list.length && <p className="mu none">Not in the guide yet. Add the subscription and paste its cancel link in the form.</p>}
-      </div>
-      <p className="mu sm logo-credit">HBO Max logo from <a href="https://selfh.st/icons/" target="_blank" rel="noopener noreferrer">selfh.st/icons</a>, unmodified, licensed under <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener noreferrer">CC BY 4.0</a>. All logos are trademarks of their owners.</p>
+      {list.length > 0 ? (
+        <ul className="sheet ruled guide-list">
+          {list.map(x => (
+            <li key={x.name}>
+              <Tile s={x} />
+              <div className="grow"><h2>{x.name}</h2><small>{x.category}</small></div>
+              {mine.has(x.name.toLowerCase()) && <span className="pill">You have this</span>}
+              <button className="text-action" onClick={() => A.guide(x.name)} aria-label={`How to cancel ${x.name}`}>How to cancel</button>
+            </li>
+          ))}
+        </ul>
+      ) : <div className="sheet nothing"><p>Not in the guide yet. Add the subscription and paste its cancel link in the form.</p></div>}
+      <p className="mu sm page-note">HBO Max logo from <a href="https://selfh.st/icons/" target="_blank" rel="noopener noreferrer">selfh.st/icons</a>, unmodified, licensed under <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener noreferrer">CC BY 4.0</a>. All logos are trademarks of their owners.</p>
     </>
   );
 }

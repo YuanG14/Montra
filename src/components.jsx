@@ -30,9 +30,10 @@ function Menu({ s, A }) {
     document.addEventListener('click', h);
     return () => document.removeEventListener('click', h);
   }, []);
+  const esc = e => { if (e.key === 'Escape' && r.current.open) { r.current.open = false; r.current.querySelector('summary').focus(); } };
   const go = fn => () => { r.current.open = false; fn(); };
   return (
-    <details className="menu" ref={r}>
+    <details className="menu" ref={r} onKeyDown={esc}>
       <summary aria-label={`Options for ${s.name}`}>&#8943;</summary>
       <div className="mi">
         <button onClick={go(() => A.edit(s.id))}>Edit</button>
@@ -45,33 +46,24 @@ function Menu({ s, A }) {
   );
 }
 
-export function SubCard({ s, cur, A }) {
+// One line of the ruled list on All subscriptions.
+export function SubRow({ s, cur, A }) {
   const on = s.status === 'active';
   const { d, days } = info(s);
   return (
-    <article className={'sub' + (on ? '' : ' dim')} style={{ '--c': s.color || '#6C47FF' }} aria-label={`${s.name}, ${s.status} subscription`}>
-      <div className="sub-card-head">
-        <Tile s={s} />
-        <div className="sub-card-title">
-          <h3>{s.name}</h3>
-          <span className="sub-category">{s.category || 'Other'}</span>
-        </div>
-        {onTrial(s) && <span className="pill pur">Trial</span>}
-        <Menu s={s} A={A} />
-      </div>
-      <div className="sub-card-price-row">
-        <div className="price-block">
-          <span className="price-label">{on ? 'Subscription cost' : 'Last recorded cost'}</span>
-          <div className="price">{money(s.cost, cur)}<small> / {CYC[s.cycle] || 'mo'}</small></div>
-        </div>
-        <div className="ren">{on ? <><span>Next renewal</span><b>{fmt(d)}</b></> : <><span>Status</span><b className={'status-text ' + (s.status === 'cancelled' ? 'cancelled' : 'paused')}>{cap(s.status || 'active')}</b></>}</div>
-      </div>
-      <div className="sub-card-foot">
-        {on ? <Pill days={days} /> : <span className={'status-chip ' + (s.status === 'cancelled' ? 'is-cancelled' : 'is-paused')}>{cap(s.status || 'active')}</span>}
+    <li className="sub-row">
+      <Tile s={s} />
+      <div className="grow">
+        <h2>{s.name}</h2>
+        <small className="sub-category">{s.category || 'Other'}</small>
         {s.notes && <p className="note">{s.notes}</p>}
       </div>
-    </article>
+      <div className="sub-when">
+        {on ? <><span>{onTrial(s) ? 'Trial ends' : 'Renews'} {fmt(d)}</span><Pill days={days} /></> : <span className={'pill ' + (s.status === 'cancelled' ? 'red' : 'amb')}>{cap(s.status || 'active')}</span>}
+        {onTrial(s) && <span className="pill">Trial</span>}
+      </div>
+      <div className="sub-price"><b>{money(s.cost, cur)}</b><small>{on ? 'every' : 'was every'} {CYCW[s.cycle] || 'month'}</small></div>
+      <Menu s={s} A={A} />
+    </li>
   );
 }
-
-export const AddTile = ({ A }) => <button className="add" onClick={A.add}><b>+</b>Add subscription</button>;
