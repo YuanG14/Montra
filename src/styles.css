@@ -421,7 +421,12 @@ button,.btn,.ib,.calendar-nav{ -webkit-tap-highlight-color:transparent }
 :root[data-theme="dark"] .good{color:#8AD5A7}:root[data-theme="dark"] .bad{color:#FF9EAE}
 :root[data-theme="dark"] .dashboard-kicker,:root[data-theme="dark"] .dialog-eyebrow{color:#B5A4EF}
 :root[data-theme="dark"] .dashboard-section-title>a,:root[data-theme="dark"] .text-action,:root[data-theme="dark"] .insight-link{color:#B6A5FF}
-:root[data-theme="dark"] .stat-icon{background:#302A43;color:#D9D0FF}
+:root[data-theme="dark"] .stat-icon,:root[data-theme="dark"] .rank-number{background:#302A43;color:#D9D0FF}
+:root[data-theme="dark"] .period-switch{background:#211E2A}
+:root[data-theme="dark"] .bar-track,:root[data-theme="dark"] .cycle-track,:root[data-theme="dark"] .frequency-note{background:#302A43}
+:root[data-theme="dark"] .bar-fill{background:linear-gradient(90deg,#B6A5FF,#8F75FA)}
+:root[data-theme="dark"] .bar-fill.over{background:#FF7A8C}
+:root[data-theme="dark"] .cycle-track i{background:var(--ac)}
 :root[data-theme="dark"] #toast{background:#F0EDF7;color:#17141F}
 :root[data-theme="dark"] .add{border-color:#554879;color:#C9BCFF}
 :root[data-theme="dark"] .add:hover{background:#242031}

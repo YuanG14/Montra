@@ -12,8 +12,8 @@ The wallet, savings simulator, leather look, new card design and logos are all b
 
 - 28 of 28 tests pass and the production build succeeds.
 - Checked in the browser at desktop and phone sizes. The wallet and the new card design were also checked in dark mode at both sizes.
-- Branch: `main`. Committed: the wallet (`b0f8823`), the savings simulator (`d71e8b2`), and the leather look, new cards and logos (`9ac7cc9`). Not committed yet: the HBO Max logo credit and dark-mode button contrast (`src/pages.jsx`, `src/styles.css`) and this file.
-- `9ac7cc9` has not been pushed. Do not commit or push without the user's go-ahead.
+- Branch: `main`. Committed: the wallet (`b0f8823`), the savings simulator (`d71e8b2`), and the leather look, new cards and logos (`9ac7cc9`). The logo credit and dark-mode button contrast are in `7002fa5`. Not committed yet: the Insights dark colours (`src/styles.css`) and this file.
+- Everything up to `7002fa5` is pushed. Do not commit or push without the user's go-ahead.
 
 ## 3. Files being worked on
 
@@ -39,10 +39,11 @@ The wallet, savings simulator, leather look, new card design and logos are all b
 6. **Logos:** added for all 18 services in `src/lib/data.js`. They also appear on other pages such as the Cancel guide.
 7. **Logo credit:** the HBO Max credit (selfh.st/icons, CC BY 4.0) is shown at the bottom of the Cancel guide. Keep it while that logo is used.
 8. **Dark-mode contrast:** the dark accent (`#A18AFF`) is light, so anything filled with it uses dark text `#17141F` (buttons, logo M, today on the calendar, the Insights switch). Contrast is 6.6:1.
+9. **Insights in dark mode:** the period switch, bars, ranking numbers and Billing frequency note now have dark colours. All text on that page passes 4.5:1 in dark mode.
 
 ## 5. What failed
 
-Nothing is broken. Things that cost time:
+No change made so far has failed, but the audit found existing bugs (see section 6). Things that cost time:
 
 - Python is not installed. Use Node for scripted edits.
 - Source files can have CRLF line endings, so normalise them before matching text in a script.
@@ -53,7 +54,9 @@ Nothing is broken. Things that cost time:
 
 ## 6. What comes next
 
-Nothing approved is left to build. Ask the user whether to commit the uncommitted work, and whether to fix the Insights page in dark mode (the Billing frequency note is light text on a near-white box; the period switch and bar tracks are also still white). Then ask which idea to do next.
+1. The user asked for their skills to be run on the project. The result is `anti-slop/audit-001-2026-12-30.md`: 19 numbered findings, nothing fixed yet. Read it, then ask which numbers to fix. **Do not fix any number the user has not approved.** Recommended first: 1 to 5 (saved data, yearly totals, trials, calendar), then 6 to 12 (readability and phone use).
+2. Ask whether to commit the Insights dark colours, this file and the audit file.
+3. Findings 1, 3, 4 and 5 are real bugs, reproduced against the code. Add a test with each fix.
 
 Ideas suggested to the user but **not approved**; ask before building any:
 
