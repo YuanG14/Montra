@@ -167,6 +167,7 @@ export function GuidePage({ subs, A }) {
         ))}
         {!list.length && <p className="mu none">Not in the guide yet. Add the subscription and paste its cancel link in the form.</p>}
       </div>
+      <p className="mu sm logo-credit">HBO Max logo from <a href="https://selfh.st/icons/" target="_blank" rel="noopener noreferrer">selfh.st/icons</a>, unmodified, licensed under <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener noreferrer">CC BY 4.0</a>. All logos are trademarks of their owners.</p>
     </>
   );
 }

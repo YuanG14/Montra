@@ -11,9 +11,9 @@ A subscription tracking website where users can view all their subscriptions in 
 The wallet, savings simulator, leather look, new card design and logos are all built and working.
 
 - 28 of 28 tests pass and the production build succeeds.
-- Checked in the browser at desktop and phone sizes. The wallet was also checked in dark mode; the newest card design was only checked in light mode.
-- Branch: `main`. Everything is committed: the wallet (`b0f8823`), the savings simulator (`d71e8b2`), and the leather look, new cards, logos and this file (the commit after that).
-- That last commit has not been pushed by Claude. Do not commit or push without the user's go-ahead.
+- Checked in the browser at desktop and phone sizes. The wallet and the new card design were also checked in dark mode at both sizes.
+- Branch: `main`. Committed: the wallet (`b0f8823`), the savings simulator (`d71e8b2`), and the leather look, new cards and logos (`9ac7cc9`). Not committed yet: the HBO Max logo credit and dark-mode button contrast (`src/pages.jsx`, `src/styles.css`) and this file.
+- `9ac7cc9` has not been pushed. Do not commit or push without the user's go-ahead.
 
 ## 3. Files being worked on
 
@@ -37,6 +37,8 @@ The wallet, savings simulator, leather look, new card design and logos are all b
 4. **Leather look:** matches a picture the user supplied: tan leather, cream stitching, pressed-in M, dark "Open wallet" button, and teal and cream cards peeking out.
 5. **Cards:** match a second picture: white logo circle, name, large price, renewal date at bottom right, faint ring, deep brand colours. The category was dropped because the picture has none.
 6. **Logos:** added for all 18 services in `src/lib/data.js`. They also appear on other pages such as the Cancel guide.
+7. **Logo credit:** the HBO Max credit (selfh.st/icons, CC BY 4.0) is shown at the bottom of the Cancel guide. Keep it while that logo is used.
+8. **Dark-mode contrast:** the dark accent (`#A18AFF`) is light, so anything filled with it uses dark text `#17141F` (buttons, logo M, today on the calendar, the Insights switch). Contrast is 6.6:1.
 
 ## 5. What failed
 
@@ -51,8 +53,7 @@ Nothing is broken. Things that cost time:
 
 ## 6. What comes next
 
-1. Check the new card design in dark mode.
-2. Add a visible credit on the site for the HBO Max logo (selfh.st/icons, CC BY 4.0). It is only in `public/logos/README.txt` now.
+Nothing approved is left to build. Ask the user whether to commit the uncommitted work, and whether to fix the Insights page in dark mode (the Billing frequency note is light text on a near-white box; the period switch and bar tracks are also still white). Then ask which idea to do next.
 
 Ideas suggested to the user but **not approved**; ask before building any:
 

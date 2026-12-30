@@ -377,6 +377,9 @@ button,.btn,.ib,.calendar-nav{ -webkit-tap-highlight-color:transparent }
 }
 :root[data-theme="dark"] .bar{background:rgba(27,25,36,.9);border-color:var(--bd)}
 :root[data-theme="dark"] .tabs a[aria-current=page]{background:#493B70;color:#F5F1FF}
+/* The dark accent is light, so anything filled with it takes dark text (6.5:1; white was 2.8:1). */
+:root[data-theme="dark"]{--ac-hover:#B3A0FF}
+:root[data-theme="dark"] .btn:not(.ghost),:root[data-theme="dark"] .logo i,:root[data-theme="dark"] .period-switch button.active{color:#17141F}
 :root[data-theme="dark"] .btn.ghost,:root[data-theme="dark"] .ib,:root[data-theme="dark"] .menu summary{background:#302A43;color:#D9D0FF}
 :root[data-theme="dark"] .panel,:root[data-theme="dark"] .dashboard-stat,:root[data-theme="dark"] .dashboard-hero>.spend-summary,:root[data-theme="dark"] .dashboard-date,:root[data-theme="dark"] .insight-metric,:root[data-theme="dark"] .insight-panel{
   background:#1B1924;border-color:var(--bd);color:var(--tx);box-shadow:0 12px 30px -22px rgba(0,0,0,.8)
@@ -475,9 +478,9 @@ button,.btn,.ib,.calendar-nav{ -webkit-tap-highlight-color:transparent }
 :root[data-theme="dark"] .calendar-day.selected .day-number {
   color: #fff;
 }
-:root[data-theme="dark"] .calendar-day.today:not(.selected) .day-number {
-  background: #8b70e8;
-  color: #fff;
+:root[data-theme="dark"] .calendar-day.today .day-number {
+  background: var(--ac);
+  color: #17141f;
 }
 :root[data-theme="dark"] .calendar-event {
   background: #39304f;
@@ -674,3 +677,6 @@ dialog[open]::backdrop { animation: montra-backdrop-in .18s ease-out both; }
   .wallet-stage,.w-back,.w-peek,.w-peek i,.w-front,.w-front button,.wc,.wc-in,.wc-face{transition:none!important}
   .wallet-detail{animation:none}
 }
+
+/* Logo licence credit on the Cancel guide */
+.logo-credit{margin-top:22px;line-height:1.6}.logo-credit a{color:inherit;text-decoration:underline;text-underline-offset:2px}.logo-credit a:hover{color:var(--tx)}
