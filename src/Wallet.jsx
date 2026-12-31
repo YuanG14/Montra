@@ -4,7 +4,7 @@ import { simulateYearly } from './lib/insights.js';
 import { count } from './lib/month.js';
 import { cardColor } from './lib/card-color.js';
 import { CYC, Tile, info } from './components.jsx';
-import { calm, useRolling } from './motion.jsx';
+import { calm, useRolling, useSeen } from './motion.jsx';
 
 // Pure geometry: where the wallet and every card sit, in stage pixels.
 // Closed: cards lie face down inside the bifold. Open: they are dealt into a grid below it.
@@ -14,7 +14,7 @@ function layout(W, n, open, sel) {
   const cw = Math.min(340, (W - 16 * (cols - 1)) / cols), ch = cw < 200 ? cw * .84 : cw / 1.6;
 
   if (!open) {
-    const wallet = { ww, wh, x: (W - ww) / 2, y: ww * .2 + 14, s: 1, ry: 0 }, s = Math.min(1, (ww - 28) / cw);
+    const wallet = { ww, wh, x: (W - ww) / 2, y: ww * .2 + 30, s: 1, ry: 0 }, s = Math.min(1, (ww - 28) / cw);
     const card = { x: (W - cw) / 2, y: wallet.y + (wh - ch) / 2, ry: 180, s };
     return { cw, ch, wallet, cards: Array.from({ length: n }, (_, i) => ({ ...card, z: 10 + i })), h: wallet.y + wh + 34 };
   }
@@ -34,7 +34,7 @@ function delay(open, n, i) {
   return open ? 300 + i * gap : (n - 1 - i) * gap * .5;
 }
 
-// A card leans towards the mouse and catches the light there. Touch and reduced motion skip it.
+// A card leans towards the mouse and catches the light there; the closed wallet only catches the light. Touch and reduced motion skip it.
 function tilt(e) {
   if (e.pointerType !== 'mouse' || calm()) return;
   const card = e.currentTarget, box = card.getBoundingClientRect(); // only .wc-lean inside it moves, so the numbers stay steady
@@ -74,7 +74,8 @@ export default function Wallet({ subs, cur, A }) {
   const [settled, setSettled] = useState(false); // true once the opening stagger is over
   const [W, setW] = useState(0);
   const [off, setOff] = useState(null); // ids switched off in the simulator; null when it is closed. Never saved.
-  const stage = useRef(), simButton = useRef();
+  const simButton = useRef();
+  const [stage, seen] = useSeen('40%'); // on touch screens the cards rise once when the wallet comes into view
 
   const list = subs.filter(s => s.status !== 'cancelled').map(s => ({ s, ...info(s) }))
     .sort((a, b) => (a.s.status === 'paused') - (b.s.status === 'paused') || a.d - b.d);
@@ -125,7 +126,7 @@ export default function Wallet({ subs, cur, A }) {
         <a className="text-action" href="#/cards">All subscriptions</a>
       </div>
 
-      <div ref={stage} className={`wallet-stage ${open ? 'is-open' : 'is-closed'}`} style={{ height: L ? L.h : 320, '--close-wait': closeWait + 'ms' }}>
+      <div ref={stage} className={`wallet-stage ${open ? 'is-open' : 'is-closed'}${seen ? ' seen' : ''}`} style={{ height: L ? L.h : 320, '--close-wait': closeWait + 'ms' }}>
         {L && <>
           {n > 0 && <div className="w-peek" style={place(0)} aria-hidden="true">{n > 1 && <i />}<i /></div>}
           <div className="w-back" style={place(0)} onClick={toggle} aria-hidden="true" />
@@ -156,8 +157,8 @@ export default function Wallet({ subs, cur, A }) {
             })}
           </div>
           <div className="w-front" style={place(w.ry)}>
-            <button onClick={toggle} aria-expanded={open} aria-controls="wallet-cards" aria-label={n ? (open ? 'Close wallet' : `Open wallet, ${n} ${n === 1 ? 'card' : 'cards'}`) : 'Add your first card'}>
-              <span className="w-leather"><i>M</i><span>{!n ? 'Add a card' : open ? 'Close' : 'Open wallet'}</span></span>
+            <button onClick={toggle} onPointerMove={open ? undefined : tilt} onPointerLeave={untilt} aria-expanded={open} aria-controls="wallet-cards" aria-label={n ? (open ? 'Close wallet' : `Open wallet, ${n} ${n === 1 ? 'card' : 'cards'}`) : 'Add your first card'}>
+              <span className="w-leather"><b className="w-sheen" aria-hidden="true" /><i>M</i><span>{!n ? 'Add a card' : open ? 'Close' : 'Open wallet'}</span></span>
               <span className="w-lining" aria-hidden="true" />
             </button>
           </div>

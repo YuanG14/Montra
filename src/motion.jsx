@@ -4,15 +4,16 @@ import { money } from './lib/utils.js';
 export const calm = () => window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
 // True once the element has scrolled into view, and from the start when motion is reduced.
-export function useSeen() {
+// `bottom` is the strip at the foot of the screen that does not count as in view.
+export function useSeen(bottom = '8%') {
   const ref = useRef();
   const [seen, setSeen] = useState(() => calm() || !window.IntersectionObserver);
   useEffect(() => {
     if (seen) return;
-    const io = new IntersectionObserver(es => { if (es.some(e => e.isIntersecting)) setSeen(true); }, { rootMargin: '0px 0px -8% 0px' });
+    const io = new IntersectionObserver(es => { if (es.some(e => e.isIntersecting)) setSeen(true); }, { rootMargin: `0px 0px -${bottom} 0px` });
     io.observe(ref.current);
     return () => io.disconnect();
-  }, [seen]);
+  }, [seen, bottom]);
   return [ref, seen];
 }
 
