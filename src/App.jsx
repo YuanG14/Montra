@@ -148,7 +148,7 @@ export default function App() {
       {dlg && dlg.t === 'settings' && <SettingsDialog set={set} onSave={A.saveSettings} onClose={close} problem={problem} />}
       {dlg && dlg.t === 'reminders' && <RemindersDialog items={items} remind={set.remind} cur={set.currency} A={A} onClose={close} problem={problem} />}
       {dlg && dlg.t === 'cancel' && <CancelDialog key={dlg.id || dlg.name} sub={dlg.id ? subs.find(s => s.id === dlg.id) : null} name={dlg.name} A={A} onClose={close} problem={problem} />}
-      <BackToTop />
+      <BackToTop after={{ overview: '#wallet', cards: '.sub-list', guide: '.guide-list' }[view]} below={1240} />
       <div id="toast" className={msg ? 'on' : ''} role="status" aria-live="polite">{msg}</div>
     </>
   );

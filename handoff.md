@@ -14,7 +14,9 @@ The user chose **design C, "the desk diary"**. Audit findings 6 to 13, 15 and 18
 - **Font changed on 2026-12-31:** the user disliked "the editorial look with underlines". They chose **Figtree** instead of Besley, and bold links that tint on hover instead of underlines. Do not bring back serif type or underlines.
 - 41 of 41 tests pass and the production build succeeds. At 375px, in both themes, all five pages and four dialogs had no sideways scroll, no text under 4.5:1 and no target under 44px. That contrast scan ran before the font change; the colours did not change.
 - Not checked: a full Tab-key run by hand, reduced motion live in the browser (only its CSS rule is tested), pages with no subscriptions, paused or cancelled rows, a filled-in budget, real phones.
-- The page conversions and font change are committed (`0811ac9`). The animations and card tilt (items 15 and 16) are committed (`63d3c51`). The day popup and page slide removal (items 17 and 18) are committed (`75e9643`). Item 19 (popup scroll fix) is committed (`df2c6f1`), and so are items 20 and 21 (landing laptop and phone, icons, back to top; `3f26f7c`). The audit file is committed (`d3f49a2`). **The fixes for findings 20, 21, 22, 27 and 29 (item 22) are uncommitted**, in `src/App.jsx`, `src/components.jsx`, `src/styles.css`, the audit file and this file. The user said the laptop and phone look good; the rest wait for feedback. Do not commit or push without the user's go-ahead.
+- The page conversions and font change are committed (`0811ac9`). The animations and card tilt (items 15 and 16) are committed (`63d3c51`). The day popup and page slide removal (items 17 and 18) are committed (`75e9643`). Item 19 (popup scroll fix) is committed (`df2c6f1`), and so are items 20 and 21 (landing laptop and phone, icons, back to top; `3f26f7c`). The audit file is committed (`d3f49a2`). The fixes for findings 20, 21, 22, 27 and 29 (item 22) are committed (`4db144a`). **Uncommitted:** this file, `anti-slop/audit-003-2026-12-31.md`, and the audit 003 fixes in `src/App.jsx`, `src/Dialogs.jsx`, `src/Wallet.jsx`, `src/components.jsx` and `src/styles.css`. The user said the laptop and phone look good; the rest wait for feedback. Do not commit or push without the user's go-ahead.
+
+**App-page refactor: layout, overlap, focus and tap fixes are done, not committed.** Findings 30 to 38 in `anti-slop/audit-003-2026-12-31.md` are fixed and checked. Findings 39 to 44 are design or wording changes and are **not approved**.
 
 ## 3. Files being worked on
 
@@ -68,6 +70,8 @@ The user chose **design C, "the desk diary"**. Audit findings 6 to 13, 15 and 18
 21. **Landing icons, design and back to top (the user asked):** line icons on the hero points, features (replacing the small labels) and steps, which are now three columns joined by a line; a wall of 17 service logos (HBO Max is left out because its logo needs a credit beside it); and a tear-off calendar leaf showing today's date in the closing section. `BackToTop` in `src/components.jsx` is on the landing page and every app page. It appears after 500px of scrolling and moves focus to the Montra link in the header.
 22. **Landing audit fixes 20, 21, 22, 27 and 29 (the user approved these numbers):** Back to top has a card-coloured ring around its focus outline, and on the landing page it waits until the laptop and phone are clear of it (`<BackToTop after=".showcase" />`). Laptop logos sit beside their own date, or under it up to 600px. The laptop and phone stack up to 900px. Disabled buttons show the "not allowed" cursor.
 
+23. **App-page fixes, audit 003 findings 30 to 38:** names no longer squeeze on small screens; dialogs return focus to the button that opened them (`Modal` in `src/Dialogs.jsx`); below 1240px Back to top waits until the wallet or list has passed (`after` and `below` props); the calendar runs edge to edge below 360px and hides prices up to 760px; Escape and Reset keep the keyboard position in the wallet.
+
 ## 5. What failed
 
 No change made so far has failed. Things that cost time:
@@ -79,10 +83,12 @@ No change made so far has failed. Things that cost time:
 - The browser pane keeps no script variables between separate script calls. Put helpers in the same call.
 
 - Animations stall when the Browser pane is hidden, which looks like stuck elements. Show the pane before testing motion.
-- `http://[::1]:5174` has separate storage from `http://localhost:5174`, so use it for test data. It holds sample data now.
+- `http://[::1]:5174` has separate storage from `http://localhost:5174`, so use it for test data. It holds audit test data now: eight subscriptions including paused, cancelled, trial and long-name ones, plus a budget. Its earlier contents are saved there under `audit.backup`; copy that back to `subtrack.v1` and delete `audit.backup` when finished. To check many widths in one script, load the page in same-origin iframes of each width; use only a few per call, because all 36 page and width combinations take about a minute.
 - The pane also runs animations and smooth scrolling slowly. Finish them with `document.getAnimations().forEach(a => a.finish())` before a screenshot, and wait 3 seconds after a smooth scroll.
 - Python 3.14 is available as `python` since 2026-12-31 (installed with uv, for the antislop contrast checker). The project itself does not need it.
 - Source files can have CRLF line endings, so normalise them before matching text in a script.
+- Fractional screen widths (Windows scaling) can fall between `max-width:900px` and `min-width:901px`. Start the second rule at 900px.
+- When running scripts in the Browser pane, always pass the tab's id. The user's own `localhost` tab can come to the front, and it holds their real data.
 - Port 5173 was taken, so the preview ran on 5174. Use the address the preview tool reports.
 - When testing by script, wait about 300 ms after clicking "Simulate savings" before clicking a card; otherwise the click lands before the mode is on.
 - The user may click in the preview tab during tests, which looks like a bug. Use a separate tab.
@@ -90,11 +96,12 @@ No change made so far has failed. Things that cost time:
 
 ## 6. What comes next
 
-1. **Remaining landing page findings: 23, 24, 25, 26 and 28, not approved yet.** 20, 21, 22, 27 and 29 are done. Details are in `anti-slop/audit-002-2026-12-31.md`. Ask which numbers to fix, and touch only those. Findings 25 and 26 overlap finding 17, which is still not approved, so they need a clear yes. Load the antislop skills again before editing, then check 320, 375, 768 and 1280px in both modes.
-2. Get the user's feedback on the landing icons, logo wall and tear-off leaf, the back to top button, the day popup and the animations. They already said the laptop and phone look good.
-3. Ask before committing the fixes and this handoff.
-4. Check what section 2 lists as not checked, using test data at `http://[::1]:5174` so the user's saved data is not changed.
-5. Ask separately before findings 14, 16, 17 or 19. `src/pages/ImportPage.jsx` is unlinked; leave it.
+1. **App pages:** ask whether to commit the audit 003 fixes, then which of findings 39 to 44 to do. 39 changes how a selected wallet card looks, so it needs a clear yes. Not checked: focus after deleting a row or dismissing a reminder.
+2. **Remaining landing page findings: 23, 24, 25, 26 and 28, not approved yet.** 20, 21, 22, 27 and 29 are done. Details are in `anti-slop/audit-002-2026-12-31.md`. Ask which numbers to fix, and touch only those. Findings 25 and 26 overlap finding 17, which is still not approved, so they need a clear yes. Load the antislop skills again before editing, then check 320, 375, 768 and 1280px in both modes.
+3. Get the user's feedback on the landing icons, logo wall and tear-off leaf, the back to top button, the day popup and the animations. They already said the laptop and phone look good.
+4. Ask before committing this handoff and any later work.
+5. Check what section 2 lists as not checked, using test data at `http://[::1]:5174` so the user's saved data is not changed.
+6. Ask separately before findings 14, 16, 17 or 19. `src/pages/ImportPage.jsx` is unlinked; leave it.
 
 For later UI work, load the matching skill before starting. The GSAP skills do not apply: Montra does not use that library.
 

@@ -11,18 +11,19 @@ export const info = s => { const d = nextRenewal(s); return { d, days: daysUntil
 export const Icon = ({ size = 22, children }) => <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">{Children.map(children, c => c && (typeof c.type === 'string' ? cloneElement(c, { pathLength: 1 }) : c))}</svg>;
 
 // Appears once the page has been scrolled about a screen down and, with `after`, once that element is clear of the button.
-export function BackToTop({ after }) {
+// `below` limits that wait to narrower screens, where the button sits over the page instead of in its margin.
+export function BackToTop({ after, below = Infinity }) {
   const [on, setOn] = useState(false);
   useEffect(() => {
     const h = () => {
-      const el = after && document.querySelector(after);
+      const el = after && window.innerWidth < below && document.querySelector(after);
       setOn(window.scrollY > 500 && (!el || el.getBoundingClientRect().bottom < window.innerHeight - 80));
     };
     h();
     window.addEventListener('scroll', h, { passive: true });
     window.addEventListener('resize', h);
     return () => { window.removeEventListener('scroll', h); window.removeEventListener('resize', h); };
-  }, [after]);
+  }, [after, below]);
   const up = () => {
     // The button hides at the top, so keyboard focus moves to the header with the page.
     document.querySelector('.brand').focus({ preventScroll: true });
@@ -56,7 +57,7 @@ function Menu({ s, A }) {
     return () => document.removeEventListener('click', h);
   }, []);
   const esc = e => { if (e.key === 'Escape' && r.current.open) { r.current.open = false; r.current.querySelector('summary').focus(); } };
-  const go = fn => () => { r.current.open = false; fn(); };
+  const go = fn => () => { r.current.open = false; r.current.querySelector('summary').focus(); fn(); };
   return (
     <details className="menu" ref={r} onKeyDown={esc}>
       <summary aria-label={`Options for ${s.name}`}>&#8943;</summary>

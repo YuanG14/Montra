@@ -70,7 +70,7 @@ function SimulatorBar({ result, cur, onReset, onDone }) {
       </div>
       <div className="sim-side">
         <div className="wallet-actions">
-          <button className="btn ghost" onClick={onReset} disabled={!result.off}>Reset</button>
+          <button className="btn ghost" onClick={e => { e.currentTarget.nextElementSibling.focus(); onReset(); }} disabled={!result.off}>Reset</button>
           <button className="btn" onClick={onDone}>Done</button>
         </div>
         <p className="mu sm">Preview only. Your subscriptions don’t change.</p>
@@ -119,7 +119,7 @@ export default function Wallet({ subs, cur, A }) {
   const onKey = e => {
     if (e.key !== 'Escape' || !open) return;
     if (off) endSim();
-    else if (picked) setSelId(null);
+    else if (picked) { stage.current.querySelector('[aria-pressed=true]').focus(); setSelId(null); }
     else { setOpen(false); stage.current.querySelector('.w-front button').focus(); }
   };
 

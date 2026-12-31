@@ -9,7 +9,12 @@ const reveal = el => { if (el) el.scrollIntoView({ block: 'nearest' }); };
 // `problem` is a failed save. It shows in here because the page behind an open dialog is covered.
 function Modal({ onClose, problem, children }) {
   const r = useRef();
-  useEffect(() => { r.current.showModal(); }, []);
+  // The buttons remove the dialog without closing it, so the browser doesn't hand focus back by itself.
+  useEffect(() => {
+    const from = document.activeElement;
+    r.current.showModal();
+    return () => from.focus({ preventScroll: true });
+  }, []);
   return <dialog ref={r} onClose={onClose}>{children}{problem && <p className="form-error" role="alert" ref={reveal}>{problem}</p>}</dialog>;
 }
 
