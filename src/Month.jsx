@@ -15,14 +15,18 @@ function DayPopup({ date, due, cur, A, day, onClose }) {
     const place = () => {
       const cell = day(), W = box.current.parentElement.clientWidth, H = box.current.parentElement.clientHeight, w = box.current.offsetWidth;
       const mid = cell.offsetLeft + cell.offsetWidth / 2, x = Math.max(12, Math.min(W - w - 12, mid - w / 2));
-      const above = cell.offsetTop > H / 2;
+      // Towards the middle of the calendar, unless only the other side has room on screen.
+      const r = cell.getBoundingClientRect(), room = { up: r.top, down: window.innerHeight - r.bottom }, need = box.current.offsetHeight + 12;
+      const first = cell.offsetTop > H / 2 ? 'up' : 'down', other = first === 'up' ? 'down' : 'up';
+      const above = (room[first] < need && room[other] > room[first] ? other : first) === 'up';
       setAt({ above, style: { '--x': x + 'px', '--tip': mid - x + 'px', [above ? '--up' : '--down']: (above ? H - cell.offsetTop : cell.offsetTop + cell.offsetHeight) + 12 + 'px' } });
     };
     place();
     window.addEventListener('resize', place);
     return () => window.removeEventListener('resize', place);
   }, []);
-  useEffect(() => { box.current.focus(); }, []);
+  // This runs before the popup is in place, so letting focus scroll would jump the page to the bottom of the calendar.
+  useEffect(() => { box.current.focus({ preventScroll: true }); }, []);
   // Days handle their own clicks, and Edit or How to cancel opens a dialog on top; neither counts as leaving.
   const left = el => el && !box.current.contains(el) && !el.closest('.day, .day-shade, dialog');
   useEffect(() => {

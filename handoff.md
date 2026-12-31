@@ -14,7 +14,7 @@ The user chose **design C, "the desk diary"**. Audit findings 6 to 13, 15 and 18
 - **Font changed on 2026-12-31:** the user disliked "the editorial look with underlines". They chose **Figtree** instead of Besley, and bold links that tint on hover instead of underlines. Do not bring back serif type or underlines.
 - 41 of 41 tests pass and the production build succeeds. At 375px, in both themes, all five pages and four dialogs had no sideways scroll, no text under 4.5:1 and no target under 44px. That contrast scan ran before the font change; the colours did not change.
 - Not checked: a full Tab-key run by hand, reduced motion live in the browser (only its CSS rule is tested), pages with no subscriptions, paused or cancelled rows, a filled-in budget, real phones.
-- The page conversions and font change are committed (`0811ac9`). The animations and card tilt (items 15 and 16) are committed (`63d3c51`). **The day popup and page slide removal (items 17 and 18) are uncommitted**; all three wait for the user's feedback. Do not commit or push without the user's go-ahead.
+- The page conversions and font change are committed (`0811ac9`). The animations and card tilt (items 15 and 16) are committed (`63d3c51`). The day popup and page slide removal (items 17 and 18) are committed (`75e9643`). **The popup scroll fix (item 19) is uncommitted.** All wait for the user's feedback. Do not commit or push without the user's go-ahead.
 
 ## 3. Files being worked on
 
@@ -62,6 +62,7 @@ The user chose **design C, "the desk diary"**. Audit findings 6 to 13, 15 and 18
 16. **Card tilt and shine (approved by the user):** open wallet cards lean towards the mouse, with a faint glow and a bright edge. Mouse only; off for touch, reduced motion, while dealing, and no shine on cards switched off in the simulator. Keep the glow at 8% or less: the lowest text contrast is 4.66:1 on the Spotify card.
 17. **Day popup (the user asked for it):** clicking a date opens its renewals beside the square, or as a sheet from the bottom on phones. It closes with the X, Escape, a click outside or a second click on the date, and stays open behind Edit and How to cancel. The side panel is gone, the calendar has the full width, and "Coming up" is one row under it. Only an open day is highlighted.
 18. **Page slide removed (the user asked):** switching pages is instant again. Do not add a transition between pages.
+19. **Popup scroll fix (the user reported it):** clicking a date made the page jump down, because focus moved into the popup before it was positioned. Focus now uses `preventScroll`, and the popup opens on the side of the date with room on screen. Keep both together.
 
 ## 5. What failed
 
