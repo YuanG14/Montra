@@ -1,6 +1,6 @@
 # Montra handoff
 
-Updated 2026-12-31. Project root: `C:\Users\Yuan Benedict Chavez\Documents\Git Personal Projects\Montra`
+Updated 2027-01-01. Project root: `C:\Users\Yuan Benedict Chavez\Documents\Git Personal Projects\Montra`
 
 ## 1. Goal
 
@@ -14,7 +14,7 @@ The user chose **design C, "the desk diary"**. Audit findings 6 to 13, 15 to 18,
 - **Font changed on 2026-12-31:** the user disliked "the editorial look with underlines". They chose **Figtree** instead of Besley, and bold links that tint on hover instead of underlines. Do not bring back serif type or underlines.
 - 41 of 41 tests pass and the production build succeeds. At 375px, in both themes, all five pages and four dialogs had no sideways scroll, no text under 4.5:1 and no target under 44px. That contrast scan ran before the font change; the colours did not change.
 - Not checked: a full Tab-key run by hand, reduced motion live in the browser (only its CSS rule is tested), pages with no subscriptions, paused or cancelled rows, a filled-in budget, real phones.
-- The page conversions and font change are committed (`0811ac9`). The animations and card tilt (items 15 and 16) are committed (`63d3c51`). The day popup and page slide removal (items 17 and 18) are committed (`75e9643`). Item 19 (popup scroll fix) is committed (`df2c6f1`), and so are items 20 and 21 (landing laptop and phone, icons, back to top; `3f26f7c`). The audit file is committed (`d3f49a2`). The fixes for findings 20, 21, 22, 27 and 29 (item 22) are committed (`4db144a`), and findings 30 to 38 (item 23) are committed (`16f5429`). Findings 39 to 44 and the card hover fix (items 24 and 25) are committed (`296103f`). The two-site split and Loud diary (item 26) are committed (`f93b2b7`). The phone layout (item 27) and the new subscription pop-up (item 28) are committed (`64ba5cd`). Reminders and the calendar file (item 29) are committed (`5e92353`). The wallet hover (item 30) is **not committed**. Run `git status` to confirm. The user said the laptop and phone look good; the rest wait for feedback. Do not commit or push without the user's go-ahead.
+- The page conversions and font change are committed (`0811ac9`). The animations and card tilt (items 15 and 16) are committed (`63d3c51`). The day popup and page slide removal (items 17 and 18) are committed (`75e9643`). Item 19 (popup scroll fix) is committed (`df2c6f1`), and so are items 20 and 21 (landing laptop and phone, icons, back to top; `3f26f7c`). The audit file is committed (`d3f49a2`). The fixes for findings 20, 21, 22, 27 and 29 (item 22) are committed (`4db144a`), and findings 30 to 38 (item 23) are committed (`16f5429`). Findings 39 to 44 and the card hover fix (items 24 and 25) are committed (`296103f`). The two-site split and Loud diary (item 26) are committed (`f93b2b7`). The phone layout (item 27) and the new subscription pop-up (item 28) are committed (`64ba5cd`). Reminders and the calendar file (item 29) are committed (`5e92353`). The wallet hover (item 30) is committed (`780e8d0`). Removing sample data (item 31) is **not committed**. Run `git status` to confirm. The user said the laptop and phone look good; the rest wait for feedback. Do not commit or push without the user's go-ahead.
 
 **Montra is now two separate sites, and the Loud diary landing page is built (2026-12-31, committed).**
 
@@ -24,7 +24,7 @@ The user chose **design C, "the desk diary"**. Audit findings 6 to 13, 15 to 18,
 - 43 of 43 tests pass and the build succeeds. Checked at 320, 375, 768, 900, 1280 and 1440px across the two themes: no sideways scroll, no target under 44px, no text under 4.5:1.
 - Not checked: the reduced-motion setting switched on in a real system (only its fallback state), Firefox and Safari, real phones.
 - **User's feedback:** the landing page looks nice; next, make the phone version more consistent and good-looking. That is done (item 27), and the user said it is better now. They then asked for a less clunky "Add a subscription" pop-up on web and mobile: done (item 28), and the user said it looks better.
-- **Latest work:** the user asked how to set up notifications and chose "In-app plus calendar". Built (item 29) and committed; the user said it is good. They then asked for a better wallet hover on web and mobile: done (item 30), **not committed, waiting for their feedback**. 50 of 50 tests pass and the build succeeds.
+- **Latest work:** the user asked how to set up notifications and chose "In-app plus calendar". Built (item 29) and committed; the user said it is good. They then asked for a better wallet hover on web and mobile: done (item 30) and committed, no feedback yet. They then asked for a way to delete the sample data: done (item 31), **not committed, waiting for their feedback**. 53 of 53 tests pass and the build succeeds.
 
 **Audit 003 is finished.** Findings 30 to 44 in `anti-slop/audit-003-2026-12-31.md` are all fixed and checked. The user approved 39 to 44 on 2026-12-31.
 
@@ -48,12 +48,14 @@ The user chose **design C, "the desk diary"**. Audit findings 6 to 13, 15 to 18,
 | `src/components.jsx` | `Icon`, `BackToTop`, `SubRow` (one line of All subscriptions), `Tile`, `Pill`, the options menu |
 | `src/App.jsx` | Routes, header, footer, `goTo()` scrolling |
 | `src/Dialogs.jsx` | All dialogs. `FormDialog` is the Add and Edit pop-up, `RemindersDialog` holds the reminders and the calendar download |
+| `src/lib/samples.js` | The six samples, and `markOldSamples()` |
 | `src/lib/reminders.js` | `leadDays()` (timing for one subscription), `usualLead()`, `dueSoon()` |
 | `src/lib/ics.js` | `calendarFile()`, which builds the downloadable calendar file |
 | `tests/reminders.test.js` | Tests for timing and the calendar file |
 | `src/motion.jsx` | Shared motion: `useSeen`, `useScrolled`, `useRolling`, `Amount`, `transition()`, `turnLeaf()` |
 | `src/Wallet.jsx` | The wallet, including `tilt()` for the card lean |
 | `tests/design.test.js` | Contrast of every colour pair in both modes, 44px targets, 16px fields, reduced motion, no outside fonts |
+| `tests/samples.test.js` | Tests for removing sample data |
 | `tests/month-summary.test.js` | Tests for the month sentence |
 
 `src/CalendarPage.jsx` was deleted: the month on Overview replaced it.
@@ -96,6 +98,7 @@ The user chose **design C, "the desk diary"**. Audit findings 6 to 13, 15 to 18,
 28. **Add and Edit subscription pop-up (the user called the old one clunky):** 1,186px tall before, about 670px now, so it fits one screen on desktop and at 375 x 812. All 18 logos show at once and picking one fills name, category and colour. Week, Month and Year are buttons; the price shows its currency sign; ticking "This is a free trial" renames the date to "Trial ends". Colour, notes and cancel link are folded away, and open by themselves when editing something that has them. The Cancel button became an X. The heading and main button stay put while fields scroll, and errors show above the button. On phones it is a sheet from the bottom, like the day popup, and the keyboard does not open until a field is tapped. Checks and gaps: `anti-slop/gate-subscription-form-2026-12-31.md`.
 29. **Reminders and calendar file (the user approved this plan):** the Add and Edit pop-up has "Remind me before it renews": Off, 1, 3 or 7 days. It is saved as `remind` on the subscription only when picked (0 is off); otherwise the usual timing from Settings applies, with at least 7 days for trials and yearly plans. Ticking or unticking the trial box clears the pick. The Reminders pop-up has the new look, groups "Today" and "Next 7 days", and focuses its heading after a dismiss. The usual timing is now set only in Settings, which otherwise keeps its old look. "Download calendar file" makes `montra-renewals.ics` in the browser: one repeating event per active subscription, alerts at 9 in the morning, a separate event for a trial's end, and no notes or cancel links. Month-end dates use a special repeat rule so short months are not skipped. Events keep the same ID in every download, so some calendars can update them, but events of cancelled subscriptions must be deleted by hand. Checks and gaps: `anti-slop/gate-reminders-2026-12-31.md`.
 30. **Wallet hover (the user disliked the old one):** the front used to swing out like a door, which showed a plain brown slab and was cut off on phones. Now the closed wallet lifts 5px, its two cards slide up and fan out, a soft light follows the mouse on the leather, and the "Open wallet" pill turns cream. Pressing pushes the leather down 2px while the cards stay up. On touch screens the cards also rise once when the wallet scrolls into view, and never again on that visit. Keyboard focus raises the cards too. The button itself never moves, so the mouse cannot lose it. Reduced motion keeps only the pill colour change. Checked at 320, 375 and 1280px, in light mode and, at 320px, dark mode. Not checked: a real phone, Safari and Firefox.
+31. **Remove sample data (the user asked for it):** samples are saved with `sample: true` through `store.addSamples()`. While any exist, a strip at the top of every app page says so and has "Remove sample data" (one click, no confirmation). It removes only samples: subscriptions the user added stay, and saving the edit form on a sample sets `sample: false`, so it counts as theirs. A paused or cancelled sample is still a sample. Removing also saves `settings.offerSamples: false`, which hides "Load sample data" on the empty page for good; there is no button to bring it back. Samples loaded before this change carry no mark; `markOldSamples()` in `src/lib/samples.js` adds it when all six are still there with their original prices and dates. Otherwise they must be deleted one by one.
 
 ## 5. What failed
 
@@ -108,7 +111,7 @@ No change made so far has failed. Things that cost time:
 - The browser pane keeps no script variables between separate script calls. Put helpers in the same call.
 
 - Animations stall when the Browser pane is hidden, which looks like stuck elements. Show the pane before testing motion.
-- `http://[::1]:5174` has separate storage from `http://localhost:5174`, so use it for test data. It holds audit test data now: eight subscriptions including paused, cancelled, trial and long-name ones, plus a budget. Its earlier contents are saved there under `audit.backup`; copy that back to `subtrack.v1` and delete `audit.backup` when finished. To check many widths in one script, load the page in same-origin iframes of each width; use only a few per call, because all 36 page and width combinations take about a minute.
+- `http://[::1]:5174` has separate storage from `http://localhost:5174`, so use it for test data. On 2027-01-01 both addresses were found empty in the Browser pane; the cause is unknown, and the user was told. To check many widths in one script, load the page in same-origin iframes of each width; use only a few per call, because all 36 page and width combinations take about a minute.
 - The pane also runs animations and smooth scrolling slowly. Finish them with `document.getAnimations().forEach(a => a.finish())` before a screenshot, and wait 3 seconds after a smooth scroll.
 - Python 3.14 is available as `python` since 2026-12-31 (installed with uv, for the antislop contrast checker). The project itself does not need it.
 - Source files can have CRLF line endings, so normalise them before matching text in a script.
@@ -116,14 +119,14 @@ No change made so far has failed. Things that cost time:
 - Many iframes in one script closed the Browser pane again on 2026-12-31; two widths per call worked. Reopen it with the full `http://[::1]:5174/app/` address, never `localhost`.
 - When running scripts in the Browser pane, always pass the tab's id. The user's own `localhost` tab can come to the front, and it holds their real data.
 - The dev server can miss the last of several very quick saves to one file. If a change does not show, save the file again.
-- Port 5173 was taken, so the preview ran on 5174. Use the address the preview tool reports.
+- Saved data belongs to one address, so always run on 5174: `npm run dev -- --port 5174 --strictPort`. Servers started from a session stop when the app stops them, so check that it is running first.
 - When testing by script, wait about 300 ms after clicking "Simulate savings" before clicking a card; otherwise the click lands before the mode is on.
 - The user may click in the preview tab during tests, which looks like a bug. Use a separate tab.
 - The first Netflix logo had a black square and the first HBO Max logo was the old "max" one. Both were replaced.
 
 ## 6. What comes next
 
-1. Get the user's feedback on the wallet hover (item 30), then ask before committing. Settings, How to cancel and Delete keep their old look; ask before changing them.
+1. Get the user's feedback on removing sample data (item 31) and the wallet hover (item 30), then ask before committing item 31. Settings, How to cancel and Delete keep their old look; ask before changing them.
 2. Not checked: importing `montra-renewals.ics` into a real calendar (Google, Apple, Outlook), above all the month-end repeat rule and the alert times. Ask the user to try it on their phone.
 3. Get the user's feedback on the landing icons, logo wall and tear-off leaf, the back to top button, the day popup and the animations. They already said the laptop and phone look good.
 4. Ask before committing this handoff and any later work.

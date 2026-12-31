@@ -1,7 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { store, attempt } from './lib/store.js';
-import { SERVICES } from './lib/data.js';
-import { iso, today } from './lib/utils.js';
+import { sampleSubs } from './lib/samples.js';
 import { BackToTop, Icon, cap } from './components.jsx';
 import { transition } from './motion.jsx';
 import { Overview, Cards, GuidePage } from './pages.jsx';
@@ -9,12 +8,6 @@ import InsightsPage from './InsightsPage.jsx';
 import { useTheme } from './theme.js';
 import { dueSoon } from './lib/reminders.js';
 import { FormDialog, SettingsDialog, RemindersDialog, CancelDialog, DeleteDialog } from './Dialogs.jsx';
-
-async function seed() {
-  const t = today(), d = n => iso(new Date(t.getFullYear(), t.getMonth(), t.getDate() + n));
-  const S = (n, c, days) => { const v = SERVICES.find(x => x.name === n); return { name: n, cost: c, cycle: 'monthly', nextDate: d(days), category: v.category, color: v.color, status: 'active', trial: false, notes: '' }; };
-  for (const s of [S('Netflix', 549, 2), S('Spotify', 149, 5), S('YouTube Premium', 159, 9), S('iCloud+', 179, 12), S('Disney+', 369, 21), S('Canva Pro', 500, 25)]) await store.create(s);
-}
 
 const viewOf = hash => ({ '#/cards': 'cards', '#/guide': 'guide', '#/insights': 'insights' })[hash] || 'overview';
 const TITLES = { overview: 'Overview', cards: 'All subscriptions', guide: 'Cancel guide', insights: 'Spending' };
@@ -93,12 +86,18 @@ export default function App() {
     guide: name => show({ t: 'cancel', name }),
     dismiss: key => change(() => store.dismiss(key)),
     // Dialogs stay open when a save fails, so nothing typed is lost.
-    save: async (p, id) => { if (await change(() => id ? store.update(id, p) : store.create({ ...p, status: 'active' }), id ? 'Changes saved' : 'Subscription added')) setDlg(null); },
+    // An edited sample counts as the user's own, so removing the samples leaves it alone.
+    save: async (p, id) => { if (await change(() => id ? store.update(id, { ...p, sample: false }) : store.create({ ...p, status: 'active' }), id ? 'Changes saved' : 'Subscription added')) setDlg(null); },
     status: (id, to) => change(() => store.update(id, { status: to }), to === 'active' ? 'Back to active' : cap(to)),
     // Holds the subscription itself, because the list reloads without it before the dialog closes.
     del: id => show({ t: 'delete', sub: subs.find(s => s.id === id) }),
     remove: async id => { if (await change(() => store.remove(id), 'Subscription deleted')) setDlg(null); },
-    seed: () => change(seed),
+    seed: () => change(() => store.addSamples(sampleSubs())),
+    removeSamples: async () => {
+      if (!await change(() => store.removeSamples(), 'Sample data removed')) return;
+      // The button is gone now, so focus goes to the heading of the page that replaced it.
+      setTimeout(() => { const h = document.querySelector('main h1'); if (h) { h.tabIndex = -1; h.focus({ preventScroll: true }); } });
+    },
     saveSettings: async p => { if (await change(() => store.setSettings(p), 'Settings saved')) setDlg(null); }
   };
 
@@ -130,6 +129,7 @@ export default function App() {
       </header>
       <div className="wrap notices">
         {damaged && <div className="notice" role="alert"><p><b>Your saved data couldn’t be read, so Montra started empty.</b> Nothing was erased: a copy is kept in this browser’s storage as “{damaged}”.</p><button className="btn ghost sm-btn" onClick={() => setDamaged(null)}>Dismiss</button></div>}
+        {subs.some(s => s.sample) && <div className="notice samples"><p><b>You’re trying Montra with sample data.</b> Removing it keeps every subscription you added or edited.</p><button className="btn ghost sm-btn" onClick={A.removeSamples}>Remove sample data</button></div>}
         {problem && !dlg && <div className="notice" role="alert"><p>{problem}</p><button className="btn ghost sm-btn" onClick={() => setProblem('')}>Dismiss</button></div>}
       </div>
       <main className={view === 'overview' ? undefined : 'wrap'}>{ready && (view === 'cards' ? <Cards subs={subs} set={set} f={f} setF={setF} A={A} /> : view === 'guide' ? <GuidePage subs={subs} A={A} /> : view === 'insights' ? <InsightsPage subs={subs} set={set} A={A} /> : <Overview subs={subs} set={set} A={A} />)}</main>
