@@ -1,15 +1,11 @@
 import { useEffect, useMemo, useState } from 'react';
 import { iso, money, r2, today, yearly } from './lib/utils.js';
 import { monthGrid, renewalsInMonth } from './lib/calendar.js';
+import { exampleSubs } from './lib/examples.js';
 import { longDay, monthSummary } from './lib/month.js';
 import { Tile, info } from './components.jsx';
 import { useRolling, useSeen } from './motion.jsx';
 
-// Example subscriptions as [name, cost, colour, day of the month]. Every month has these days.
-const EXAMPLES = [
-  ['Netflix', 549, '#E50914', 5], ['Spotify', 149, '#1DB954', 9], ['YouTube Premium', 159, '#E62117', 14],
-  ['iCloud+', 149, '#3693F5', 18], ['Canva Pro', 299, '#7D2AE8', 23], ['Disney+', 369, '#113CCF', 27]
-];
 const PHONE = '(max-width:600px)';
 
 // True on small screens, where the laptop's dates are too small to tap and become a picture.
@@ -31,8 +27,7 @@ export default function Showcase() {
   const small = useSmall();
   const now = today(), y = now.getFullYear(), m = now.getMonth(), month = new Date(y, m, 1);
 
-  const subs = useMemo(() => EXAMPLES.map(([name, cost, color, day]) => (
-    { id: name, name, cost, color, cycle: 'monthly', status: 'active', nextDate: iso(new Date(y, m, day)) })), [y, m]);
+  const subs = useMemo(() => exampleSubs(y, m), [y, m]);
   const due = useMemo(() => new Map(renewalsInMonth(subs, y, m).map(e => [iso(e.date), e])), [subs, y, m]);
   const days = useMemo(() => {
     const grid = monthGrid(y, m), last = grid.findLastIndex(d => d.inMonth);

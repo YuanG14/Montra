@@ -9,7 +9,7 @@ Montra is a React + Vite subscription tracker focused on helping people keep tra
 1. Install Node.js (LTS recommended).
 2. In this folder, run `npm install`.
 3. Run `npm run dev`.
-4. Open the local address Vite prints (usually `http://localhost:5173`).
+4. Open the local address Vite prints (usually `http://localhost:5173`) for the landing page, or add `/app/` for the app.
 
 Production build: `npm run build`  
 Preview a production build: `npm run preview`  
@@ -17,7 +17,7 @@ Run core utility tests: `npm test`
 
 ## Current features
 
-- Public landing page with product overview, feature highlights, how-it-works steps and calls to action. The dashboard remains available separately at `#/overview`.
+- Two separate sites: the landing page at `/`, which only introduces Montra, and the app at `/app/`, where subscriptions are kept. Old links such as `/#/overview` open the app.
 - Shared UI design system with semantic color, spacing, radius and shadow tokens; consistent controls, cards, dialogs, focus states and responsive refinements.
 
 - Overview: monthly and yearly subscription totals, budget ring, upcoming renewals and overlap tip.
@@ -35,7 +35,9 @@ Existing subscription data remains under the original localStorage key `subtrack
 
 ## Project structure
 
-- `src/App.jsx`: app shell and navigation.
+- `index.html`, `src/landing.jsx`, `src/LandingPage.jsx`, `src/landing.css`, `src/art.jsx`: the landing page, its styles and its drawings.
+- `app/index.html`, `src/main.jsx`, `src/App.jsx`: the app shell and navigation.
+- `src/theme.js`: the light, dark or device theme, shared by both.
 - `src/pages.jsx`: Overview, All subscriptions and Cancel Guide.
 - `src/Wallet.jsx`: the Overview wallet and its opening animation.
 - `src/CalendarPage.jsx`: monthly renewal calendar and selected-day details.

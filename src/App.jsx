@@ -6,7 +6,7 @@ import { BackToTop, Icon, cap } from './components.jsx';
 import { transition } from './motion.jsx';
 import { Overview, Cards, GuidePage } from './pages.jsx';
 import InsightsPage from './InsightsPage.jsx';
-import LandingPage from './LandingPage.jsx';
+import { useTheme } from './theme.js';
 import { dueSoon } from './lib/reminders.js';
 import { FormDialog, SettingsDialog, RemindersDialog, CancelDialog, DeleteDialog } from './Dialogs.jsx';
 
@@ -16,7 +16,8 @@ async function seed() {
   for (const s of [S('Netflix', 549, 2), S('Spotify', 149, 5), S('YouTube Premium', 159, 9), S('iCloud+', 179, 12), S('Disney+', 369, 21), S('Canva Pro', 500, 25)]) await store.create(s);
 }
 
-const viewOf = hash => !hash || ['#/home', '#top', '#features', '#how-it-works'].includes(hash) ? 'landing' : { '#/cards': 'cards', '#/guide': 'guide', '#/insights': 'insights' }[hash] || 'overview';
+const viewOf = hash => ({ '#/cards': 'cards', '#/guide': 'guide', '#/insights': 'insights' })[hash] || 'overview';
+const TITLES = { overview: 'Overview', cards: 'All subscriptions', guide: 'Cancel guide', insights: 'Spending' };
 
 export default function App() {
   const [subs, setSubs] = useState([]);
@@ -58,19 +59,9 @@ export default function App() {
     window.addEventListener('hashchange', h);
     return () => window.removeEventListener('hashchange', h);
   }, []);
-  useEffect(() => {
-    const root = document.documentElement;
-    const apply = () => {
-      const preference = set.theme || 'system';
-      const dark = preference === 'dark' || (preference === 'system' && window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches);
-      root.dataset.theme = dark ? 'dark' : 'light';
-      root.style.colorScheme = dark ? 'dark' : 'light';
-    };
-    apply();
-    const media = window.matchMedia ? window.matchMedia('(prefers-color-scheme: dark)') : null;
-    if (media && media.addEventListener) media.addEventListener('change', apply);
-    return () => { if (media && media.removeEventListener) media.removeEventListener('change', apply); };
-  }, [set.theme]);
+  useTheme(set.theme);
+  const view = viewOf(hash);
+  useEffect(() => { document.title = `${TITLES[view]} · Montra`; }, [view]);
   // The wallet and the month are parts of Overview, so their links scroll to them.
   const goTo = h => {
     const el = document.getElementById({ '#/wallet': 'wallet', '#/calendar': 'month' }[h]);
@@ -79,7 +70,7 @@ export default function App() {
   useEffect(() => {
     if (!ready || (page.current === undefined && hash !== '#/wallet')) { if (ready) page.current = hash; return; }
     page.current = hash;
-    if (!['#top', '#features', '#how-it-works'].includes(hash)) goTo(hash);
+    goTo(hash);
   }, [hash, ready]);
   const toast = m => { setMsg(m); clearTimeout(timer.current); timer.current = setTimeout(() => setMsg(''), 2200); };
   const systemDark = typeof window !== 'undefined' && window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
@@ -112,10 +103,8 @@ export default function App() {
     remind: n => change(() => store.setSettings({ remind: n }), 'Reminder timing saved')
   };
 
-  const view = viewOf(hash);
   const items = dueSoon(subs, set.remind, dismissed);
   const close = () => show(null);
-  if (view === 'landing') return <><LandingPage /><BackToTop after=".showcase" /></>;
 
   return (
     <>
@@ -145,7 +134,7 @@ export default function App() {
         {problem && !dlg && <div className="notice" role="alert"><p>{problem}</p><button className="btn ghost sm-btn" onClick={() => setProblem('')}>Dismiss</button></div>}
       </div>
       <main className={view === 'overview' ? undefined : 'wrap'}>{ready && (view === 'cards' ? <Cards subs={subs} set={set} f={f} setF={setF} A={A} /> : view === 'guide' ? <GuidePage subs={subs} A={A} /> : view === 'insights' ? <InsightsPage subs={subs} set={set} A={A} /> : <Overview subs={subs} set={set} A={A} />)}</main>
-      <footer className="site-foot"><b>Montra</b><span>Your data stays in this browser.</span><span>Logos are trademarks of their owners.</span><a href="#/home">About Montra</a></footer>
+      <footer className="site-foot"><b>Montra</b><span>Your data stays in this browser.</span><span>Logos are trademarks of their owners.</span><a href="/">About Montra</a></footer>
       {dlg && dlg.t === 'form' && <FormDialog key={dlg.id || 'new'} sub={dlg.id ? subs.find(s => s.id === dlg.id) : null} onSave={A.save} onClose={close} problem={problem} />}
       {dlg && dlg.t === 'settings' && <SettingsDialog set={set} onSave={A.saveSettings} onClose={close} problem={problem} />}
       {dlg && dlg.t === 'reminders' && <RemindersDialog items={items} remind={set.remind} cur={set.currency} A={A} onClose={close} problem={problem} />}

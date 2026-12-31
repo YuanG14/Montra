@@ -2,7 +2,8 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 
-const css = readFileSync(new URL('../src/styles.css', import.meta.url), 'utf8');
+const read = file => readFileSync(new URL('../' + file, import.meta.url), 'utf8');
+const css = read('src/styles.css'), landingCss = read('src/landing.css');
 const tokens = selector => {
   const start = css.indexOf(selector + '{');
   return Object.fromEntries([...css.slice(start, css.indexOf('}', start)).matchAll(/--([\w-]+):(#[0-9A-F]{6})/gi)].map(m => [m[1], m[2]]));
@@ -35,6 +36,16 @@ test('reduced motion turns off every transition and animation', () => {
 });
 
 test('fonts are served from the project, not from another site', () => {
-  const html = readFileSync(new URL('../index.html', import.meta.url), 'utf8');
-  assert.doesNotMatch(css + html, /fonts\.(googleapis|gstatic)/);
+  assert.doesNotMatch(css + landingCss + read('index.html') + read('app/index.html'), /fonts\.(googleapis|gstatic)/);
+});
+
+test('the landing page and the app are separate pages', () => {
+  assert.match(read('index.html'), /src="\/src\/landing\.jsx"/);
+  assert.match(read('app/index.html'), /src="\/src\/main\.jsx"/);
+  assert.doesNotMatch(read('src/App.jsx') + read('src/main.jsx'), /LandingPage|landing\.css/);
+  assert.match(read('vite.config.js'), /landing: 'index\.html', app: 'app\/index\.html'/);
+});
+
+test('landing page motion never loops', () => {
+  assert.doesNotMatch(landingCss, /infinite/);
 });

@@ -4,11 +4,15 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="theme-color" content="#D6E4F2">
-<meta name="description" content="Keep every subscription in view. Track recurring expenses, upcoming renewals, and spending with Montra.">
+<meta name="description" content="Montra puts your subscriptions on one calendar: what renews, when, and what it adds up to in a year. No bank connection and no sign-up.">
 <title>Montra: subscriptions, under control</title>
+<script>
+// The app used to live on this page. Old links and bookmarks such as /#/overview go to its own address.
+if (location.pathname === '/app' || (location.hash.startsWith('#/') && location.hash !== '#/home')) location.replace('/app/' + location.hash);
+</script>
 </head>
 <body>
 <div id="root"></div>
-<script type="module" src="/src/main.jsx"></script>
+<script type="module" src="/src/landing.jsx"></script>
 </body>
 </html>

@@ -1,92 +1,162 @@
+import { useMemo, useState } from 'react';
 import Showcase from './Showcase.jsx';
+import { Clock, MothWallet, Scissors } from './art.jsx';
 import { Icon, Tile } from './components.jsx';
-import { useSeen } from './motion.jsx';
+import { useRolling, useScrolled, useSeen } from './motion.jsx';
+import { CANCEL, guideFor } from './lib/cancel.js';
+import { cardColor } from './lib/card-color.js';
 import { SERVICES } from './lib/data.js';
+import { exampleSubs } from './lib/examples.js';
+import { simulateYearly } from './lib/insights.js';
+import { count, longDay } from './lib/month.js';
+import { money, today } from './lib/utils.js';
 
-const ICONS = {
-  bank: <><path d="M4 10l8-5 8 5M6 10v7M10 10v7M4 20h16" /><path d="M15 14l5 5M20 14l-5 5" /></>,
-  person: <><circle cx="10" cy="8" r="4" /><path d="M3 20c0-4 3-6 7-6 1.500 0 2.800.3 3.900.8" /><path d="M16 19l2 2 4-4" /></>,
-  lock: <><rect x="5" y="11" width="14" height="9" rx="2" /><path d="M8 11V8a4 4 0 0 1 8 0v3" /></>,
-  wallet: <><path d="M4 7.500V18a2 2 0 0 0 2 2h14V9H5.500A1.500 1.500 0 0 1 5.500 6H18V4" /><path d="M16 14.500h.01" /></>,
-  calendar: <><rect x="4" y="5" width="16" height="15" rx="2" /><path d="M4 10h16M8 3v4M16 3v4" /><path d="M9 15l2 2 4-4" /></>,
-  chart: <><path d="M4 4v16h16" /><path d="M8 16v-4M12 16V8M16 16v-6" /></>,
-  sliders: <><path d="M4 8h8M18 8h2M4 16h2M12 16h8" /><circle cx="15" cy="8" r="3" /><circle cx="9" cy="16" r="3" /></>,
-  add: <><rect x="4" y="5" width="16" height="14" rx="2" /><path d="M12 9v6M9 12h6" /></>,
-  look: <><path d="M2.500 12S6 5.500 12 5.500 21.500 12 21.500 12 18 18.500 12 18.500 2.500 12 2.500 12z" /><circle cx="12" cy="12" r="3" /></>,
-  decide: <><circle cx="12" cy="12" r="9" /><path d="M8 12.500l3 3 5-6" /></>
-};
-
-const points = [['bank', 'No bank connection'], ['person', 'No sign-up'], ['lock', 'Stays in your browser']];
+const APP = '/app/';
+const points = [
+  ['No bank connection', <><path d="M4 10l8-5 8 5M6 10v7M10 10v7M4 20h16" /><path d="M15 14l5 5M20 14l-5 5" /></>],
+  ['No sign-up', <><circle cx="10" cy="8" r="4" /><path d="M3 20c0-4 3-6 7-6 1.500 0 2.800.3 3.900.8" /><path d="M16 19l2 2 4-4" /></>],
+  ['Stays in your browser', <><rect x="5" y="11" width="14" height="9" rx="2" /><path d="M8 11V8a4 4 0 0 1 8 0v3" /></>]
+];
 // The HBO Max logo needs a credit beside it, so it is left out here.
 const logos = SERVICES.filter(s => s.name !== 'HBO Max');
+const reveal = seen => ' reveal' + (seen ? ' in' : '');
 
-const features = [
-  { icon: 'wallet', title: 'One clear overview', copy: 'See all your subscriptions in one place, with the details that matter at a glance.' },
-  { icon: 'calendar', title: 'Keep renewals in view', copy: 'Keep upcoming billing dates visible with a calendar built around your subscriptions.' },
-  { icon: 'chart', title: 'Understand your spending', copy: 'See monthly and yearly estimates so recurring costs are easier to plan for.' },
-  { icon: 'sliders', title: 'Stay in control', copy: 'Update, pause, or mark subscriptions as cancelled as your needs change.' }
-];
+function MonthSection({ subs, now }) {
+  const [picked, setPicked] = useState(subs[0]);
+  const [list, seen] = useSeen(), head = useScrolled(1, .25);
+  const total = subs.reduce((sum, s) => sum + s.cost, 0), date = new Date(now.getFullYear(), now.getMonth(), picked.day);
+  return (
+    <section className="lp-month" id="month">
+      <div className="lp">
+        <div className="lp-month-head" ref={head}>
+          <h2>{now.toLocaleDateString('en-US', { month: 'long' })}</h2>
+          <p role="status">{picked.name} renews on {date.toLocaleDateString('en-US', { weekday: 'long' })}, {longDay(date)} for {money(picked.cost)}. {count(subs.length, 'renewal')} this month, {money(total)} in all.</p>
+        </div>
+        <ul ref={list} className={'dates' + reveal(seen)}>
+          {subs.map((s, i) => (
+            <li key={s.id} style={{ '--i': i }}>
+              <button type="button" aria-pressed={s === picked} onClick={() => setPicked(s)}>
+                <b>{s.day}</b><Tile s={s} /><span>{s.name}</span><span>{money(s.cost)}</span>
+              </button>
+            </li>
+          ))}
+        </ul>
+      </div>
+    </section>
+  );
+}
 
-const steps = [
-  { icon: 'add', title: 'Add your subscriptions', copy: 'Enter the services you use, how much they cost, and when they renew.' },
-  { icon: 'look', title: 'See the full picture', copy: 'Review your recurring costs, upcoming renewals, and spending breakdown.' },
-  { icon: 'decide', title: 'Make informed decisions', copy: 'Keep the subscriptions you value and make changes when you need to.' }
-];
+function WalletSection({ subs }) {
+  const [off, setOff] = useState(() => new Set());
+  const [ref, seen] = useSeen();
+  const { after, saved } = simulateYearly(subs, off);
+  const shown = useRolling(seen ? after : 0, 900);
+  const flip = id => setOff(o => { const n = new Set(o); if (!n.delete(id)) n.add(id); return n; });
+  return (
+    <section className="band" id="wallet">
+      <div className="lp lp-wallet" ref={ref}>
+        <div>
+          <h2>What if you dropped a few?</h2>
+          <p className="huge" aria-hidden="true">{money(shown)}</p>
+          <p role="status"><span className="sim-sr">Yearly total {money(after)}. </span>{saved ? `That is ${money(saved)} less a year. Nothing is cancelled for real.` : 'That is a year of these six. Tap a card to leave it out.'}</p>
+        </div>
+        <ul className={'pocket-cards' + reveal(seen)} aria-label="Subscriptions counted in the total">
+          {subs.map((s, i) => {
+            const out = off.has(s.id);
+            return (
+              <li key={s.id} style={{ '--i': subs.length - 1 - i }}>
+                <button type="button" aria-pressed={!out} aria-label={`${s.name}, ${money(s.cost)} a month`} style={out ? undefined : { background: cardColor(s.color) }} onClick={() => flip(s.id)}>
+                  <Tile s={s} /><span>{s.name}</span><span>{out ? 'Left out' : money(s.cost)}</span>
+                </button>
+              </li>
+            );
+          })}
+          <li className="pocket" aria-hidden="true" />
+        </ul>
+      </div>
+    </section>
+  );
+}
 
-const IconTile = ({ name, i }) => <span className="icon-tile" style={{ '--i': i }}><Icon size={28}>{ICONS[name].props.children}</Icon></span>;
+function CancelSection({ subs }) {
+  const [picked, setPicked] = useState(subs[0]);
+  const cut = useScrolled(.8, .22);
+  const bill = <><span>{picked.name}</span><span>{money(picked.cost)}</span></>;
+  return (
+    <section className="lp-cancel" id="cancel">
+      <div className="lp">
+        <div className="cut" ref={cut} style={{ '--n': picked.name.length + money(picked.cost).length }} aria-hidden="true">
+          <div className="bill whole">{bill}</div><div className="bill top">{bill}</div><div className="bill bottom">{bill}</div>
+          <div className="cutter"><Scissors card={false} /></div>
+        </div>
+        <div className="cancel-cols">
+          <div>
+            <h2>How to leave {picked.name}</h2>
+            <div className="leave-picks" role="group" aria-label="Choose a service">
+              {subs.map(s => <button key={s.id} type="button" aria-pressed={s === picked} onClick={() => setPicked(s)}><Tile s={s} />{s.name}</button>)}
+            </div>
+          </div>
+          <div>
+            <ol key={picked.id}>{guideFor(picked.name).steps.map((step, i) => <li key={step} style={{ '--i': i }}>{step}</li>)}</ol>
+            <p>Montra has steps like these for {Object.keys(CANCEL).length} services. <a href={APP + '#/guide'}>Open the cancel guide</a></p>
+          </div>
+        </div>
+      </div>
+    </section>
+  );
+}
 
 export default function LandingPage() {
-  const [list, listSeen] = useSeen(), [how, howSeen] = useSeen(), [wall, wallSeen] = useSeen(), [end, endSeen] = useSeen();
-  const reveal = seen => ' reveal' + (seen ? ' in' : '');
-  const now = new Date(), part = o => now.toLocaleDateString('en-US', o);
+  const now = today(), [clock] = useState(() => new Date());
+  const subs = useMemo(() => exampleSubs(now.getFullYear(), now.getMonth()), [now.getFullYear(), now.getMonth()]);
+  const [wall, wallSeen] = useSeen(), [end, endSeen] = useSeen();
+  const part = o => now.toLocaleDateString('en-US', o);
   return <>
-    <header className="site-head" id="top">
-      <nav className="site-nav" aria-label="Landing page"><a href="#features">Features</a><a href="#how-it-works">How it works</a></nav>
-      <a className="brand" href="#top" aria-label="Montra home">Montra</a>
-      <div className="head-acts"><a className="btn" href="#/overview">Open app</a></div>
+    <header className="lp-head" id="top">
+      <div className="lp">
+        <a className="brand" href="#top" aria-label="Montra, top of the page">Montra</a>
+        <nav aria-label="On this page"><a href="#month">Month</a><a href="#wallet">Wallet</a><a href="#cancel">Cancel</a></nav>
+        <a className="btn" href={APP}>Open Montra</a>
+      </div>
     </header>
 
     <main>
-      <section className="leaf hero">
-        <h1 className="inked">Subscriptions, <span>under control.</span></h1>
-        <div className="hero-cols">
-          <p className="lede">All your subscriptions in one simple place. Keep track of renewals, understand your spending, and make every recurring expense count.</p>
+      <section className="lp lp-hero">
+        <h1 aria-label="Subscriptions, under control.">
+          <span aria-hidden="true">Subscripti<Clock time={clock} />ns,</span>
+          <span aria-hidden="true">under<Scissors /></span>
+          <span aria-hidden="true">control.<MothWallet /></span>
+        </h1>
+        <div className="lp-intro">
+          <p>See what renews, when, and what it adds up to in a year.</p>
           <div>
-            <div className="acts"><a className="btn" href="#/overview">Start tracking</a><a className="text-action" href="#features">Explore features</a></div>
-            <ul className="points">{points.map(([icon, text]) => <li key={icon}><Icon size={20}>{ICONS[icon].props.children}</Icon>{text}</li>)}</ul>
+            <div className="lp-acts"><a className="btn" href={APP}>Open Montra</a><a className="text-action" href="#month">Look through a month</a></div>
+            <ul className="points">{points.map(([text, icon]) => <li key={text}><Icon size={20}>{icon.props.children}</Icon>{text}</li>)}</ul>
           </div>
         </div>
         <Showcase />
       </section>
 
-      <section className="leaving" id="features">
-        <div className="leaf">
-          <div><h2 className="big">Clarity for the things you pay for regularly.</h2><p>A better way to keep track. Small recurring payments can add up. Montra helps you see them clearly, without adding complexity.</p></div>
-          <ul ref={list} className={'ruled features' + reveal(listSeen)}>{features.map((f, i) => <li key={f.title}><IconTile name={f.icon} i={i} /><div><h3>{f.title}</h3><p>{f.copy}</p></div></li>)}</ul>
-        </div>
-      </section>
+      <MonthSection subs={subs} now={now} />
+      <WalletSection subs={subs} />
+      <CancelSection subs={subs} />
 
-      <section className="band" id="how-it-works">
-        <div className="leaf">
-          <h2 className="big">Less keeping track. More peace of mind.</h2>
-          <ol ref={how} className={'how' + reveal(howSeen)}>{steps.map((s, i) => <li key={s.title} style={{ '--i': i }}><IconTile name={s.icon} i={i} /><h3>{s.title}</h3><p>{s.copy}</p></li>)}</ol>
+      <section className="services">
+        <div className="lp">
+          <div><h2>Your services are probably already here.</h2><p>Pick a popular one and its logo, colour and category are filled in for you. You can add anything else by name.</p></div>
+          <ul ref={wall} className={'logo-wall' + reveal(wallSeen)}>
+            {logos.map((s, i) => <li key={s.name} title={s.name} style={{ '--i': i }}><Tile s={s} /><span className="sim-sr">{s.name}</span></li>)}
+            <li className="any" style={{ '--i': logos.length }}><Icon size={28}><path d="M12 5v14M5 12h14" /></Icon><span className="sim-sr">Any other service</span></li>
+          </ul>
         </div>
-      </section>
-
-      <section className="leaf services">
-        <div><h2 className="big">Your services are probably already here.</h2><p>Pick a popular one and its logo, colour and category are filled in for you. You can add anything else by name.</p></div>
-        <ul ref={wall} className={'logo-wall' + reveal(wallSeen)}>
-          {logos.map((s, i) => <li key={s.name} title={s.name} style={{ '--i': i }}><Tile s={s} /><span className="sim-sr">{s.name}</span></li>)}
-          <li className="any" style={{ '--i': logos.length }}><Icon size={28}><path d="M12 5v14M5 12h14" /></Icon><span className="sim-sr">Any other service</span></li>
-        </ul>
       </section>
 
       <section className="closing">
-        <div className="leaf">
+        <div className="lp">
           <div>
-            <h2>Make room for a clearer picture.</h2>
-            <p>Bring your recurring expenses together with Montra.</p>
-            <a className="btn" href="#/overview">Open Montra</a>
+            <h2>Fill in your own {part({ month: 'long' })}.</h2>
+            <p>All you need is a name, a price and a renewal date.</p>
+            <a className="btn" href={APP}>Open Montra</a>
           </div>
           <div ref={end} className={'tear-off' + reveal(endSeen)} aria-hidden="true">
             <div><b>{part({ month: 'long' })}</b><strong>{now.getDate()}</strong><span>{part({ weekday: 'long' })}</span></div>
@@ -95,6 +165,6 @@ export default function LandingPage() {
       </section>
     </main>
 
-    <footer className="site-foot"><b>Montra</b><span>Make every subscription count.</span><span>Logos are trademarks of their owners.</span><span>© {new Date().getFullYear()} Montra</span></footer>
+    <footer className="lp-foot"><div className="lp"><b>What you type stays in your browser.</b><span>Example subscriptions. Logos are trademarks of their owners.</span><span>© {now.getFullYear()} Montra</span></div></footer>
   </>;
 }

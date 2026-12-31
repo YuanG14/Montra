@@ -16,6 +16,28 @@ export function useSeen() {
   return [ref, seen];
 }
 
+// Sets --p on the element from 0 to 1 as its top travels from `from` to `to`, both as a share of the screen height.
+// Without it, for example when motion is reduced, the CSS falls back to its own value for --p.
+export function useScrolled(from = 1, to = .3) {
+  const ref = useRef();
+  useEffect(() => {
+    if (calm()) return;
+    const el = ref.current;
+    let raf = 0;
+    const set = () => {
+      raf = 0;
+      const h = window.innerHeight, p = (h * from - el.getBoundingClientRect().top) / (h * (from - to));
+      el.style.setProperty('--p', Math.min(1, Math.max(0, p)).toFixed(4));
+    };
+    const ask = () => { raf ||= requestAnimationFrame(set); };
+    set();
+    window.addEventListener('scroll', ask, { passive: true });
+    window.addEventListener('resize', ask);
+    return () => { cancelAnimationFrame(raf); window.removeEventListener('scroll', ask); window.removeEventListener('resize', ask); };
+  }, [from, to]);
+  return ref;
+}
+
 // Rolls the displayed number towards `value` so a change in a total is visible.
 export function useRolling(value, ms = 500) {
   const [shown, setShown] = useState(value);
