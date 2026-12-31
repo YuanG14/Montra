@@ -14,7 +14,7 @@ The user chose **design C, "the desk diary"**. Audit findings 6 to 13, 15 and 18
 - **Font changed on 2026-12-31:** the user disliked "the editorial look with underlines". They chose **Figtree** instead of Besley, and bold links that tint on hover instead of underlines. Do not bring back serif type or underlines.
 - 41 of 41 tests pass and the production build succeeds. At 375px, in both themes, all five pages and four dialogs had no sideways scroll, no text under 4.5:1 and no target under 44px. That contrast scan ran before the font change; the colours did not change.
 - Not checked: a full Tab-key run by hand, reduced motion live in the browser (only its CSS rule is tested), pages with no subscriptions, paused or cancelled rows, a filled-in budget, real phones.
-- The page conversions and font change are committed (`0811ac9`). The animations and card tilt (items 15 and 16) are committed (`63d3c51`). The day popup and page slide removal (items 17 and 18) are committed (`75e9643`). **Items 19, 20 and 21 (popup scroll fix, landing laptop and phone, landing icons and back to top) are uncommitted.** The user said the laptop and phone look good; the rest wait for feedback. Do not commit or push without the user's go-ahead.
+- The page conversions and font change are committed (`0811ac9`). The animations and card tilt (items 15 and 16) are committed (`63d3c51`). The day popup and page slide removal (items 17 and 18) are committed (`75e9643`). Item 19 (popup scroll fix) is committed (`df2c6f1`), and so are items 20 and 21 (landing laptop and phone, icons, back to top; `3f26f7c`). **Only `anti-slop/audit-002-2026-12-31.md` and this file are uncommitted.** The user said the laptop and phone look good; the rest wait for feedback. Do not commit or push without the user's go-ahead.
 
 ## 3. Files being worked on
 
@@ -89,13 +89,9 @@ No change made so far has failed. Things that cost time:
 
 ## 6. What comes next
 
-1. **Review the landing page with the antislop skills (the user approved the review).** No skills were loaded while items 20 and 21 were built. Load `antislop:antislop` first, then `antislop:antislop-ui`, `antislop:antislop-copywriting`, `antislop:antislop-human` and `antislop:antislop-layoutmobile`.
-   - Cover `src/LandingPage.jsx`, `src/Showcase.jsx`, `BackToTop` and `Icon` in `src/components.jsx`, and their styles in `src/styles.css`.
-   - Look hardest at the icon tiles beside each feature and the three-step row, since both are common patterns on AI-made pages. Also check the headlines and section copy.
-   - Use the `check_contrast` tool (server `antislop-contrast`) for colour pairs that `tests/design.test.js` does not cover. If it is not connected, run `python` with the plugin's `contrast-check.py`.
-   - **Show the user the findings before changing anything.** Where a skill disagrees with a choice the user made (Figtree, no underlines, the wallet, the laptop and phone), keep the user's choice and mention it.
+1. **Fix the landing page findings the user approves.** The antislop review was done on 2026-12-31 and nothing was changed. Findings 20 to 29 are in `anti-slop/audit-002-2026-12-31.md`. Ask which numbers to fix if the user has not said, and touch only those. Findings 25 and 26 overlap finding 17, which is still not approved, so they need a clear yes. Load the antislop skills again before editing, then check 320, 375, 768 and 1280px in both modes.
 2. Get the user's feedback on the landing icons, logo wall and tear-off leaf, the back to top button, the day popup and the animations. They already said the laptop and phone look good.
-3. Ask before committing items 19, 20 and 21.
+3. Ask before committing the audit file, this handoff and any fixes.
 4. Check what section 2 lists as not checked, using test data at `http://[::1]:5174` so the user's saved data is not changed.
 5. Ask separately before findings 14, 16, 17 or 19. `src/pages/ImportPage.jsx` is unlinked; leave it.
 
