@@ -135,7 +135,7 @@ export default function App() {
       </div>
       <main className={view === 'overview' ? undefined : 'wrap'}>{ready && (view === 'cards' ? <Cards subs={subs} set={set} f={f} setF={setF} A={A} /> : view === 'guide' ? <GuidePage subs={subs} A={A} /> : view === 'insights' ? <InsightsPage subs={subs} set={set} A={A} /> : <Overview subs={subs} set={set} A={A} />)}</main>
       <footer className="site-foot"><b>Montra</b><span>Your data stays in this browser.</span><span>Logos are trademarks of their owners.</span><a href="/">About Montra</a></footer>
-      {dlg && dlg.t === 'form' && <FormDialog key={dlg.id || 'new'} sub={dlg.id ? subs.find(s => s.id === dlg.id) : null} onSave={A.save} onClose={close} problem={problem} />}
+      {dlg && dlg.t === 'form' && <FormDialog key={dlg.id || 'new'} sub={dlg.id ? subs.find(s => s.id === dlg.id) : null} cur={set.currency} onSave={A.save} onClose={close} problem={problem} />}
       {dlg && dlg.t === 'settings' && <SettingsDialog set={set} onSave={A.saveSettings} onClose={close} problem={problem} />}
       {dlg && dlg.t === 'reminders' && <RemindersDialog items={items} remind={set.remind} cur={set.currency} A={A} onClose={close} problem={problem} />}
       {dlg && dlg.t === 'delete' && <DeleteDialog sub={dlg.sub} onDelete={A.remove} onClose={close} problem={problem} />}

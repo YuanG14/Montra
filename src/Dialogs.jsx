@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { iso, today, money, fmt, onTrial } from './lib/utils.js';
-import { Tile, Pill } from './components.jsx';
+import { CYCW, cap, Icon, Tile, Pill } from './components.jsx';
 import { guideFor, safeUrl, GENERIC } from './lib/cancel.js';
 import { CATEGORIES, SERVICES } from './lib/data.js';
 
@@ -26,68 +26,82 @@ const BRAND_COLORS = [
   ['#3693F5', 'Light blue'], ['#4285F4', 'Blue'], ['#D83B01', 'Orange'], ['#7D2AE8', 'Violet'], ['#10A37F', 'Teal'], ['#2B2B2B', 'Black']
 ];
 
-export function FormDialog({ sub, onSave, onClose, problem }) {
+export function FormDialog({ sub, cur, onSave, onClose, problem }) {
   // A finished trial starts unticked, so moving its date forward does not restart it.
   const [v, setV] = useState(() => (sub ? { ...sub, trial: onTrial(sub) } : blank()));
   const [error, setError] = useState('');
+  const title = useRef(), name = useRef(), cost = useRef();
+  // With a mouse, typing can start at once. On touch screens that would open the keyboard over the logos.
+  const mouse = window.matchMedia('(hover:hover)').matches;
+  useEffect(() => (mouse ? name : title).current.focus({ preventScroll: true }), []);
   const on = k => e => {
     setV({ ...v, [k]: e.target.type === 'checkbox' ? e.target.checked : e.target.value });
     if (error) setError('');
   };
-  const choose = x => { setV({ ...v, name: x.name, category: x.category, color: x.color }); setError(''); };
+  const choose = (x, e) => {
+    setV({ ...v, name: x.name, category: x.category, color: x.color });
+    setError('');
+    // `detail` is 0 for a key press, where the focus should stay on the logo.
+    if (mouse && e.detail) cost.current.focus();
+  };
   const submit = e => {
     e.preventDefault();
-    const cost = Number(v.cost);
+    const price = Number(v.cost);
     if (!v.name.trim()) return setError('Enter a subscription name to continue.');
-    if (v.cost === '' || !Number.isFinite(cost) || cost < 0) return setError('Enter a valid cost of zero or more.');
+    if (v.cost === '' || !Number.isFinite(price) || price < 0) return setError('Enter a valid price of zero or more.');
     if (!v.nextDate) return setError('Choose the next renewal date.');
-    onSave({ ...v, name: v.name.trim(), cost, notes: (v.notes || '').trim(), color: v.color || '#6C47FF' }, sub && sub.id);
+    onSave({ ...v, name: v.name.trim(), cost: price, notes: (v.notes || '').trim(), color: v.color || '#6C47FF' }, sub && sub.id);
   };
+  const trouble = error || problem;
+  const symbol = money(0, cur).replace(/[\d.,\s]/g, '');
   return (
-    <Modal onClose={onClose} problem={problem}>
-      <form className="subscription-form" onSubmit={submit}>
-        <div className="dialog-heading">
-          <div className="dialog-heading-copy">
-            <h2>{sub ? 'Edit subscription' : 'Add a subscription'}</h2>
-            <p className="mu sm">{sub ? 'Update the details you want Montra to track.' : 'Keep the price and renewal date in one place.'}</p>
+    <Modal onClose={onClose} className="sub-dialog" aria-labelledby="form-title">
+      <form className="sub-form" onSubmit={submit}>
+        <header>
+          <h2 id="form-title" ref={title} tabIndex={-1}>{sub ? 'Edit subscription' : 'Add a subscription'}</h2>
+          <button type="button" className="ib" aria-label="Close" onClick={onClose}><Icon><path d="M6 6l12 12M18 6L6 18" /></Icon></button>
+        </header>
+        <div className="form-body">
+          {!sub && (
+            <div className="logo-pick" role="group" aria-label="Popular services">
+              {SERVICES.map(x => <button type="button" key={x.name} aria-label={x.name} title={x.name} aria-pressed={v.name === x.name} onClick={e => choose(x, e)}><Tile s={x} /></button>)}
+            </div>
+          )}
+          <label className="field name-field">{sub ? 'Name' : 'Pick a service above, or type a name'}
+            <input ref={name} required maxLength="60" value={v.name} onChange={on('name')} />
+            {v.name.trim() && <Tile key={v.name} s={v} />}
+          </label>
+          <div className="pair">
+            <label className="field price-field" style={{ '--symbol': symbol.length }}>Price
+              <span aria-hidden="true">{symbol}</span>
+              <input ref={cost} type="number" inputMode="decimal" min="0" step="0.01" required placeholder="0.00" value={v.cost} onChange={on('cost')} />
+            </label>
+            <fieldset className="every">
+              <legend>Every</legend>
+              <div>{Object.entries(CYCW).map(([k, word]) => <label key={k}><input type="radio" name="cycle" value={k} checked={v.cycle === k} onChange={on('cycle')} /><span>{cap(word)}</span></label>)}</div>
+            </fieldset>
           </div>
-          <div className="form-preview"><Tile s={{ name: v.name || '?', color: v.color }} size="large" /></div>
+          <div className="pair">
+            <label className="field">{v.trial ? 'Trial ends' : 'Next renewal'}<input type="date" required value={v.nextDate} onChange={on('nextDate')} /></label>
+            <label className="field">Category<select value={v.category} onChange={on('category')}>{CATEGORIES.map(c => <option key={c}>{c}</option>)}</select></label>
+          </div>
+          <label className="check"><input type="checkbox" checked={!!v.trial} onChange={on('trial')} />This is a free trial</label>
+          <details className="more" open={!!sub && !!(sub.notes || sub.cancelUrl)}>
+            <summary>Color, notes and cancel link<Icon size={20}><path d="M6 9l6 6 6-6" /></Icon></summary>
+            <span className="field-caption">Card color</span>
+            <div className="color-options" role="group" aria-label="Card color">
+              <div>{BRAND_COLORS.map(([color, label]) => <button key={color} type="button" className={'color-swatch' + (v.color === color ? ' selected' : '')} style={{ '--swatch': color }} aria-label={label} title={label} aria-pressed={v.color === color} onClick={() => setV({ ...v, color })} />)}</div>
+              <label>Custom<input type="color" value={v.color || '#6C47FF'} onChange={on('color')} /></label>
+            </div>
+            <label className="field">Notes<input maxLength="120" value={v.notes || ''} onChange={on('notes')} /></label>
+            {/* A browser cannot point at a mistake inside closed details, so the section opens first. */}
+            <label className="field">Cancel link<input type="url" placeholder="https://" value={v.cancelUrl || ''} onChange={on('cancelUrl')} onInvalid={e => { e.target.closest('details').open = true; }} /></label>
+          </details>
         </div>
-        {!sub && (
-          <section className="form-section service-picker">
-            <div className="form-section-title"><b>Quick add</b><span className="mu sm">Popular services</span></div>
-            <div className="chipbox">
-              {SERVICES.map(x => <button type="button" className={'chip service-chip' + (v.name === x.name ? ' selected' : '')} key={x.name} aria-pressed={v.name === x.name} onClick={() => choose(x)}><span className="service-chip-dot" style={{ background: x.color }} />{x.name}</button>)}
-            </div>
-          </section>
-        )}
-        <section className="form-section">
-          <div className="form-section-title"><b>Basic information</b><span className="mu sm">Required</span></div>
-          <label>Subscription name<input autoFocus required maxLength="60" placeholder="e.g. Netflix" value={v.name} onChange={on('name')} /></label>
-          <div className="row">
-            <label>Cost<input type="number" min="0" step="0.01" required placeholder="0.00" value={v.cost} onChange={on('cost')} /></label>
-            <label>Billing cycle<select value={v.cycle} onChange={on('cycle')}><option value="weekly">Weekly</option><option value="monthly">Monthly</option><option value="yearly">Yearly</option></select></label>
-          </div>
-          <div className="row">
-            <label>Next renewal<input type="date" required value={v.nextDate} onChange={on('nextDate')} /></label>
-            <label>Category<select value={v.category} onChange={on('category')}>{CATEGORIES.map(c => <option key={c}>{c}</option>)}</select></label>
-          </div>
-          <div className="brand-color-field">
-            <span className="field-caption">Brand color</span>
-            <div className="color-options" role="group" aria-label="Choose subscription color">
-              {BRAND_COLORS.map(([color, label]) => <button key={color} type="button" className={'color-swatch' + (v.color === color ? ' selected' : '')} style={{ '--swatch': color }} aria-label={label} aria-pressed={v.color === color} onClick={() => setV({ ...v, color })} />)}
-              <label className="custom-color"><span>Custom</span><input type="color" aria-label="Custom brand color" value={v.color || '#6C47FF'} onChange={on('color')} /></label>
-            </div>
-          </div>
-        </section>
-        <section className="form-section optional-section">
-          <div className="form-section-title"><b>Extra details</b><span className="mu sm">Optional</span></div>
-          <label className="trial-toggle"><input type="checkbox" checked={!!v.trial} onChange={on('trial')} /><span><b>Free trial</b><small className="mu">Mark this if the next date is when your trial ends.</small></span></label>
-          <label>Notes<input maxLength="120" placeholder="Anything you want to remember" value={v.notes || ''} onChange={on('notes')} /></label>
-          <label>Cancellation link<input type="url" placeholder="https://" value={v.cancelUrl || ''} onChange={on('cancelUrl')} /></label>
-        </section>
-        {error && <p className="form-error" role="alert">{error}</p>}
-        <div className="acts form-actions"><button type="button" className="btn ghost" onClick={onClose}>Cancel</button><button className="btn" type="submit">{sub ? 'Save changes' : 'Add subscription'}</button></div>
+        <footer>
+          {trouble && <p className="form-error" role="alert">{trouble}</p>}
+          <button className="btn" type="submit">{sub ? 'Save changes' : 'Add subscription'}</button>
+        </footer>
       </form>
     </Modal>
   );

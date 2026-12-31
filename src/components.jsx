@@ -38,11 +38,11 @@ export function Pill({ days }) {
 }
 
 // Brand-colored initial. A logo at public/logos/<name>.svg replaces it automatically.
-export function Tile({ s, size = 'normal' }) {
+export function Tile({ s }) {
   const [logo, setLogo] = useState(false);
   const [bad, setBad] = useState(false);
   return (
-    <span aria-hidden="true" className={'tile' + (logo ? ' logo' : '') + (size === 'large' ? ' tile-large' : '')} style={{ background: s.color || '#6C47FF', color: ink(s.color || '#6C47FF') }}>
+    <span aria-hidden="true" className={'tile' + (logo ? ' logo' : '')} style={{ background: s.color || '#6C47FF', color: ink(s.color || '#6C47FF') }}>
       {(s.name || '?')[0].toUpperCase()}
       {!bad && <img src={`/logos/${slug(s.name || '')}.svg`} alt="" onLoad={() => setLogo(true)} onError={() => setBad(true)} />}
     </span>

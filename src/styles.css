@@ -195,26 +195,6 @@ dialog h2{font-size:30px;overflow-wrap:anywhere}
 dialog label{display:block;margin-top:14px;font-size:15px;font-weight:600}
 dialog input,dialog select{margin-top:5px;font-weight:400}
 dialog .acts{justify-content:flex-end}
-.dialog-heading{display:flex;align-items:center;justify-content:space-between;gap:18px;padding-bottom:18px}
-.dialog-heading p{margin-top:8px}
-.tile-large{width:52px;height:52px;font-size:22px}
-.form-section{padding:18px 0;border-top:1px solid var(--bd)}
-.form-section-title{display:flex;justify-content:space-between;gap:10px}
-.row{display:grid;grid-template-columns:1fr 1fr;gap:0 12px}
-.chipbox{display:flex;flex-wrap:wrap;gap:8px;max-height:156px;margin-top:10px;padding:6px;overflow:auto}
-.chip{display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:6px 14px;border:1px solid var(--mu);border-radius:4px;background:none;font-size:15px}
-.chip:hover{background:var(--acs)}.chip.selected{background:var(--pick);color:var(--on-pick);font-weight:600}
-.service-chip-dot{width:10px;height:10px;border-radius:50%;box-shadow:0 0 0 1px var(--card)}
-.field-caption{display:block;margin:16px 0 4px;font-size:15px;font-weight:600}
-.color-options{display:flex;flex-wrap:wrap;align-items:center}
-.color-swatch{position:relative;width:44px;height:44px;padding:0;border:0;background:none}
-.color-swatch:before{content:"";position:absolute;inset:9px;border-radius:50%;background:var(--swatch);box-shadow:0 0 0 1px var(--mu)}
-.color-swatch.selected:before{box-shadow:0 0 0 3px var(--card),0 0 0 6px var(--tx)}
-.custom-color{display:inline-flex!important;align-items:center;gap:8px;margin:0 0 0 8px!important}
-.custom-color input{width:44px;height:44px;margin:0;padding:4px}
-.trial-toggle{display:flex!important;align-items:center;gap:12px;min-height:44px}
-.trial-toggle input{width:22px;height:22px;min-height:0;margin:0;flex:none}
-.trial-toggle small{display:block;font-size:15px;font-weight:400}
 .form-error{margin-top:14px;padding:10px 14px;border-radius:4px;background:var(--bad-bg);color:var(--bad)}
 .rl{list-style:none;margin:16px 0 0;padding:0}
 .rl li{display:flex;flex-wrap:wrap;align-items:center;gap:12px;padding:14px 0;border-top:1px solid var(--bd)}
@@ -226,6 +206,54 @@ dialog .acts{justify-content:flex-end}
 .switch-control:before{content:"";position:absolute;inset:7px 0;border-radius:15px;background:var(--mu)}
 .switch-control span{position:absolute;left:4px;top:11px;width:22px;height:22px;border-radius:50%;background:var(--card);transition:transform .18s ease}
 .switch-control.is-on:before{background:var(--ac)}.switch-control.is-on span{transform:translateX(26px)}
+
+/* Add and edit a subscription. The heading and the button stay put while the fields scroll between them. */
+.sub-dialog{width:min(540px,calc(100vw - 20px));padding:0;scrollbar-width:thin}
+.sub-form header,.sub-form footer{position:sticky;z-index:1;background:var(--card)}
+.sub-form header{top:0;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:16px 16px 8px 28px}
+.sub-form h2{font-size:28px}.sub-form h2:focus{outline:0}
+.sub-form .ib:hover{background:var(--acs)}
+.form-body{padding:8px 28px 12px}
+.sub-form footer{bottom:0;padding:12px 28px 24px}
+.sub-form footer .btn{width:100%;min-height:52px;font-size:17px}
+.sub-form .form-error{margin:0 0 12px}
+.logo-pick{display:grid;grid-template-columns:repeat(9,48px);justify-content:space-between;gap:8px 4px;margin-bottom:22px}
+.logo-pick button{aspect-ratio:1;padding:0;border:0;border-radius:8px;background:none}
+.logo-pick .tile{width:100%;height:100%;transition:transform .15s ease}
+.logo-pick [aria-pressed=true]{box-shadow:0 0 0 2px var(--card),0 0 0 5px var(--tx)}
+.logo-pick button:focus-visible{outline-offset:6px}
+.logo-pick button:active .tile{transform:scale(.94)}
+.sub-form .field{position:relative;margin:0 0 16px}
+.sub-form .field input,.sub-form .field select{min-width:0;min-height:48px}
+.name-field input{padding-right:52px}
+.name-field .tile{position:absolute;right:7px;bottom:7px;width:34px;height:34px;border-radius:6px}
+.price-field span{position:absolute;left:13px;bottom:0;color:var(--mu);font-size:16px;font-weight:400;line-height:48px}
+.sub-form .price-field input{padding-left:calc(19px + var(--symbol)*1.2ch);appearance:textfield;-moz-appearance:textfield}
+.price-field input::-webkit-inner-spin-button{appearance:none;margin:0}
+.pair{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:0 14px}
+.every{min-width:0;margin:0 0 16px;padding:0;border:0}
+.every legend{padding:0;font-size:15px;font-weight:600}
+.every div{display:grid;grid-template-columns:repeat(3,1fr);margin-top:5px;border:1px solid var(--mu);border-radius:4px}
+.sub-form .every label{position:relative;margin:0;font-size:16px;font-weight:400}
+.every input{position:absolute;inset:0;width:100%;height:100%;min-height:0;margin:0;opacity:0;cursor:pointer}
+.every span{display:grid;place-items:center;min-height:46px;border-radius:3px}
+.every label:hover span{background:var(--acs)}
+.every input:checked+span{background:var(--pick);color:var(--on-pick);font-weight:700;box-shadow:0 0 0 2px var(--tx)}
+.every input:focus-visible+span{outline:3px solid var(--focus);outline-offset:3px}
+.sub-form .check{display:flex;align-items:center;gap:12px;min-height:44px;margin:0;font-size:16px;font-weight:400;cursor:pointer}
+.check input{width:22px;height:22px;min-height:0;margin:0;flex:none;cursor:pointer}
+.more summary{display:flex;align-items:center;justify-content:space-between;min-height:48px;margin-inline:-10px;padding:0 10px;border-radius:4px;font-size:16px;font-weight:600;list-style:none}
+.more summary::-webkit-details-marker{display:none}
+.more summary:hover{background:var(--acs)}
+.more summary svg{transition:transform .2s ease}.more[open] summary svg{transform:rotate(180deg)}
+.field-caption{display:block;margin-top:8px;font-size:15px;font-weight:600}
+.color-options{display:flex;flex-wrap:wrap;align-items:center;gap:4px 24px;margin:0 0 14px -9px}
+.color-options div{display:grid;grid-template-columns:repeat(6,44px)}
+.color-swatch{position:relative;width:44px;height:44px;padding:0;border:0;background:none}
+.color-swatch:before{content:"";position:absolute;inset:9px;border-radius:50%;background:var(--swatch);box-shadow:0 0 0 1px var(--mu)}
+.color-swatch.selected:before{box-shadow:0 0 0 3px var(--card),0 0 0 6px var(--tx)}
+.sub-form .color-options label{display:flex;align-items:center;gap:12px;margin:0 0 0 9px}
+.sub-form .color-options input{width:64px;height:44px;margin:0;padding:4px;cursor:pointer}
 
 /* Motion. The diary's own: ink, stamps, ruled lines, turning leaves. Everything plays once. */
 main{overflow-x:clip}
@@ -288,14 +316,24 @@ dialog[open]::backdrop{animation:dim .2s ease-out}
   .sub-list,.guide-list{padding:6px 16px}.spending section{padding:32px 16px}
   .tools label:not(:first-child){flex:1 1 140px}.tools select{width:100%}.notice{flex-direction:column;align-items:flex-start}
   dialog{padding:20px}
+  /* On phones the form is a sheet from the bottom, like the day popup, so the button is under the thumb. */
+  .sub-dialog{width:100%;max-width:none;max-height:calc(100dvh - 24px);margin:auto 0 0;border-radius:12px 12px 0 0}
+  .sub-dialog[open]{animation:sheet .3s cubic-bezier(.22,.9,.28,1)}
+  .sub-form header{padding:10px 8px 4px 16px}.sub-form h2{font-size:25px}
+  .form-body{padding:8px 16px}.sub-form footer{padding:10px 16px calc(16px + env(safe-area-inset-bottom))}
+  .logo-pick{grid-template-columns:repeat(6,minmax(0,48px))}
+  .pair{gap:0 12px}
 }
 @media(max-width:430px){
+  .sub-row>.tile,.sub-row .menu{align-self:start}
   .sub-row .grow{grid-area:1/2/2/4}.sub-row .sub-price{grid-area:3/2/4/5;display:flex;align-items:baseline;gap:6px;text-align:left}
 }
 /* The smallest phones: the calendar runs edge to edge so every date stays 44px wide. */
 @media(max-width:359px){
   .month .paper{margin-inline:-16px;border-radius:0}.month-sheet{padding-inline:6px}
   .guide-list{padding-inline:12px}.guide-list li{column-gap:10px}
+  .pair:has(.every){grid-template-columns:minmax(0,4fr) minmax(0,5fr)}
+  .sub-form .field select{padding-inline:8px 0}
 }
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{transition:none!important;animation:none!important}}
 @media(prefers-reduced-motion:reduce){dialog::backdrop{animation:none!important}}

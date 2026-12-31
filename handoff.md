@@ -14,16 +14,16 @@ The user chose **design C, "the desk diary"**. Audit findings 6 to 13, 15 to 18,
 - **Font changed on 2026-12-31:** the user disliked "the editorial look with underlines". They chose **Figtree** instead of Besley, and bold links that tint on hover instead of underlines. Do not bring back serif type or underlines.
 - 41 of 41 tests pass and the production build succeeds. At 375px, in both themes, all five pages and four dialogs had no sideways scroll, no text under 4.5:1 and no target under 44px. That contrast scan ran before the font change; the colours did not change.
 - Not checked: a full Tab-key run by hand, reduced motion live in the browser (only its CSS rule is tested), pages with no subscriptions, paused or cancelled rows, a filled-in budget, real phones.
-- The page conversions and font change are committed (`0811ac9`). The animations and card tilt (items 15 and 16) are committed (`63d3c51`). The day popup and page slide removal (items 17 and 18) are committed (`75e9643`). Item 19 (popup scroll fix) is committed (`df2c6f1`), and so are items 20 and 21 (landing laptop and phone, icons, back to top; `3f26f7c`). The audit file is committed (`d3f49a2`). The fixes for findings 20, 21, 22, 27 and 29 (item 22) are committed (`4db144a`), and findings 30 to 38 (item 23) are committed (`16f5429`). Findings 39 to 44 and the card hover fix (items 24 and 25) are committed (`296103f`). The two-site split and Loud diary (item 26) are **not committed**. Run `git status` to confirm. The user said the laptop and phone look good; the rest wait for feedback. Do not commit or push without the user's go-ahead.
+- The page conversions and font change are committed (`0811ac9`). The animations and card tilt (items 15 and 16) are committed (`63d3c51`). The day popup and page slide removal (items 17 and 18) are committed (`75e9643`). Item 19 (popup scroll fix) is committed (`df2c6f1`), and so are items 20 and 21 (landing laptop and phone, icons, back to top; `3f26f7c`). The audit file is committed (`d3f49a2`). The fixes for findings 20, 21, 22, 27 and 29 (item 22) are committed (`4db144a`), and findings 30 to 38 (item 23) are committed (`16f5429`). Findings 39 to 44 and the card hover fix (items 24 and 25) are committed (`296103f`). The two-site split and Loud diary (item 26) are committed (`f93b2b7`). The phone layout (item 27) and the new subscription pop-up (item 28) are **not committed**. Run `git status` to confirm. The user said the laptop and phone look good; the rest wait for feedback. Do not commit or push without the user's go-ahead.
 
-**Montra is now two separate sites, and the Loud diary landing page is built (2026-12-31, not committed).**
+**Montra is now two separate sites, and the Loud diary landing page is built (2026-12-31, committed).**
 
 - `/` is the landing page and only markets Montra. `/app/` is the main website, where people use it. The user asked for this distinction: keep it. Marketing never goes in the app, and the landing page never saves anything.
 - The user chose the full Loud diary with entrance and scroll motion, and approved the drawings as final art. That approved and settled findings 16, 17, 23, 24, 25, 26 and 28. Findings 14 and 19 are still **not approved**.
 - Antislop mode for this work: during. The check is in `anti-slop/gate-loud-diary-2026-12-31.md`.
 - 43 of 43 tests pass and the build succeeds. Checked at 320, 375, 768, 900, 1280 and 1440px across the two themes: no sideways scroll, no target under 44px, no text under 4.5:1.
 - Not checked: the reduced-motion setting switched on in a real system (only its fallback state), Firefox and Safari, real phones.
-- **Waiting for:** the user's feedback on the new landing page.
+- **User's feedback:** the landing page looks nice; next, make the phone version more consistent and good-looking. That is done (item 27), and the user said it is better now. They then asked for a less clunky "Add a subscription" pop-up on web and mobile: done (item 28), **not committed, waiting for their feedback**.
 
 **Audit 003 is finished.** Findings 30 to 44 in `anti-slop/audit-003-2026-12-31.md` are all fixed and checked. The user approved 39 to 44 on 2026-12-31.
 
@@ -46,7 +46,7 @@ The user chose **design C, "the desk diary"**. Audit findings 6 to 13, 15 to 18,
 | `src/InsightsPage.jsx` | The Spending page |
 | `src/components.jsx` | `Icon`, `BackToTop`, `SubRow` (one line of All subscriptions), `Tile`, `Pill`, the options menu |
 | `src/App.jsx` | Routes, header, footer, `goTo()` scrolling |
-| `src/Dialogs.jsx` | All dialogs. Reminder timing now also lives in the reminders dialog |
+| `src/Dialogs.jsx` | All dialogs. `FormDialog` is the Add and Edit pop-up. Reminder timing now also lives in the reminders dialog |
 | `src/motion.jsx` | Shared motion: `useSeen`, `useScrolled`, `useRolling`, `Amount`, `transition()`, `turnLeaf()` |
 | `src/Wallet.jsx` | The wallet, including `tilt()` for the card lean |
 | `tests/design.test.js` | Contrast of every colour pair in both modes, 44px targets, 16px fields, reduced motion, no outside fonts |
@@ -80,7 +80,7 @@ The user chose **design C, "the desk diary"**. Audit findings 6 to 13, 15 to 18,
 17. **Day popup (the user asked for it):** clicking a date opens its renewals beside the square, or as a sheet from the bottom on phones. It closes with the X, Escape, a click outside or a second click on the date, and stays open behind Edit and How to cancel. The side panel is gone, the calendar has the full width, and "Coming up" is one row under it. Only an open day is highlighted.
 18. **Page slide removed (the user asked):** switching pages is instant again. Do not add a transition between pages.
 19. **Popup scroll fix (the user reported it):** clicking a date made the page jump down, because focus moved into the popup before it was positioned. Focus now uses `preventScroll`, and the popup opens on the side of the date with room on screen. Keep both together.
-20. **Laptop and phone on the landing page (the user asked for it):** `src/Showcase.jsx` replaced the static dashboard card in the hero, which showed the old design. Both devices share one example account held in memory only. Switching a subscription off on the phone removes it from the laptop's calendar and rolls the yearly total down; picking a logo on the laptop highlights it on the phone. Up to 600px wide the phone comes first and the laptop's dates are a picture, because they are too small to tap.
+20. **Laptop and phone on the landing page (the user asked for it):** `src/Showcase.jsx` replaced the static dashboard card in the hero, which showed the old design. Both devices share one example account held in memory only. Switching a subscription off on the phone removes it from the laptop's calendar and rolls the yearly total down; picking a logo on the laptop highlights it on the phone. Up to 600px wide the laptop's dates are a picture, because they are too small to tap.
 21. **Landing icons, design and back to top (the user asked):** line icons on the hero points, features (replacing the small labels) and steps, which are now three columns joined by a line; a wall of 17 service logos (HBO Max is left out because its logo needs a credit beside it); and a tear-off calendar leaf showing today's date in the closing section. `BackToTop` in `src/components.jsx` is on the landing page and every app page. It appears after 500px of scrolling and moves focus to the Montra link in the header.
 22. **Landing audit fixes 20, 21, 22, 27 and 29 (the user approved these numbers):** Back to top has a card-coloured ring around its focus outline, and on the landing page it waits until the laptop and phone are clear of it (`<BackToTop after=".showcase" />`). Laptop logos sit beside their own date, or under it up to 600px. The laptop and phone stack up to 900px. Disabled buttons show the "not allowed" cursor.
 
@@ -88,6 +88,8 @@ The user chose **design C, "the desk diary"**. Audit findings 6 to 13, 15 to 18,
 24. **Design and wording, audit 003 findings 39 to 44 (the user approved these numbers):** a selected wallet card has a navy outline (pale in dark mode), keyboard focus is orange, and a card that is both shows both. Search and filter boxes have visible labels instead of placeholders. Delete opens `DeleteDialog`, which names the subscription, starts on "Keep it", and stays open if the save fails. After a delete, focus goes to the page heading (`Modal` falls back to `main h1`, which needs `tabIndex={-1}`). Spending uses plain words. The list page is called "All subscriptions" everywhere. Colour buttons are read as names.
 25. **Card hover flicker (the user reported it):** a tilted card swung half behind its holder, so it lost the mouse and flickered. The button `.wc-in` now stays still and only `.wc-lean` inside it moves, with the outlines on it. Never put a hover transform on `.wc-in`.
 26. **Two sites and Loud diary (the user asked for both):** see section 2. The feature list and three-step row were replaced by a month with giant dates, a wallet whose cards can be left out, and a bill the scissors cut as you scroll, above real cancel steps. The one name for opening the app is "Open Montra". Each app page now has its own browser title.
+27. **Phone layout (the user asked for it):** the last `@media(max-width:600px)` block in `src/landing.css` was rewritten. Every section shares one gutter (16px), one padding (64px), one heading size and one text size, and main buttons are full width. The header is one sticky 56px row with the name and section links; "Open Montra" is hidden there because the hero button is on the first screen. The laptop now comes before the phone, and both fit an 812px tall screen, so a switch and the laptop's change are seen together. Dates and cancel buttons share the same two columns. In the app, only the logo and menu on All subscriptions moved to the top of tall rows (430px and below). Checked at 320, 360, 375, 430, 600, 601 and 768px: no sideways scroll; at 320px every target is at least 44px and nothing is clipped. On screens shorter than about 800px the lower phone rows still need a scroll.
+28. **Add and Edit subscription pop-up (the user called the old one clunky):** 1,186px tall before, about 670px now, so it fits one screen on desktop and at 375 x 812. All 18 logos show at once and picking one fills name, category and colour. Week, Month and Year are buttons; the price shows its currency sign; ticking "This is a free trial" renames the date to "Trial ends". Colour, notes and cancel link are folded away, and open by themselves when editing something that has them. The Cancel button became an X. The heading and main button stay put while fields scroll, and errors show above the button. On phones it is a sheet from the bottom, like the day popup, and the keyboard does not open until a field is tapped. Checks and gaps: `anti-slop/gate-subscription-form-2026-12-31.md`.
 
 ## 5. What failed
 
@@ -106,6 +108,7 @@ No change made so far has failed. Things that cost time:
 - Source files can have CRLF line endings, so normalise them before matching text in a script.
 - Fractional screen widths (Windows scaling) can fall between `max-width:900px` and `min-width:901px`. Start the second rule at 900px.
 - When running scripts in the Browser pane, always pass the tab's id. The user's own `localhost` tab can come to the front, and it holds their real data.
+- The dev server can miss the last of several very quick saves to one file. If a change does not show, save the file again.
 - Port 5173 was taken, so the preview ran on 5174. Use the address the preview tool reports.
 - When testing by script, wait about 300 ms after clicking "Simulate savings" before clicking a card; otherwise the click lands before the mode is on.
 - The user may click in the preview tab during tests, which looks like a bug. Use a separate tab.
@@ -113,7 +116,7 @@ No change made so far has failed. Things that cost time:
 
 ## 6. What comes next
 
-1. Get the user's feedback on the Loud diary landing page and the `/app/` split, then ask before committing.
+1. Get the user's feedback on the Add and Edit subscription pop-up (item 28), then ask before committing it together with the phone layout (item 27). The other dialogs (Settings, Reminders) keep their old look; ask before changing them.
 2. Not checked in the app: focus after dismissing a reminder.
 3. Get the user's feedback on the landing icons, logo wall and tear-off leaf, the back to top button, the day popup and the animations. They already said the laptop and phone look good.
 4. Ask before committing this handoff and any later work.
