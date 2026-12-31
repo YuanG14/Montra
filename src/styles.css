@@ -191,15 +191,20 @@ dialog{width:min(560px,calc(100vw - 20px));max-height:calc(100dvh - 20px);paddin
 dialog::backdrop{background:rgba(10,16,36,.6)}
 dialog h2{font-size:30px;overflow-wrap:anywhere}
 .dialog-text{margin-top:10px}
-.all-clear{margin-top:14px}.rl .pill{margin-left:8px}.rl .racts .pill{margin-left:0}
 dialog label{display:block;margin-top:14px;font-size:15px;font-weight:600}
 dialog input,dialog select{margin-top:5px;font-weight:400}
 dialog .acts{justify-content:flex-end}
 .form-error{margin-top:14px;padding:10px 14px;border-radius:4px;background:var(--bad-bg);color:var(--bad)}
-.rl{list-style:none;margin:16px 0 0;padding:0}
-.rl li{display:flex;flex-wrap:wrap;align-items:center;gap:12px;padding:14px 0;border-top:1px solid var(--bd)}
-.rl li>div:nth-child(2){flex:1;min-width:150px}
-.racts{display:flex;flex-wrap:wrap;align-items:center;gap:8px}
+.due h3,.to-calendar h3{font-size:18px}
+.due{margin-bottom:12px}
+.due ul{list-style:none;margin:6px 0 0;padding:0}
+.due li{display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;gap:10px 12px;padding:14px 0;border-top:1px solid var(--bd)}
+.due b{overflow-wrap:anywhere}
+.racts{grid-column:2/-1;display:flex;flex-wrap:wrap;gap:8px}
+.due-none{margin:4px 0 14px}
+.usual{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px 16px;padding-top:14px;border-top:1px solid var(--bd)}
+.to-calendar p{margin:6px 0 14px;font-size:15px}
+.to-calendar .saved{margin:0}.to-calendar .saved:not(:empty){margin-top:12px}
 .steps{margin:18px 0;padding-left:26px}.steps li{margin:10px 0;padding-left:6px}
 .appearance-setting{display:flex;align-items:center;justify-content:space-between;gap:18px;padding:16px 0;border-bottom:1px solid var(--bd)}
 .switch-control{position:relative;width:56px;height:44px;flex:none;padding:0;border:0;background:none}
@@ -215,6 +220,8 @@ dialog .acts{justify-content:flex-end}
 .sub-form .ib:hover{background:var(--acs)}
 .form-body{padding:8px 28px 12px}
 .sub-form footer{bottom:0;padding:12px 28px 24px}
+/* On a short screen this block would cover the list if it stayed put. */
+.sub-form .to-calendar{position:static;padding-top:20px;background:var(--acs)}
 .sub-form footer .btn{width:100%;min-height:52px;font-size:17px}
 .sub-form .form-error{margin:0 0 12px}
 .logo-pick{display:grid;grid-template-columns:repeat(9,48px);justify-content:space-between;gap:8px 4px;margin-bottom:22px}
@@ -234,6 +241,7 @@ dialog .acts{justify-content:flex-end}
 .every{min-width:0;margin:0 0 16px;padding:0;border:0}
 .every legend{padding:0;font-size:15px;font-weight:600}
 .every div{display:grid;grid-template-columns:repeat(3,1fr);margin-top:5px;border:1px solid var(--mu);border-radius:4px}
+.every.four div{grid-template-columns:repeat(4,1fr)}
 .sub-form .every label{position:relative;margin:0;font-size:16px;font-weight:400}
 .every input{position:absolute;inset:0;width:100%;height:100%;min-height:0;margin:0;opacity:0;cursor:pointer}
 .every span{display:grid;place-items:center;min-height:46px;border-radius:3px}

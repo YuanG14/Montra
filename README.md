@@ -26,8 +26,8 @@ Run core utility tests: `npm test`
 - Cancel guide: cancellation guidance for popular services.
 - Calendar: monthly renewal calendar, selected-day details and upcoming renewal list.
 - Insights: monthly and annual recurring-spend estimates, category breakdown, budget usage, highest recurring costs and billing-frequency mix.
-- Reminders: in-app renewal reminders and reminder timing settings.
-- Settings: currency, monthly budget, reminder timing and a persistent Light/Dark toggle. A quick theme toggle is also available in the top navigation.
+- Reminders: in-app renewal reminders with timing for each subscription, and a calendar file (`.ics`) for alerts outside Montra.
+- Settings: currency, monthly budget, usual reminder timing and a persistent Light/Dark toggle. A quick theme toggle is also available in the top navigation.
 
 ## Data compatibility
 
@@ -47,6 +47,7 @@ Existing subscription data remains under the original localStorage key `subtrack
 - `src/lib/store.js`: browser storage abstraction; future backend work will replace this layer.
 - `src/lib/utils.js`: date, currency and renewal calculations.
 - `src/lib/reminders.js`: renewal reminder calculations.
+- `src/lib/ics.js`: the downloadable calendar file.
 - `src/lib/cancel.js`: cancellation guide content and URL helpers.
 - `src/Dialogs.jsx`: add/edit, settings, reminders and cancellation dialogs.
 - `tests/`: Node.js tests for subscription calculation utilities.
@@ -56,8 +57,8 @@ Existing subscription data remains under the original localStorage key `subtrack
 
 - No bank connections, statement uploads or transaction importing.
 - No backend, MongoDB, user accounts or cloud sync yet.
-- Reminders appear only while the app is open.
-- Backup/restore, external notifications remain planned features. Insights are estimates from entered subscription data, not actual payment history.
+- Montra's own reminders appear only while the app is open. The calendar file is a one-time copy and does not update itself.
+- Backup/restore, push and email notifications remain planned features. Insights are estimates from entered subscription data, not actual payment history.
 
 ## Phase 5 — Calendar & Renewal Management
 

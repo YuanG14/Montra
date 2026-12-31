@@ -14,7 +14,7 @@ The user chose **design C, "the desk diary"**. Audit findings 6 to 13, 15 to 18,
 - **Font changed on 2026-12-31:** the user disliked "the editorial look with underlines". They chose **Figtree** instead of Besley, and bold links that tint on hover instead of underlines. Do not bring back serif type or underlines.
 - 41 of 41 tests pass and the production build succeeds. At 375px, in both themes, all five pages and four dialogs had no sideways scroll, no text under 4.5:1 and no target under 44px. That contrast scan ran before the font change; the colours did not change.
 - Not checked: a full Tab-key run by hand, reduced motion live in the browser (only its CSS rule is tested), pages with no subscriptions, paused or cancelled rows, a filled-in budget, real phones.
-- The page conversions and font change are committed (`0811ac9`). The animations and card tilt (items 15 and 16) are committed (`63d3c51`). The day popup and page slide removal (items 17 and 18) are committed (`75e9643`). Item 19 (popup scroll fix) is committed (`df2c6f1`), and so are items 20 and 21 (landing laptop and phone, icons, back to top; `3f26f7c`). The audit file is committed (`d3f49a2`). The fixes for findings 20, 21, 22, 27 and 29 (item 22) are committed (`4db144a`), and findings 30 to 38 (item 23) are committed (`16f5429`). Findings 39 to 44 and the card hover fix (items 24 and 25) are committed (`296103f`). The two-site split and Loud diary (item 26) are committed (`f93b2b7`). The phone layout (item 27) and the new subscription pop-up (item 28) are **not committed**. Run `git status` to confirm. The user said the laptop and phone look good; the rest wait for feedback. Do not commit or push without the user's go-ahead.
+- The page conversions and font change are committed (`0811ac9`). The animations and card tilt (items 15 and 16) are committed (`63d3c51`). The day popup and page slide removal (items 17 and 18) are committed (`75e9643`). Item 19 (popup scroll fix) is committed (`df2c6f1`), and so are items 20 and 21 (landing laptop and phone, icons, back to top; `3f26f7c`). The audit file is committed (`d3f49a2`). The fixes for findings 20, 21, 22, 27 and 29 (item 22) are committed (`4db144a`), and findings 30 to 38 (item 23) are committed (`16f5429`). Findings 39 to 44 and the card hover fix (items 24 and 25) are committed (`296103f`). The two-site split and Loud diary (item 26) are committed (`f93b2b7`). The phone layout (item 27) and the new subscription pop-up (item 28) are committed (`64ba5cd`). Reminders and the calendar file (item 29) are **not committed**. Run `git status` to confirm. The user said the laptop and phone look good; the rest wait for feedback. Do not commit or push without the user's go-ahead.
 
 **Montra is now two separate sites, and the Loud diary landing page is built (2026-12-31, committed).**
 
@@ -23,7 +23,8 @@ The user chose **design C, "the desk diary"**. Audit findings 6 to 13, 15 to 18,
 - Antislop mode for this work: during. The check is in `anti-slop/gate-loud-diary-2026-12-31.md`.
 - 43 of 43 tests pass and the build succeeds. Checked at 320, 375, 768, 900, 1280 and 1440px across the two themes: no sideways scroll, no target under 44px, no text under 4.5:1.
 - Not checked: the reduced-motion setting switched on in a real system (only its fallback state), Firefox and Safari, real phones.
-- **User's feedback:** the landing page looks nice; next, make the phone version more consistent and good-looking. That is done (item 27), and the user said it is better now. They then asked for a less clunky "Add a subscription" pop-up on web and mobile: done (item 28), **not committed, waiting for their feedback**.
+- **User's feedback:** the landing page looks nice; next, make the phone version more consistent and good-looking. That is done (item 27), and the user said it is better now. They then asked for a less clunky "Add a subscription" pop-up on web and mobile: done (item 28), and the user said it looks better.
+- **Latest work:** the user asked how to set up notifications and chose "In-app plus calendar". Built (item 29), **not committed, waiting for their feedback**. 50 of 50 tests pass and the build succeeds.
 
 **Audit 003 is finished.** Findings 30 to 44 in `anti-slop/audit-003-2026-12-31.md` are all fixed and checked. The user approved 39 to 44 on 2026-12-31.
 
@@ -46,7 +47,10 @@ The user chose **design C, "the desk diary"**. Audit findings 6 to 13, 15 to 18,
 | `src/InsightsPage.jsx` | The Spending page |
 | `src/components.jsx` | `Icon`, `BackToTop`, `SubRow` (one line of All subscriptions), `Tile`, `Pill`, the options menu |
 | `src/App.jsx` | Routes, header, footer, `goTo()` scrolling |
-| `src/Dialogs.jsx` | All dialogs. `FormDialog` is the Add and Edit pop-up. Reminder timing now also lives in the reminders dialog |
+| `src/Dialogs.jsx` | All dialogs. `FormDialog` is the Add and Edit pop-up, `RemindersDialog` holds the reminders and the calendar download |
+| `src/lib/reminders.js` | `leadDays()` (timing for one subscription), `usualLead()`, `dueSoon()` |
+| `src/lib/ics.js` | `calendarFile()`, which builds the downloadable calendar file |
+| `tests/reminders.test.js` | Tests for timing and the calendar file |
 | `src/motion.jsx` | Shared motion: `useSeen`, `useScrolled`, `useRolling`, `Amount`, `transition()`, `turnLeaf()` |
 | `src/Wallet.jsx` | The wallet, including `tilt()` for the card lean |
 | `tests/design.test.js` | Contrast of every colour pair in both modes, 44px targets, 16px fields, reduced motion, no outside fonts |
@@ -90,6 +94,7 @@ The user chose **design C, "the desk diary"**. Audit findings 6 to 13, 15 to 18,
 26. **Two sites and Loud diary (the user asked for both):** see section 2. The feature list and three-step row were replaced by a month with giant dates, a wallet whose cards can be left out, and a bill the scissors cut as you scroll, above real cancel steps. The one name for opening the app is "Open Montra". Each app page now has its own browser title.
 27. **Phone layout (the user asked for it):** the last `@media(max-width:600px)` block in `src/landing.css` was rewritten. Every section shares one gutter (16px), one padding (64px), one heading size and one text size, and main buttons are full width. The header is one sticky 56px row with the name and section links; "Open Montra" is hidden there because the hero button is on the first screen. The laptop now comes before the phone, and both fit an 812px tall screen, so a switch and the laptop's change are seen together. Dates and cancel buttons share the same two columns. In the app, only the logo and menu on All subscriptions moved to the top of tall rows (430px and below). Checked at 320, 360, 375, 430, 600, 601 and 768px: no sideways scroll; at 320px every target is at least 44px and nothing is clipped. On screens shorter than about 800px the lower phone rows still need a scroll.
 28. **Add and Edit subscription pop-up (the user called the old one clunky):** 1,186px tall before, about 670px now, so it fits one screen on desktop and at 375 x 812. All 18 logos show at once and picking one fills name, category and colour. Week, Month and Year are buttons; the price shows its currency sign; ticking "This is a free trial" renames the date to "Trial ends". Colour, notes and cancel link are folded away, and open by themselves when editing something that has them. The Cancel button became an X. The heading and main button stay put while fields scroll, and errors show above the button. On phones it is a sheet from the bottom, like the day popup, and the keyboard does not open until a field is tapped. Checks and gaps: `anti-slop/gate-subscription-form-2026-12-31.md`.
+29. **Reminders and calendar file (the user approved this plan):** the Add and Edit pop-up has "Remind me before it renews": Off, 1, 3 or 7 days. It is saved as `remind` on the subscription only when picked (0 is off); otherwise the usual timing from Settings applies, with at least 7 days for trials and yearly plans. Ticking or unticking the trial box clears the pick. The Reminders pop-up has the new look, groups "Today" and "Next 7 days", and focuses its heading after a dismiss. The usual timing is now set only in Settings, which otherwise keeps its old look. "Download calendar file" makes `montra-renewals.ics` in the browser: one repeating event per active subscription, alerts at 9 in the morning, a separate event for a trial's end, and no notes or cancel links. Month-end dates use a special repeat rule so short months are not skipped. Events keep the same ID in every download, so some calendars can update them, but events of cancelled subscriptions must be deleted by hand. Checks and gaps: `anti-slop/gate-reminders-2026-12-31.md`.
 
 ## 5. What failed
 
@@ -107,6 +112,7 @@ No change made so far has failed. Things that cost time:
 - Python 3.14 is available as `python` since 2026-12-31 (installed with uv, for the antislop contrast checker). The project itself does not need it.
 - Source files can have CRLF line endings, so normalise them before matching text in a script.
 - Fractional screen widths (Windows scaling) can fall between `max-width:900px` and `min-width:901px`. Start the second rule at 900px.
+- Many iframes in one script closed the Browser pane again on 2026-12-31; two widths per call worked. Reopen it with the full `http://[::1]:5174/app/` address, never `localhost`.
 - When running scripts in the Browser pane, always pass the tab's id. The user's own `localhost` tab can come to the front, and it holds their real data.
 - The dev server can miss the last of several very quick saves to one file. If a change does not show, save the file again.
 - Port 5173 was taken, so the preview ran on 5174. Use the address the preview tool reports.
@@ -116,8 +122,8 @@ No change made so far has failed. Things that cost time:
 
 ## 6. What comes next
 
-1. Get the user's feedback on the Add and Edit subscription pop-up (item 28), then ask before committing it together with the phone layout (item 27). The other dialogs (Settings, Reminders) keep their old look; ask before changing them.
-2. Not checked in the app: focus after dismissing a reminder.
+1. Get the user's feedback on reminders and the calendar file (item 29), then ask before committing. Settings, How to cancel and Delete keep their old look; ask before changing them.
+2. Not checked: importing `montra-renewals.ics` into a real calendar (Google, Apple, Outlook), above all the month-end repeat rule and the alert times. Ask the user to try it on their phone.
 3. Get the user's feedback on the landing icons, logo wall and tear-off leaf, the back to top button, the day popup and the animations. They already said the laptop and phone look good.
 4. Ask before committing this handoff and any later work.
 5. Check what section 2 lists as not checked, using test data at `http://[::1]:5174` so the user's saved data is not changed.

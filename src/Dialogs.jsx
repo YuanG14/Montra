@@ -3,6 +3,8 @@ import { iso, today, money, fmt, onTrial } from './lib/utils.js';
 import { CYCW, cap, Icon, Tile, Pill } from './components.jsx';
 import { guideFor, safeUrl, GENERIC } from './lib/cancel.js';
 import { CATEGORIES, SERVICES } from './lib/data.js';
+import { TIMINGS, usualLead } from './lib/reminders.js';
+import { calendarFile } from './lib/ics.js';
 
 const reveal = el => { if (el) el.scrollIntoView({ block: 'nearest' }); };
 
@@ -19,6 +21,14 @@ function Modal({ onClose, problem, children, ...rest }) {
   return <dialog ref={r} onClose={onClose} {...rest}>{children}{problem && <p className="form-error" role="alert" ref={reveal}>{problem}</p>}</dialog>;
 }
 
+const DialogHead = ({ id, heading, onClose, children }) => (
+  <header>
+    <h2 id={id} ref={heading} tabIndex={-1}>{children}</h2>
+    <button type="button" className="ib" aria-label="Close" onClick={onClose}><Icon><path d="M6 6l12 12M18 6L6 18" /></Icon></button>
+  </header>
+);
+const daysBefore = n => `${n} day${n > 1 ? 's' : ''}`;
+
 const blank = () => ({ name: '', cost: '', cycle: 'monthly', nextDate: iso(today()), category: 'Entertainment', trial: false, notes: '', cancelUrl: '', color: '#6C47FF' });
 
 const BRAND_COLORS = [
@@ -26,7 +36,7 @@ const BRAND_COLORS = [
   ['#3693F5', 'Light blue'], ['#4285F4', 'Blue'], ['#D83B01', 'Orange'], ['#7D2AE8', 'Violet'], ['#10A37F', 'Teal'], ['#2B2B2B', 'Black']
 ];
 
-export function FormDialog({ sub, cur, onSave, onClose, problem }) {
+export function FormDialog({ sub, cur, remind, onSave, onClose, problem }) {
   // A finished trial starts unticked, so moving its date forward does not restart it.
   const [v, setV] = useState(() => (sub ? { ...sub, trial: onTrial(sub) } : blank()));
   const [error, setError] = useState('');
@@ -54,13 +64,11 @@ export function FormDialog({ sub, cur, onSave, onClose, problem }) {
   };
   const trouble = error || problem;
   const symbol = money(0, cur).replace(/[\d.,\s]/g, '');
+  const lead = v.remind ?? usualLead(v.trial, v.cycle, remind);
   return (
     <Modal onClose={onClose} className="sub-dialog" aria-labelledby="form-title">
       <form className="sub-form" onSubmit={submit}>
-        <header>
-          <h2 id="form-title" ref={title} tabIndex={-1}>{sub ? 'Edit subscription' : 'Add a subscription'}</h2>
-          <button type="button" className="ib" aria-label="Close" onClick={onClose}><Icon><path d="M6 6l12 12M18 6L6 18" /></Icon></button>
-        </header>
+        <DialogHead id="form-title" heading={title} onClose={onClose}>{sub ? 'Edit subscription' : 'Add a subscription'}</DialogHead>
         <div className="form-body">
           {!sub && (
             <div className="logo-pick" role="group" aria-label="Popular services">
@@ -85,7 +93,11 @@ export function FormDialog({ sub, cur, onSave, onClose, problem }) {
             <label className="field">{v.trial ? 'Trial ends' : 'Next renewal'}<input type="date" required value={v.nextDate} onChange={on('nextDate')} /></label>
             <label className="field">Category<select value={v.category} onChange={on('category')}>{CATEGORIES.map(c => <option key={c}>{c}</option>)}</select></label>
           </div>
-          <label className="check"><input type="checkbox" checked={!!v.trial} onChange={on('trial')} />This is a free trial</label>
+          <label className="check"><input type="checkbox" checked={!!v.trial} onChange={e => setV({ ...v, trial: e.target.checked, remind: undefined })} />This is a free trial</label>
+          <fieldset className="every four">
+            <legend>Remind me before {v.trial ? 'the trial ends' : 'it renews'}</legend>
+            <div>{[0, ...TIMINGS].map(n => <label key={n}><input type="radio" name="remind" checked={lead === n} onChange={() => setV({ ...v, remind: n })} /><span>{n ? daysBefore(n) : 'Off'}</span></label>)}</div>
+          </fieldset>
           <details className="more" open={!!sub && !!(sub.notes || sub.cancelUrl)}>
             <summary>Color, notes and cancel link<Icon size={20}><path d="M6 9l6 6 6-6" /></Icon></summary>
             <span className="field-caption">Card color</span>
@@ -124,45 +136,67 @@ export function SettingsDialog({ set, onSave, onClose, problem }) {
         </div>
         <label>Currency<select value={v.currency} onChange={on('currency')}>{['PHP', 'USD', 'EUR', 'GBP', 'JPY', 'INR', 'SGD', 'AUD'].map(x => <option key={x}>{x}</option>)}</select></label>
         <label>Monthly budget (0 means no budget)<input type="number" min="0" step="1" value={v.budget} onChange={on('budget')} /></label>
-        <label>Remind me
-          <select value={v.remind} onChange={on('remind')}>{[1, 3, 7].map(n => <option key={n} value={n}>{n} day{n > 1 ? 's' : ''} before renewal</option>)}</select>
+        <label>Usual reminder
+          <select value={v.remind} onChange={on('remind')} aria-describedby="remind-hint">{TIMINGS.map(n => <option key={n} value={n}>{daysBefore(n)} before renewal</option>)}</select>
         </label>
+        <p id="remind-hint" className="settings-hint mu sm">Free trials and yearly plans get at least 7 days. To change one subscription, edit it.</p>
         <div className="acts"><button type="button" className="btn ghost" onClick={onClose}>Cancel</button><button className="btn">Save settings</button></div>
       </form>
     </Modal>
   );
 }
 
-export function RemindersDialog({ items, remind, cur, A, onClose, problem }) {
+const CALENDAR_FILE = 'montra-renewals.ics';
+
+export function RemindersDialog({ items, subs, set, A, onClose, problem }) {
+  const [note, setNote] = useState('');
+  const title = useRef();
+  const active = subs.some(s => s.status === 'active');
+  useEffect(() => title.current.focus({ preventScroll: true }), []);
+  // The dismissed row takes its button with it, so focus goes to the heading.
+  const dismiss = async key => { if (await A.dismiss(key)) title.current?.focus({ preventScroll: true }); };
+  const download = () => {
+    const url = URL.createObjectURL(new Blob([calendarFile(subs, set)], { type: 'text/calendar;charset=utf-8' }));
+    Object.assign(document.createElement('a'), { href: url, download: CALENDAR_FILE }).click();
+    setTimeout(() => URL.revokeObjectURL(url), 60000);
+    setNote(`Open ${CALENDAR_FILE} from your downloads and choose your calendar app.`);
+  };
+  const groups = [['Today', items.filter(x => x.days === 0)], ['Next 7 days', items.filter(x => x.days > 0)]];
   return (
-    <Modal onClose={onClose} problem={problem}>
-      <div>
-        <h2>Reminders</h2>
-        {items.length ? (
-          <ul className="rl">
-            {items.map(x => (
-              <li key={x.key}>
-                <Tile s={x.s} />
-                <div>
-                  <b>{x.s.name}</b>
-                  {x.trial && <span className="pill">Trial ends</span>}
-                  {!x.trial && x.s.cycle === 'yearly' && <span className="pill">Yearly</span>}
-                  <div className="mu sm">{money(x.s.cost, cur)} on {fmt(x.d)}</div>
-                </div>
-                <div className="racts">
-                  <Pill days={x.days} />
-                  <button className="btn ghost sm-btn" onClick={() => A.cancel(x.s.id)}>How to cancel</button>
-                  <button className="btn ghost sm-btn" onClick={() => A.dismiss(x.key)}>Dismiss</button>
-                </div>
-              </li>
-            ))}
-          </ul>
-        ) : <p className="all-clear">All clear. Nothing is due in the next {remind} day{remind > 1 ? 's' : ''}.</p>}
-        <label>Remind me
-          <select value={remind} onChange={e => A.remind(+e.target.value)}>{[1, 3, 7].map(n => <option key={n} value={n}>{n} day{n > 1 ? 's' : ''} before renewal</option>)}</select>
-        </label>
-        <p className="mu sm">Free trials and yearly plans get at least 7 days.</p>
-        <div className="acts"><button className="btn" onClick={onClose}>Close</button></div>
+    <Modal onClose={onClose} className="sub-dialog" aria-labelledby="reminders-title">
+      <div className="sub-form">
+        <DialogHead id="reminders-title" heading={title} onClose={onClose}>Reminders</DialogHead>
+        <div className="form-body">
+          {problem && <p className="form-error" role="alert" ref={reveal}>{problem}</p>}
+          {groups.map(([name, list]) => list.length > 0 && (
+            <section key={name} className="due">
+              <h3>{name}</h3>
+              <ul>
+                {list.map(x => (
+                  <li key={x.key}>
+                    <Tile s={x.s} />
+                    <div><b>{x.s.name}</b><p className="mu">{x.trial ? 'Trial ends' : 'Renews'} {fmt(x.d)}{x.trial ? ', then ' : ', '}{money(x.s.cost, set.currency)}</p></div>
+                    {x.days > 0 && <Pill days={x.days} />}
+                    <div className="racts">
+                      <button className="btn ghost sm-btn" aria-label={`How to cancel ${x.s.name}`} onClick={() => A.cancel(x.s.id)}>How to cancel</button>
+                      <button className="btn ghost sm-btn" aria-label={`Dismiss ${x.s.name}`} onClick={() => dismiss(x.key)}>Dismiss</button>
+                    </div>
+                  </li>
+                ))}
+              </ul>
+            </section>
+          ))}
+          {!items.length && <p className="due-none">{active ? 'Nothing needs your attention right now.' : 'Add a subscription and its reminders will show up here.'}</p>}
+          <p className="usual"><span>Montra usually reminds you {daysBefore(set.remind)} before.</span><button className="btn ghost sm-btn" onClick={A.settings}>Change in Settings</button></p>
+        </div>
+        {active && (
+          <footer className="to-calendar">
+            <h3>Get alerts when Montra is closed</h3>
+            <p className="mu">Add your renewals to the calendar on your phone or computer. After changing a price, date or subscription, download the file again. Google Calendar may use its own alert times.</p>
+            <button className="btn" onClick={download}>Download calendar file</button>
+            <p className="saved" role="status">{note}</p>
+          </footer>
+        )}
       </div>
     </Modal>
   );
