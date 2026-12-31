@@ -14,7 +14,7 @@ The user chose **design C, "the desk diary"**. Audit findings 6 to 13, 15 and 18
 - **Font changed on 2026-12-31:** the user disliked "the editorial look with underlines". They chose **Figtree** instead of Besley, and bold links that tint on hover instead of underlines. Do not bring back serif type or underlines.
 - 41 of 41 tests pass and the production build succeeds. At 375px, in both themes, all five pages and four dialogs had no sideways scroll, no text under 4.5:1 and no target under 44px. That contrast scan ran before the font change; the colours did not change.
 - Not checked: a full Tab-key run by hand, reduced motion live in the browser (only its CSS rule is tested), pages with no subscriptions, paused or cancelled rows, a filled-in budget, real phones.
-- The page conversions and font change are committed (`0811ac9`). The animations and card tilt (items 15 and 16) are committed (`63d3c51`). The day popup and page slide removal (items 17 and 18) are committed (`75e9643`). Item 19 (popup scroll fix) is committed (`df2c6f1`), and so are items 20 and 21 (landing laptop and phone, icons, back to top; `3f26f7c`). **Only `anti-slop/audit-002-2026-12-31.md` and this file are uncommitted.** The user said the laptop and phone look good; the rest wait for feedback. Do not commit or push without the user's go-ahead.
+- The page conversions and font change are committed (`0811ac9`). The animations and card tilt (items 15 and 16) are committed (`63d3c51`). The day popup and page slide removal (items 17 and 18) are committed (`75e9643`). Item 19 (popup scroll fix) is committed (`df2c6f1`), and so are items 20 and 21 (landing laptop and phone, icons, back to top; `3f26f7c`). The audit file is committed (`d3f49a2`). **The fixes for findings 20, 21, 22, 27 and 29 (item 22) are uncommitted**, in `src/App.jsx`, `src/components.jsx`, `src/styles.css`, the audit file and this file. The user said the laptop and phone look good; the rest wait for feedback. Do not commit or push without the user's go-ahead.
 
 ## 3. Files being worked on
 
@@ -66,6 +66,7 @@ The user chose **design C, "the desk diary"**. Audit findings 6 to 13, 15 and 18
 19. **Popup scroll fix (the user reported it):** clicking a date made the page jump down, because focus moved into the popup before it was positioned. Focus now uses `preventScroll`, and the popup opens on the side of the date with room on screen. Keep both together.
 20. **Laptop and phone on the landing page (the user asked for it):** `src/Showcase.jsx` replaced the static dashboard card in the hero, which showed the old design. Both devices share one example account held in memory only. Switching a subscription off on the phone removes it from the laptop's calendar and rolls the yearly total down; picking a logo on the laptop highlights it on the phone. Up to 600px wide the phone comes first and the laptop's dates are a picture, because they are too small to tap.
 21. **Landing icons, design and back to top (the user asked):** line icons on the hero points, features (replacing the small labels) and steps, which are now three columns joined by a line; a wall of 17 service logos (HBO Max is left out because its logo needs a credit beside it); and a tear-off calendar leaf showing today's date in the closing section. `BackToTop` in `src/components.jsx` is on the landing page and every app page. It appears after 500px of scrolling and moves focus to the Montra link in the header.
+22. **Landing audit fixes 20, 21, 22, 27 and 29 (the user approved these numbers):** Back to top has a card-coloured ring around its focus outline, and on the landing page it waits until the laptop and phone are clear of it (`<BackToTop after=".showcase" />`). Laptop logos sit beside their own date, or under it up to 600px. The laptop and phone stack up to 900px. Disabled buttons show the "not allowed" cursor.
 
 ## 5. What failed
 
@@ -89,9 +90,9 @@ No change made so far has failed. Things that cost time:
 
 ## 6. What comes next
 
-1. **Fix the landing page findings the user approves.** The antislop review was done on 2026-12-31 and nothing was changed. Findings 20 to 29 are in `anti-slop/audit-002-2026-12-31.md`. Ask which numbers to fix if the user has not said, and touch only those. Findings 25 and 26 overlap finding 17, which is still not approved, so they need a clear yes. Load the antislop skills again before editing, then check 320, 375, 768 and 1280px in both modes.
+1. **Remaining landing page findings: 23, 24, 25, 26 and 28, not approved yet.** 20, 21, 22, 27 and 29 are done. Details are in `anti-slop/audit-002-2026-12-31.md`. Ask which numbers to fix, and touch only those. Findings 25 and 26 overlap finding 17, which is still not approved, so they need a clear yes. Load the antislop skills again before editing, then check 320, 375, 768 and 1280px in both modes.
 2. Get the user's feedback on the landing icons, logo wall and tear-off leaf, the back to top button, the day popup and the animations. They already said the laptop and phone look good.
-3. Ask before committing the audit file, this handoff and any fixes.
+3. Ask before committing the fixes and this handoff.
 4. Check what section 2 lists as not checked, using test data at `http://[::1]:5174` so the user's saved data is not changed.
 5. Ask separately before findings 14, 16, 17 or 19. `src/pages/ImportPage.jsx` is unlinked; leave it.
 

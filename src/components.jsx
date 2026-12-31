@@ -10,15 +10,19 @@ export const info = s => { const d = nextRenewal(s); return { d, days: daysUntil
 // Line icon. Every shape gets a length of 1 so the stylesheet can draw it in, whatever its real size.
 export const Icon = ({ size = 22, children }) => <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">{Children.map(children, c => c && (typeof c.type === 'string' ? cloneElement(c, { pathLength: 1 }) : c))}</svg>;
 
-// Appears once the page has been scrolled about a screen down.
-export function BackToTop() {
+// Appears once the page has been scrolled about a screen down and, with `after`, once that element is clear of the button.
+export function BackToTop({ after }) {
   const [on, setOn] = useState(false);
   useEffect(() => {
-    const h = () => setOn(window.scrollY > 500);
+    const h = () => {
+      const el = after && document.querySelector(after);
+      setOn(window.scrollY > 500 && (!el || el.getBoundingClientRect().bottom < window.innerHeight - 80));
+    };
     h();
     window.addEventListener('scroll', h, { passive: true });
-    return () => window.removeEventListener('scroll', h);
-  }, []);
+    window.addEventListener('resize', h);
+    return () => { window.removeEventListener('scroll', h); window.removeEventListener('resize', h); };
+  }, [after]);
   const up = () => {
     // The button hides at the top, so keyboard focus moves to the header with the page.
     document.querySelector('.brand').focus({ preventScroll: true });

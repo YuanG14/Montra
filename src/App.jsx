@@ -113,7 +113,7 @@ export default function App() {
   const view = viewOf(hash);
   const items = dueSoon(subs, set.remind, dismissed);
   const close = () => show(null);
-  if (view === 'landing') return <><LandingPage /><BackToTop /></>;
+  if (view === 'landing') return <><LandingPage /><BackToTop after=".showcase" /></>;
 
   return (
     <>
