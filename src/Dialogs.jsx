@@ -7,20 +7,24 @@ import { CATEGORIES, SERVICES } from './lib/data.js';
 const reveal = el => { if (el) el.scrollIntoView({ block: 'nearest' }); };
 
 // `problem` is a failed save. It shows in here because the page behind an open dialog is covered.
-function Modal({ onClose, problem, children }) {
+function Modal({ onClose, problem, children, ...rest }) {
   const r = useRef();
   // The buttons remove the dialog without closing it, so the browser doesn't hand focus back by itself.
   useEffect(() => {
     const from = document.activeElement;
     r.current.showModal();
-    return () => from.focus({ preventScroll: true });
+    // A deleted row takes its button with it, so focus goes to the page heading instead.
+    return () => (from.isConnected ? from : document.querySelector('main h1'))?.focus({ preventScroll: true });
   }, []);
-  return <dialog ref={r} onClose={onClose}>{children}{problem && <p className="form-error" role="alert" ref={reveal}>{problem}</p>}</dialog>;
+  return <dialog ref={r} onClose={onClose} {...rest}>{children}{problem && <p className="form-error" role="alert" ref={reveal}>{problem}</p>}</dialog>;
 }
 
 const blank = () => ({ name: '', cost: '', cycle: 'monthly', nextDate: iso(today()), category: 'Entertainment', trial: false, notes: '', cancelUrl: '', color: '#6C47FF' });
 
-const BRAND_COLORS = ['#6C47FF', '#E50914', '#1DB954', '#113CCF', '#00A8E1', '#FA243C', '#3693F5', '#4285F4', '#D83B01', '#7D2AE8', '#10A37F', '#2B2B2B'];
+const BRAND_COLORS = [
+  ['#6C47FF', 'Purple'], ['#E50914', 'Red'], ['#1DB954', 'Green'], ['#113CCF', 'Dark blue'], ['#00A8E1', 'Sky blue'], ['#FA243C', 'Pinkish red'],
+  ['#3693F5', 'Light blue'], ['#4285F4', 'Blue'], ['#D83B01', 'Orange'], ['#7D2AE8', 'Violet'], ['#10A37F', 'Teal'], ['#2B2B2B', 'Black']
+];
 
 export function FormDialog({ sub, onSave, onClose, problem }) {
   // A finished trial starts unticked, so moving its date forward does not restart it.
@@ -71,7 +75,7 @@ export function FormDialog({ sub, onSave, onClose, problem }) {
           <div className="brand-color-field">
             <span className="field-caption">Brand color</span>
             <div className="color-options" role="group" aria-label="Choose subscription color">
-              {BRAND_COLORS.map(color => <button key={color} type="button" className={'color-swatch' + (v.color === color ? ' selected' : '')} style={{ '--swatch': color }} aria-label={`Use ${color}`} aria-pressed={v.color === color} onClick={() => setV({ ...v, color })} />)}
+              {BRAND_COLORS.map(([color, label]) => <button key={color} type="button" className={'color-swatch' + (v.color === color ? ' selected' : '')} style={{ '--swatch': color }} aria-label={label} aria-pressed={v.color === color} onClick={() => setV({ ...v, color })} />)}
               <label className="custom-color"><span>Custom</span><input type="color" aria-label="Custom brand color" value={v.color || '#6C47FF'} onChange={on('color')} /></label>
             </div>
           </div>
@@ -145,6 +149,19 @@ export function RemindersDialog({ items, remind, cur, A, onClose, problem }) {
         </label>
         <p className="mu sm">Free trials and yearly plans get at least 7 days.</p>
         <div className="acts"><button className="btn" onClick={onClose}>Close</button></div>
+      </div>
+    </Modal>
+  );
+}
+
+// The safe button comes first, so it has the focus when the dialog opens.
+export function DeleteDialog({ sub, onDelete, onClose, problem }) {
+  return (
+    <Modal onClose={onClose} problem={problem} aria-labelledby="delete-title" aria-describedby="delete-text">
+      <div>
+        <h2 id="delete-title">Delete {sub.name}?</h2>
+        <p id="delete-text" className="dialog-text">Its price, renewal date and notes will be erased from Montra. This cannot be undone, and it does not cancel the subscription itself.</p>
+        <div className="acts"><button className="btn ghost" onClick={onClose}>Keep it</button><button className="btn danger" onClick={() => onDelete(sub.id)}>Delete</button></div>
       </div>
     </Modal>
   );

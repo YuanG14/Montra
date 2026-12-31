@@ -48,7 +48,7 @@ function delay(open, n, i) {
 // A card leans towards the mouse and catches the light there. Touch and reduced motion skip it.
 function tilt(e) {
   if (e.pointerType !== 'mouse' || calm()) return;
-  const card = e.currentTarget, box = card.parentElement.getBoundingClientRect(); // the holder doesn't lean, so the numbers stay steady
+  const card = e.currentTarget, box = card.getBoundingClientRect(); // only .wc-lean inside it moves, so the numbers stay steady
   const x = Math.min(1, Math.max(0, (e.clientX - box.x) / box.width)), y = Math.min(1, Math.max(0, (e.clientY - box.y) / box.height));
   Object.entries({ '--lean-x': (.5 - y) * 14 + 'deg', '--lean-y': (x - .5) * 16 + 'deg', '--light-x': x * 100 + '%', '--light-y': y * 100 + '%' })
     .forEach(([k, v]) => card.style.setProperty(k, v));
@@ -133,7 +133,7 @@ export default function Wallet({ subs, cur, A }) {
       <div className="wallet-head">
         <div><h2 className="big">Your wallet, {count(n, 'card').toLowerCase()}</h2><p>{money(total, cur)} a month in all.</p></div>
         {open && total > 0 && <button ref={simButton} className="btn ghost sim-start" aria-pressed={!!off} onClick={off ? endSim : startSim}>Simulate savings</button>}
-        <a className="text-action" href="#/cards">Manage all</a>
+        <a className="text-action" href="#/cards">All subscriptions</a>
       </div>
 
       <div ref={stage} className={`wallet-stage ${open ? 'is-open' : 'is-closed'}`} style={{ height: L ? L.h : 320, '--close-wait': closeWait + 'ms' }}>
@@ -152,13 +152,15 @@ export default function Wallet({ subs, cur, A }) {
                     ? { role: 'switch', 'aria-checked': !paused && !isOff, disabled: paused, onClick: () => flip(s.id) }
                     : { 'aria-pressed': i === sel, onClick: () => setSelId(i === sel ? null : s.id) })}
                     aria-label={`${s.name}, ${money(s.cost, cur)} per ${CYC[s.cycle] || 'mo'}, ${paused ? 'paused' : 'renews ' + fmt(d)}`}>
-                    <span className={'wc-face' + (L.cw < 200 ? ' compact' : '') + (paused ? ' paused' : '') + (isOff ? ' is-off' : '')} style={isOff ? undefined : { backgroundColor: color }}>
-                      <Tile s={{ ...s, color: '#ffffff' }} />
-                      <b className="wc-name">{s.name}</b>
-                      <span className="wc-price">{money(s.cost, cur)}<small>/{CYC[s.cycle] || 'mo'}</small></span>
-                      <span className="wc-renew">{paused ? 'Paused' : isOff ? 'Switched off' : `Renews ${fmt(d)}`}</span>
+                    <span className="wc-lean">
+                      <span className={'wc-face' + (L.cw < 200 ? ' compact' : '') + (paused ? ' paused' : '') + (isOff ? ' is-off' : '')} style={isOff ? undefined : { backgroundColor: color }}>
+                        <Tile s={{ ...s, color: '#ffffff' }} />
+                        <b className="wc-name">{s.name}</b>
+                        <span className="wc-price">{money(s.cost, cur)}<small>/{CYC[s.cycle] || 'mo'}</small></span>
+                        <span className="wc-renew">{paused ? 'Paused' : isOff ? 'Switched off' : `Renews ${fmt(d)}`}</span>
+                      </span>
+                      <span className="wc-reverse" aria-hidden="true">M</span>
                     </span>
-                    <span className="wc-reverse" aria-hidden="true">M</span>
                   </button>
                 </div>
               );

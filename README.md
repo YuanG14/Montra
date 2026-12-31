@@ -22,7 +22,7 @@ Run core utility tests: `npm test`
 
 - Overview: monthly and yearly subscription totals, budget ring, upcoming renewals and overlap tip.
 - Wallet on the Overview page: opens to deal out your active and paused subscriptions as cards; select one to edit, pause or see how to cancel.
-- All subscriptions (Overview → Manage all): search, filter, sort, add, edit, pause, cancel and delete subscriptions.
+- All subscriptions (linked from the wallet on Overview and from Spending): search, filter, sort, add, edit, pause, cancel and delete subscriptions.
 - Cancel guide: cancellation guidance for popular services.
 - Calendar: monthly renewal calendar, selected-day details and upcoming renewal list.
 - Insights: monthly and annual recurring-spend estimates, category breakdown, budget usage, highest recurring costs and billing-frequency mix.

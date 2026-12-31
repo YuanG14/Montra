@@ -14,9 +14,9 @@ The user chose **design C, "the desk diary"**. Audit findings 6 to 13, 15 and 18
 - **Font changed on 2026-12-31:** the user disliked "the editorial look with underlines". They chose **Figtree** instead of Besley, and bold links that tint on hover instead of underlines. Do not bring back serif type or underlines.
 - 41 of 41 tests pass and the production build succeeds. At 375px, in both themes, all five pages and four dialogs had no sideways scroll, no text under 4.5:1 and no target under 44px. That contrast scan ran before the font change; the colours did not change.
 - Not checked: a full Tab-key run by hand, reduced motion live in the browser (only its CSS rule is tested), pages with no subscriptions, paused or cancelled rows, a filled-in budget, real phones.
-- The page conversions and font change are committed (`0811ac9`). The animations and card tilt (items 15 and 16) are committed (`63d3c51`). The day popup and page slide removal (items 17 and 18) are committed (`75e9643`). Item 19 (popup scroll fix) is committed (`df2c6f1`), and so are items 20 and 21 (landing laptop and phone, icons, back to top; `3f26f7c`). The audit file is committed (`d3f49a2`). The fixes for findings 20, 21, 22, 27 and 29 (item 22) are committed (`4db144a`). **Uncommitted:** this file, `anti-slop/audit-003-2026-12-31.md`, and the audit 003 fixes in `src/App.jsx`, `src/Dialogs.jsx`, `src/Wallet.jsx`, `src/components.jsx` and `src/styles.css`. The user said the laptop and phone look good; the rest wait for feedback. Do not commit or push without the user's go-ahead.
+- The page conversions and font change are committed (`0811ac9`). The animations and card tilt (items 15 and 16) are committed (`63d3c51`). The day popup and page slide removal (items 17 and 18) are committed (`75e9643`). Item 19 (popup scroll fix) is committed (`df2c6f1`), and so are items 20 and 21 (landing laptop and phone, icons, back to top; `3f26f7c`). The audit file is committed (`d3f49a2`). The fixes for findings 20, 21, 22, 27 and 29 (item 22) are committed (`4db144a`), and findings 30 to 38 (item 23) are committed (`16f5429`). **Uncommitted:** findings 39 to 44 and the card hover fix (items 24 and 25) in `src/App.jsx`, `src/Dialogs.jsx`, `src/InsightsPage.jsx`, `src/Wallet.jsx`, `src/pages.jsx`, `src/styles.css` and `README.md`, plus this file and `anti-slop/audit-003-2026-12-31.md`. Run `git status` to confirm. The user said the laptop and phone look good; the rest wait for feedback. Do not commit or push without the user's go-ahead.
 
-**App-page refactor: layout, overlap, focus and tap fixes are done, not committed.** Findings 30 to 38 in `anti-slop/audit-003-2026-12-31.md` are fixed and checked. Findings 39 to 44 are design or wording changes and are **not approved**.
+**Audit 003 is finished.** Findings 30 to 44 in `anti-slop/audit-003-2026-12-31.md` are all fixed and checked. The user approved 39 to 44 on 2026-12-31.
 
 ## 3. Files being worked on
 
@@ -42,7 +42,7 @@ The user chose **design C, "the desk diary"**. Audit findings 6 to 13, 15 and 18
 
 ## 4. What changed
 
-1. **Navigation:** the Cards tab was removed at the user's request. The page still exists at `#/cards`, reached through "Manage all" on the wallet. It is the only place to search, filter or see cancelled subscriptions.
+1. **Navigation:** the Cards tab was removed at the user's request. The page still exists at `#/cards`, reached through "All subscriptions" on the wallet and on Spending. It is the only place to search, filter or see cancelled subscriptions.
 2. **Wallet:** three animations were shown (Fan, Stack, Deal). The user chose **Deal**; the other two and the preview switch were deleted. It replaced the "Your subscriptions" grid on Overview.
 3. **Savings simulator:** "Simulate savings" appears when the wallet is open. Clicking cards switches them off and the yearly total counts down. The user's rule was "nothing else changes", so it never saves anything or alters other totals.
 4. **Leather look:** matches a picture the user supplied: tan leather, cream stitching, pressed-in M, dark "Open wallet" button, and teal and cream cards peeking out.
@@ -71,6 +71,8 @@ The user chose **design C, "the desk diary"**. Audit findings 6 to 13, 15 and 18
 22. **Landing audit fixes 20, 21, 22, 27 and 29 (the user approved these numbers):** Back to top has a card-coloured ring around its focus outline, and on the landing page it waits until the laptop and phone are clear of it (`<BackToTop after=".showcase" />`). Laptop logos sit beside their own date, or under it up to 600px. The laptop and phone stack up to 900px. Disabled buttons show the "not allowed" cursor.
 
 23. **App-page fixes, audit 003 findings 30 to 38:** names no longer squeeze on small screens; dialogs return focus to the button that opened them (`Modal` in `src/Dialogs.jsx`); below 1240px Back to top waits until the wallet or list has passed (`after` and `below` props); the calendar runs edge to edge below 360px and hides prices up to 760px; Escape and Reset keep the keyboard position in the wallet.
+24. **Design and wording, audit 003 findings 39 to 44 (the user approved these numbers):** a selected wallet card has a navy outline (pale in dark mode), keyboard focus is orange, and a card that is both shows both. Search and filter boxes have visible labels instead of placeholders. Delete opens `DeleteDialog`, which names the subscription, starts on "Keep it", and stays open if the save fails. After a delete, focus goes to the page heading (`Modal` falls back to `main h1`, which needs `tabIndex={-1}`). Spending uses plain words. The list page is called "All subscriptions" everywhere. Colour buttons are read as names.
+25. **Card hover flicker (the user reported it):** a tilted card swung half behind its holder, so it lost the mouse and flickered. The button `.wc-in` now stays still and only `.wc-lean` inside it moves, with the outlines on it. Never put a hover transform on `.wc-in`.
 
 ## 5. What failed
 
@@ -96,7 +98,7 @@ No change made so far has failed. Things that cost time:
 
 ## 6. What comes next
 
-1. **App pages:** ask whether to commit the audit 003 fixes, then which of findings 39 to 44 to do. 39 changes how a selected wallet card looks, so it needs a clear yes. Not checked: focus after deleting a row or dismissing a reminder.
+1. **App pages:** ask whether to commit the fixes for findings 39 to 44 and the card hover fix, if `git status` shows they are still uncommitted. Not checked: focus after dismissing a reminder.
 2. **Remaining landing page findings: 23, 24, 25, 26 and 28, not approved yet.** 20, 21, 22, 27 and 29 are done. Details are in `anti-slop/audit-002-2026-12-31.md`. Ask which numbers to fix, and touch only those. Findings 25 and 26 overlap finding 17, which is still not approved, so they need a clear yes. Load the antislop skills again before editing, then check 320, 375, 768 and 1280px in both modes.
 3. Get the user's feedback on the landing icons, logo wall and tear-off leaf, the back to top button, the day popup and the animations. They already said the laptop and phone look good.
 4. Ask before committing this handoff and any later work.

@@ -20,7 +20,7 @@ export default function InsightsPage({ subs, set, A }) {
   if (!data.activeCount) {
     return <section className="empty">
       <h1>Spending starts with your subscriptions</h1>
-      <p>Add your subscriptions to see spending breakdowns, annual projections, category comparisons and upcoming payment commitments.</p>
+      <p>See what you pay each month, what that adds up to in a year, and what is due next.</p>
       <div className="acts"><button className="btn" onClick={A.add}>Add a subscription</button><a className="btn ghost" href="#/cards">All subscriptions</a></div>
     </section>;
   }
@@ -37,7 +37,7 @@ export default function InsightsPage({ subs, set, A }) {
     <div className="sheet spending">
       <section>
         <div aria-live="polite">
-          <h2>{isYear ? 'Annual' : 'Monthly'} recurring spend</h2>
+          <h2>{isYear ? 'Each year' : 'Each month'}</h2>
           <p className="total"><Amount value={total} cur={cur} /></p>
           <p className="mu">Based on active subscriptions</p>
         </div>
@@ -58,7 +58,7 @@ export default function InsightsPage({ subs, set, A }) {
 
       <section>
         <div><h2>Budget</h2><p className="mu">{data.budget > 0
-          ? 'Your budget is compared with monthly-equivalent subscription costs, even when a plan bills weekly or yearly.'
+          ? 'Your budget is compared with what your subscriptions cost per month, even when a plan bills weekly or yearly.'
           : 'Set a monthly budget to see how your recurring subscriptions compare with your spending limit.'}</p></div>
         {data.budget > 0 ? <div>
           <p className="budget-line"><b>{data.budgetPercent}%</b> of your {money(data.budget, cur)} monthly budget used</p>
@@ -68,7 +68,7 @@ export default function InsightsPage({ subs, set, A }) {
       </section>
 
       <section>
-        <div><h2>Highest recurring costs</h2><p className="mu">Ranked by monthly-equivalent price.</p><a className="text-action" href="#/cards">Manage subscriptions</a></div>
+        <div><h2>Highest recurring costs</h2><p className="mu">Ranked by what each costs per month.</p><a className="text-action" href="#/cards">All subscriptions</a></div>
         <ol className="ruled">{data.topSubscriptions.map((s, i) => <li key={s.id || `${s.name}-${i}`}>
           <span className="rank">{i + 1}</span><Tile s={s} /><span className="grow"><b>{s.name}</b><small>{s.category}</small></span>
           <b>{money(isYear ? s.yearlyEquivalent : s.monthlyEquivalent, cur)}<span className="mu">/{isYear ? 'yr' : 'mo'}</span></b>
@@ -81,6 +81,6 @@ export default function InsightsPage({ subs, set, A }) {
       </section>
     </div>
 
-    <p className="mu sm page-note">These are estimates based on the prices and billing cycles you entered. They are not actual bank transactions or a record of payments made. Yearly and monthly figures are normalized projections.</p>
+    <p className="mu sm page-note">These are estimates based on the prices and billing cycles you entered. They are not actual bank transactions or a record of payments made.</p>
   </>;
 }

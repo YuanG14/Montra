@@ -59,6 +59,8 @@ button:disabled{opacity:.55;cursor:not-allowed}
 .btn:hover:not(:disabled){background:var(--ac-hover)}
 .btn.ghost{background:transparent;color:var(--tx);border-color:var(--mu)}
 .btn.ghost:hover:not(:disabled){background:var(--acs)}
+.btn.danger{border-color:var(--bad);background:var(--bad);color:var(--bg)}
+.btn.danger:hover:not(:disabled){background:color-mix(in srgb,var(--bad) 85%,var(--tx))}
 .sm-btn{padding-inline:14px;font-size:15px}
 .text-action{display:inline-flex;align-items:center;min-height:44px;margin-inline:-10px;padding:0 10px;border:0;border-radius:4px;background:none;font-weight:700}
 .text-action:hover{background:var(--tint)}
@@ -138,7 +140,8 @@ button:disabled{opacity:.55;cursor:not-allowed}
 .sec{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:16px;margin-bottom:24px}
 .h1s{font-size:clamp(40px,7vw,80px);letter-spacing:-.05em}
 .tools{display:flex;flex-wrap:wrap;gap:10px;margin-bottom:22px}
-.tools input{flex:1;min-width:200px}.tools select{width:auto}
+.tools label{font-size:15px;font-weight:600}.tools label:first-child{flex:1;min-width:200px}
+.tools input,.tools select{display:block;margin-top:5px;font-weight:400}.tools select{width:auto}
 input,select{width:100%;min-height:44px;padding:9px 12px;border:1px solid var(--mu);border-radius:4px;background:var(--card);font-size:16px}
 input::placeholder{color:var(--mu);opacity:1}
 input[type=checkbox]{accent-color:var(--ac)}
@@ -258,7 +261,8 @@ p.page-note{max-width:80ch}
 /* Dialogs */
 dialog{width:min(560px,calc(100vw - 20px));max-height:calc(100dvh - 20px);padding:28px;overflow-y:auto;overscroll-behavior:contain;border:0;border-radius:6px;background:var(--card);color:var(--tx);box-shadow:var(--pop)}
 dialog::backdrop{background:rgba(10,16,36,.6)}
-dialog h2{font-size:30px}
+dialog h2{font-size:30px;overflow-wrap:anywhere}
+.dialog-text{margin-top:10px}
 .all-clear{margin-top:14px}.rl .pill{margin-left:8px}.rl .racts .pill{margin-left:0}
 dialog label{display:block;margin-top:14px;font-size:15px;font-weight:600}
 dialog input,dialog select{margin-top:5px;font-weight:400}
@@ -376,7 +380,7 @@ dialog[open]::backdrop{animation:dim .2s ease-out}
   .band .leaf,.leaving .leaf{padding-block:60px}
   .sub-list,.guide-list{padding:6px 16px}.spending section{padding:32px 16px}
   .hero{padding-block:20px 72px}.hero-cols{margin-top:32px}.lede{font-size:19px}.leaving .features li{gap:16px}.services{padding-block:72px}.logo-wall{gap:10px}.closing .leaf{padding-block:72px}.tear-off{width:230px;margin-inline:auto}.tear-off strong{font-size:120px}
-  .tools select{flex:1 1 140px}.notice{flex-direction:column;align-items:flex-start}
+  .tools label:not(:first-child){flex:1 1 140px}.tools select{width:100%}.notice{flex-direction:column;align-items:flex-start}
   dialog{padding:20px}
 }
 @media(max-width:430px){
@@ -417,7 +421,9 @@ dialog[open]::backdrop{animation:dim .2s ease-out}
 .w-lining{background:var(--grain),linear-gradient(200deg,#7A431C,#532A12);border-radius:11px 11px 25px 25px;transform:rotateY(180deg)}
 .w-lining:after,.w-back:after{content:"";position:absolute;inset:38% 14px 14px;border-radius:6px 6px 16px 16px;background:var(--grain),linear-gradient(#A5652F,#7E4720);box-shadow:inset 0 1px 0 rgba(255,214,165,.4),0 -26px 0 -6px #8A5024}
 .wc{transform-style:preserve-3d;transition:transform .6s var(--ease)}
-.wc-in{position:absolute;inset:0;padding:0;border:0;background:none;border-radius:calc(var(--cw)*.066);text-align:left;cursor:pointer;transform-style:preserve-3d;transition:transform .22s var(--ease)}
+.wc-in{position:absolute;inset:0;padding:0;border:0;background:none;border-radius:calc(var(--cw)*.066);text-align:left;cursor:pointer;transform-style:preserve-3d}
+/* Only the picture moves on hover. If the button moved, it would slip out from under the mouse and flicker. */
+.wc-lean{position:absolute;inset:0;border-radius:inherit;transform-style:preserve-3d;transition:transform .22s var(--ease);pointer-events:none}
 .wc-face,.wc-reverse{position:absolute;inset:0;border-radius:inherit;backface-visibility:hidden;box-shadow:inset 0 1px 0 rgba(255,255,255,.28),0 5px 16px -6px rgba(20,10,60,.5)}
 .wc-face{display:grid;grid-template:auto auto 1fr/1fr auto;align-items:end;overflow:hidden;padding:calc(var(--cw)*.066);color:#fff}
 .wc-face:before{content:"";box-sizing:border-box;position:absolute;left:36.2%;top:calc(var(--cw)*-.266);width:84.7%;aspect-ratio:1;border:calc(var(--cw)*.0985) solid rgba(255,255,255,.12);border-radius:50%}
@@ -432,7 +438,10 @@ dialog[open]::backdrop{animation:dim .2s ease-out}
 .compact .wc-renew{text-align:left}
 .wc-face.paused{filter:grayscale(.75)}
 .wc-reverse{display:grid;place-items:center;background:linear-gradient(105deg,#2C6B69,#1D5052 55%,#17444A);color:rgba(255,255,255,.75);font-size:34px;font-weight:750;transform:rotateY(180deg)}
-.wc-in[aria-pressed=true]{outline:3px solid var(--focus);outline-offset:3px}
+/* Selected is navy and keyboard focus is orange. A card that is both shows both, orange outside. */
+.wc-in:focus-visible{outline:0}.wc-in:focus-visible .wc-lean{outline:3px solid var(--focus);outline-offset:3px}
+.wc-in[aria-pressed=true] .wc-lean{outline:3px solid var(--tx);outline-offset:3px}
+.wc-in[aria-pressed=true]:focus-visible .wc-lean{outline-color:var(--focus);outline-offset:8px;box-shadow:0 0 0 3px var(--card),0 0 0 6px var(--tx)}
 .wallet-hint{text-align:center;margin-top:6px}
 .wallet-detail{position:sticky;bottom:12px;z-index:5;display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-top:8px;padding:13px 16px;border:1px solid var(--bd);border-radius:6px;background:var(--card);box-shadow:var(--pop);}
 .wallet-actions{display:flex;gap:8px;flex-wrap:wrap}.wallet-actions .btn{padding:9px 16px;font-size:15px}
@@ -446,8 +455,8 @@ dialog[open]::backdrop{animation:dim .2s ease-out}
 .sim-sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
 @media(hover:hover){
   .is-closed .w-front button:hover{transform:perspective(900px) rotateY(-16deg)}
-  .is-open .wc-in:hover{transform:translateY(-5px)}
-  .is-open .wc-in[data-lit]:hover{transform:translateY(-5px) rotateX(var(--lean-x)) rotateY(var(--lean-y))}
+  .is-open .wc-in:hover .wc-lean{transform:translateY(-5px)}
+  .is-open .wc-in[data-lit]:hover .wc-lean{transform:translateY(-5px) rotateX(var(--lean-x)) rotateY(var(--lean-y))}
   /* The glow stays faint so white text keeps its contrast; the bright part is the card's edge. */
   .is-open [data-lit]:hover .wc-face:not(.is-off){background-image:radial-gradient(circle at var(--light-x) var(--light-y),rgba(255,255,255,.08),transparent 60%)}
   .is-open [data-lit]:hover .wc-face:not(.is-off):after{opacity:1}
@@ -457,6 +466,6 @@ dialog[open]::backdrop{animation:dim .2s ease-out}
   .wallet-actions{width:100%}.wallet-actions .btn{flex:1;padding:10px 8px;white-space:nowrap}
 }
 @media(prefers-reduced-motion:reduce){
-  .wallet-stage,.w-back,.w-peek,.w-peek i,.w-front,.w-front button,.wc,.wc-in,.wc-face{transition:none!important}
+  .wallet-stage,.w-back,.w-peek,.w-peek i,.w-front,.w-front button,.wc,.wc-lean,.wc-face{transition:none!important}
   .wallet-detail{animation:none}
 }

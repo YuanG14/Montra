@@ -8,7 +8,7 @@ import { Overview, Cards, GuidePage } from './pages.jsx';
 import InsightsPage from './InsightsPage.jsx';
 import LandingPage from './LandingPage.jsx';
 import { dueSoon } from './lib/reminders.js';
-import { FormDialog, SettingsDialog, RemindersDialog, CancelDialog } from './Dialogs.jsx';
+import { FormDialog, SettingsDialog, RemindersDialog, CancelDialog, DeleteDialog } from './Dialogs.jsx';
 
 async function seed() {
   const t = today(), d = n => iso(new Date(t.getFullYear(), t.getMonth(), t.getDate() + n));
@@ -104,7 +104,9 @@ export default function App() {
     // Dialogs stay open when a save fails, so nothing typed is lost.
     save: async (p, id) => { if (await change(() => id ? store.update(id, p) : store.create({ ...p, status: 'active' }), id ? 'Changes saved' : 'Subscription added')) setDlg(null); },
     status: (id, to) => change(() => store.update(id, { status: to }), to === 'active' ? 'Back to active' : cap(to)),
-    del: id => { if (confirm('Delete this subscription? This cannot be undone.')) return change(() => store.remove(id), 'Subscription deleted'); },
+    // Holds the subscription itself, because the list reloads without it before the dialog closes.
+    del: id => show({ t: 'delete', sub: subs.find(s => s.id === id) }),
+    remove: async id => { if (await change(() => store.remove(id), 'Subscription deleted')) setDlg(null); },
     seed: () => change(seed),
     saveSettings: async p => { if (await change(() => store.setSettings(p), 'Settings saved')) setDlg(null); },
     remind: n => change(() => store.setSettings({ remind: n }), 'Reminder timing saved')
@@ -147,6 +149,7 @@ export default function App() {
       {dlg && dlg.t === 'form' && <FormDialog key={dlg.id || 'new'} sub={dlg.id ? subs.find(s => s.id === dlg.id) : null} onSave={A.save} onClose={close} problem={problem} />}
       {dlg && dlg.t === 'settings' && <SettingsDialog set={set} onSave={A.saveSettings} onClose={close} problem={problem} />}
       {dlg && dlg.t === 'reminders' && <RemindersDialog items={items} remind={set.remind} cur={set.currency} A={A} onClose={close} problem={problem} />}
+      {dlg && dlg.t === 'delete' && <DeleteDialog sub={dlg.sub} onDelete={A.remove} onClose={close} problem={problem} />}
       {dlg && dlg.t === 'cancel' && <CancelDialog key={dlg.id || dlg.name} sub={dlg.id ? subs.find(s => s.id === dlg.id) : null} name={dlg.name} A={A} onClose={close} problem={problem} />}
       <BackToTop after={{ overview: '#wallet', cards: '.sub-list', guide: '.guide-list' }[view]} below={1240} />
       <div id="toast" className={msg ? 'on' : ''} role="status" aria-live="polite">{msg}</div>

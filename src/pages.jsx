@@ -94,18 +94,18 @@ export function Cards({ subs, set, f, setF, A }) {
   return (
     <>
       <a className="text-action" href="#/overview">← Overview</a>
-      <div className="sec"><h1 className="h1s">All subscriptions</h1></div>
+      <div className="sec"><h1 className="h1s" tabIndex={-1}>All subscriptions</h1></div>
       <div className="tools">
-        <input type="search" placeholder="Search subscriptions" aria-label="Search subscriptions" value={f.q} onChange={on('q')} />
-        <select aria-label="Status" value={f.status} onChange={on('status')}>
+        <label>Search by name<input type="search" value={f.q} onChange={on('q')} /></label>
+        <label>Status<select value={f.status} onChange={on('status')}>
           <option value="active">Active</option><option value="paused">Paused</option><option value="cancelled">Cancelled</option><option value="all">All</option>
-        </select>
-        <select aria-label="Category" value={f.cat} onChange={on('cat')}>
+        </select></label>
+        <label>Category<select value={f.cat} onChange={on('cat')}>
           <option value="all">All categories</option>{CATEGORIES.map(c => <option key={c}>{c}</option>)}
-        </select>
-        <select aria-label="Sort by" value={f.sort} onChange={on('sort')}>
+        </select></label>
+        <label>Sort by<select value={f.sort} onChange={on('sort')}>
           <option value="next">Next renewal</option><option value="cost">Highest cost</option><option value="name">Name</option>
-        </select>
+        </select></label>
       </div>
       {list.length > 0 ? (
         <ul className="sheet ruled sub-list">{list.map(s => <SubRow key={s.id} s={s} cur={set.currency} A={A} />)}</ul>
@@ -128,7 +128,7 @@ export function GuidePage({ subs, A }) {
     <>
       <h1 className="h1s">Cancel guide</h1>
       <p className="intro">Short steps for popular services. Menus change, so treat these as a map, not a promise.</p>
-      <div className="tools"><input type="search" placeholder="Search services" aria-label="Search services" value={q} onChange={e => setQ(e.target.value)} /></div>
+      <div className="tools"><label>Search by service name<input type="search" value={q} onChange={e => setQ(e.target.value)} /></label></div>
       {list.length > 0 ? (
         <ul className="sheet ruled guide-list">
           {list.map(x => (
