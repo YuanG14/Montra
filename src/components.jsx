@@ -1,10 +1,31 @@
-import { useEffect, useRef, useState } from 'react';
+import { Children, cloneElement, useEffect, useRef, useState } from 'react';
 import { money, fmt, nextRenewal, daysUntil, ink, slug, onTrial } from './lib/utils.js';
+import { calm } from './motion.jsx';
 
 export const CYC = { weekly: 'wk', monthly: 'mo', yearly: 'yr' };
 export const CYCW = { weekly: 'week', monthly: 'month', yearly: 'year' };
 export const cap = s => s[0].toUpperCase() + s.slice(1);
 export const info = s => { const d = nextRenewal(s); return { d, days: daysUntil(d) }; };
+
+// Line icon. Every shape gets a length of 1 so the stylesheet can draw it in, whatever its real size.
+export const Icon = ({ size = 22, children }) => <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">{Children.map(children, c => c && (typeof c.type === 'string' ? cloneElement(c, { pathLength: 1 }) : c))}</svg>;
+
+// Appears once the page has been scrolled about a screen down.
+export function BackToTop() {
+  const [on, setOn] = useState(false);
+  useEffect(() => {
+    const h = () => setOn(window.scrollY > 500);
+    h();
+    window.addEventListener('scroll', h, { passive: true });
+    return () => window.removeEventListener('scroll', h);
+  }, []);
+  const up = () => {
+    // The button hides at the top, so keyboard focus moves to the header with the page.
+    document.querySelector('.brand').focus({ preventScroll: true });
+    window.scrollTo({ top: 0, behavior: calm() ? 'auto' : 'smooth' });
+  };
+  return <button type="button" className={'to-top' + (on ? ' on' : '')} onClick={up} aria-label="Back to top" title="Back to top"><Icon><path d="M12 20V5M5 12l7-7 7 7" /></Icon></button>;
+}
 
 export function Pill({ days }) {
   const c = days <= 3 ? 'red' : days <= 7 ? 'amb' : days <= 30 ? 'grn' : 'pur';

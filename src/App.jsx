@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import { store, attempt } from './lib/store.js';
 import { SERVICES } from './lib/data.js';
 import { iso, today } from './lib/utils.js';
-import { cap } from './components.jsx';
+import { BackToTop, Icon, cap } from './components.jsx';
 import { transition } from './motion.jsx';
 import { Overview, Cards, GuidePage } from './pages.jsx';
 import InsightsPage from './InsightsPage.jsx';
@@ -15,8 +15,6 @@ async function seed() {
   const S = (n, c, days) => { const v = SERVICES.find(x => x.name === n); return { name: n, cost: c, cycle: 'monthly', nextDate: d(days), category: v.category, color: v.color, status: 'active', trial: false, notes: '' }; };
   for (const s of [S('Netflix', 549, 2), S('Spotify', 149, 5), S('YouTube Premium', 159, 9), S('iCloud+', 179, 12), S('Disney+', 369, 21), S('Canva Pro', 500, 25)]) await store.create(s);
 }
-
-const Icon = ({ children }) => <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">{children}</svg>;
 
 const viewOf = hash => !hash || ['#/home', '#top', '#features', '#how-it-works'].includes(hash) ? 'landing' : { '#/cards': 'cards', '#/guide': 'guide', '#/insights': 'insights' }[hash] || 'overview';
 
@@ -115,7 +113,7 @@ export default function App() {
   const view = viewOf(hash);
   const items = dueSoon(subs, set.remind, dismissed);
   const close = () => show(null);
-  if (view === 'landing') return <LandingPage />;
+  if (view === 'landing') return <><LandingPage /><BackToTop /></>;
 
   return (
     <>
@@ -150,6 +148,7 @@ export default function App() {
       {dlg && dlg.t === 'settings' && <SettingsDialog set={set} onSave={A.saveSettings} onClose={close} problem={problem} />}
       {dlg && dlg.t === 'reminders' && <RemindersDialog items={items} remind={set.remind} cur={set.currency} A={A} onClose={close} problem={problem} />}
       {dlg && dlg.t === 'cancel' && <CancelDialog key={dlg.id || dlg.name} sub={dlg.id ? subs.find(s => s.id === dlg.id) : null} name={dlg.name} A={A} onClose={close} problem={problem} />}
+      <BackToTop />
       <div id="toast" className={msg ? 'on' : ''} role="status" aria-live="polite">{msg}</div>
     </>
   );

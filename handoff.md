@@ -14,7 +14,7 @@ The user chose **design C, "the desk diary"**. Audit findings 6 to 13, 15 and 18
 - **Font changed on 2026-12-31:** the user disliked "the editorial look with underlines". They chose **Figtree** instead of Besley, and bold links that tint on hover instead of underlines. Do not bring back serif type or underlines.
 - 41 of 41 tests pass and the production build succeeds. At 375px, in both themes, all five pages and four dialogs had no sideways scroll, no text under 4.5:1 and no target under 44px. That contrast scan ran before the font change; the colours did not change.
 - Not checked: a full Tab-key run by hand, reduced motion live in the browser (only its CSS rule is tested), pages with no subscriptions, paused or cancelled rows, a filled-in budget, real phones.
-- The page conversions and font change are committed (`0811ac9`). The animations and card tilt (items 15 and 16) are committed (`63d3c51`). The day popup and page slide removal (items 17 and 18) are committed (`75e9643`). **The popup scroll fix (item 19) is uncommitted.** All wait for the user's feedback. Do not commit or push without the user's go-ahead.
+- The page conversions and font change are committed (`0811ac9`). The animations and card tilt (items 15 and 16) are committed (`63d3c51`). The day popup and page slide removal (items 17 and 18) are committed (`75e9643`). **Items 19, 20 and 21 (popup scroll fix, landing laptop and phone, landing icons and back to top) are uncommitted.** The user said the laptop and phone look good; the rest wait for feedback. Do not commit or push without the user's go-ahead.
 
 ## 3. Files being worked on
 
@@ -22,12 +22,13 @@ The user chose **design C, "the desk diary"**. Audit findings 6 to 13, 15 and 18
 |---|---|
 | `src/styles.css` | All styles. Colour tokens at the top, then header, month, band, cancel steps, lists, Spending, landing, dialogs, phone rules, wallet |
 | `src/fonts/` | Figtree files and their open licence (`OFL.txt`) |
-| `src/LandingPage.jsx` | The landing page: same words, new layout |
+| `src/LandingPage.jsx` | The landing page, with its icon set (`ICONS`), service logo wall and tear-off leaf |
+| `src/Showcase.jsx` | The interactive laptop and phone on the landing page |
 | `src/Month.jsx` | The month: name, sentence, date grid, `DayPopup`, "Coming up" |
 | `src/lib/month.js` | `monthSummary()`, `count()`, `longDay()` |
 | `src/pages.jsx` | `Overview`, `Spending` (the band), `Leaving` (cancel steps), `Cards`, `GuidePage` |
 | `src/InsightsPage.jsx` | The Spending page |
-| `src/components.jsx` | `SubRow` (one line of All subscriptions), `Tile`, `Pill`, the options menu |
+| `src/components.jsx` | `Icon`, `BackToTop`, `SubRow` (one line of All subscriptions), `Tile`, `Pill`, the options menu |
 | `src/App.jsx` | Routes, header, footer, `goTo()` scrolling |
 | `src/Dialogs.jsx` | All dialogs. Reminder timing now also lives in the reminders dialog |
 | `src/motion.jsx` | Shared motion: `useSeen`, `useRolling`, `Amount`, `transition()`, `turnLeaf()` |
@@ -58,11 +59,13 @@ The user chose **design C, "the desk diary"**. Audit findings 6 to 13, 15 and 18
 12. **Seven old tests replaced:** they matched exact text in the old stylesheet, such as "Phase 11" comments. `tests/design.test.js` checks the real qualities instead.
 13. **Remaining pages converted:** one white sheet with ruled rows instead of card grids. `SubCard` and `AddTile` became `SubRow`; `src/landing.css` was deleted. Escape now closes the options menu on a row. All subscriptions has a "Show all subscriptions" button when filters match nothing.
 14. **Figtree replaced Besley and all underlines were removed.** The current page in the menu has a filled background.
-15. **Animations (2026-12-31):** the user asked for more creativity, animations and effects. All come from the diary idea and play once: month leaves turn, the month name is inked in, renewal logos are stamped on, the selected day is swept with colour, amounts count up, spending lines and bars draw when reached, the theme spreads from its button, dialogs lift, and landing logos settle into their rows. The wallet's leather, dealing and card design were left alone on purpose.
+15. **Animations (2026-12-31):** the user asked for more creativity, animations and effects. All come from the diary idea and play once: month leaves turn, the month name is inked in, renewal logos are stamped on, the selected day is swept with colour, amounts count up, spending lines and bars draw when reached, the theme spreads from its button, dialogs lift, and the landing laptop opens as the phone rises. The wallet's leather, dealing and card design were left alone on purpose.
 16. **Card tilt and shine (approved by the user):** open wallet cards lean towards the mouse, with a faint glow and a bright edge. Mouse only; off for touch, reduced motion, while dealing, and no shine on cards switched off in the simulator. Keep the glow at 8% or less: the lowest text contrast is 4.66:1 on the Spotify card.
 17. **Day popup (the user asked for it):** clicking a date opens its renewals beside the square, or as a sheet from the bottom on phones. It closes with the X, Escape, a click outside or a second click on the date, and stays open behind Edit and How to cancel. The side panel is gone, the calendar has the full width, and "Coming up" is one row under it. Only an open day is highlighted.
 18. **Page slide removed (the user asked):** switching pages is instant again. Do not add a transition between pages.
 19. **Popup scroll fix (the user reported it):** clicking a date made the page jump down, because focus moved into the popup before it was positioned. Focus now uses `preventScroll`, and the popup opens on the side of the date with room on screen. Keep both together.
+20. **Laptop and phone on the landing page (the user asked for it):** `src/Showcase.jsx` replaced the static dashboard card in the hero, which showed the old design. Both devices share one example account held in memory only. Switching a subscription off on the phone removes it from the laptop's calendar and rolls the yearly total down; picking a logo on the laptop highlights it on the phone. Up to 600px wide the phone comes first and the laptop's dates are a picture, because they are too small to tap.
+21. **Landing icons, design and back to top (the user asked):** line icons on the hero points, features (replacing the small labels) and steps, which are now three columns joined by a line; a wall of 17 service logos (HBO Max is left out because its logo needs a credit beside it); and a tear-off calendar leaf showing today's date in the closing section. `BackToTop` in `src/components.jsx` is on the landing page and every app page. It appears after 500px of scrolling and moves focus to the Montra link in the header.
 
 ## 5. What failed
 
@@ -76,7 +79,8 @@ No change made so far has failed. Things that cost time:
 
 - Animations stall when the Browser pane is hidden, which looks like stuck elements. Show the pane before testing motion.
 - `http://[::1]:5174` has separate storage from `http://localhost:5174`, so use it for test data. It holds sample data now.
-- Python is not installed. Use Node for scripted edits.
+- The pane also runs animations and smooth scrolling slowly. Finish them with `document.getAnimations().forEach(a => a.finish())` before a screenshot, and wait 3 seconds after a smooth scroll.
+- Python 3.14 is available as `python` since 2026-12-31 (installed with uv, for the antislop contrast checker). The project itself does not need it.
 - Source files can have CRLF line endings, so normalise them before matching text in a script.
 - Port 5173 was taken, so the preview ran on 5174. Use the address the preview tool reports.
 - When testing by script, wait about 300 ms after clicking "Simulate savings" before clicking a card; otherwise the click lands before the mode is on.
@@ -85,10 +89,17 @@ No change made so far has failed. Things that cost time:
 
 ## 6. What comes next
 
-1. Get the user's feedback on the day popup, the animations, the font and the converted pages.
-2. Check what section 2 lists as not checked, using test data in a separate browser profile so the user's saved data is not changed.
-3. Ask before committing.
-4. Ask separately before findings 14, 16, 17 or 19. `src/pages/ImportPage.jsx` is unlinked; leave it.
+1. **Review the landing page with the antislop skills (the user approved the review).** No skills were loaded while items 20 and 21 were built. Load `antislop:antislop` first, then `antislop:antislop-ui`, `antislop:antislop-copywriting`, `antislop:antislop-human` and `antislop:antislop-layoutmobile`.
+   - Cover `src/LandingPage.jsx`, `src/Showcase.jsx`, `BackToTop` and `Icon` in `src/components.jsx`, and their styles in `src/styles.css`.
+   - Look hardest at the icon tiles beside each feature and the three-step row, since both are common patterns on AI-made pages. Also check the headlines and section copy.
+   - Use the `check_contrast` tool (server `antislop-contrast`) for colour pairs that `tests/design.test.js` does not cover. If it is not connected, run `python` with the plugin's `contrast-check.py`.
+   - **Show the user the findings before changing anything.** Where a skill disagrees with a choice the user made (Figtree, no underlines, the wallet, the laptop and phone), keep the user's choice and mention it.
+2. Get the user's feedback on the landing icons, logo wall and tear-off leaf, the back to top button, the day popup and the animations. They already said the laptop and phone look good.
+3. Ask before committing items 19, 20 and 21.
+4. Check what section 2 lists as not checked, using test data at `http://[::1]:5174` so the user's saved data is not changed.
+5. Ask separately before findings 14, 16, 17 or 19. `src/pages/ImportPage.jsx` is unlinked; leave it.
+
+For later UI work, load the matching skill before starting. The GSAP skills do not apply: Montra does not use that library.
 
 Ideas suggested to the user but **not approved**; ask before building any:
 
