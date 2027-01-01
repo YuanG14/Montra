@@ -144,7 +144,7 @@ export function SettingsDialog({ set, account, onAccount, onSave, onClose, probl
           <select value={v.remind} onChange={on('remind')} aria-describedby="remind-hint">{TIMINGS.map(n => <option key={n} value={n}>{daysBefore(n)} before renewal</option>)}</select>
         </label>
         <p id="remind-hint" className="settings-hint mu sm">Free trials and yearly plans get at least 7 days. To change one subscription, edit it.</p>
-        {onAccount && <div className="account-setting"><div><b>Account</b><p className="settings-hint mu sm">{account.email ? `Signed in as ${account.email}` : 'Sign in to get your subscriptions back after clearing this browser.'}</p></div><button type="button" className="btn ghost sm-btn" onClick={onAccount}>{account.email ? 'Manage account' : 'Sign in'}</button></div>}
+        {onAccount && <div className="account-setting"><div><b>Account</b><p className="settings-hint mu sm">{account.email ? `Signed in as ${account.email}` : 'Create one to keep a list of your own.'}</p></div><button type="button" className="btn ghost sm-btn" onClick={onAccount}>{account.email ? 'Manage account' : 'Sign in'}</button></div>}
         <div className="acts"><button type="button" className="btn ghost" onClick={onClose}>Cancel</button><button className="btn">Save settings</button></div>
       </form>
     </Modal>

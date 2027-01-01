@@ -1,5 +1,5 @@
 // Runs before the page is drawn: sends old links such as /#/overview to the app, and sets the saved theme so dark mode never flashes light.
-if (!location.pathname.startsWith('/app/') && (location.pathname === '/app' || (location.hash.startsWith('#/') && location.hash !== '#/home'))) location.replace('/app/' + location.hash);
+if (!location.pathname.startsWith('/app/') && (location.pathname === '/app' || (location.hash.startsWith('#/') && location.hash !== '#/home'))) location.replace('/app/' + location.search + location.hash);
 {
   let theme;
   try { theme = JSON.parse(localStorage.getItem('subtrack.v1')).settings.theme; } catch { /* nothing saved, or unreadable */ }

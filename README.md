@@ -1,6 +1,6 @@
 # Montra
 
-Montra puts your subscriptions on one calendar: what renews, when, and what it adds up to in a year. Your subscriptions stay in your browser unless you sign in with Google to keep an online copy. Signing in is optional, and there is no bank connection.
+Montra puts your subscriptions on one calendar: what renews, when, and what it adds up to in a year. You sign in with Google, and your subscriptions are saved to your account. There is no bank connection. A demo with sample subscriptions works without an account.
 
 **Live site:** [montra-puce-nine.vercel.app](https://montra-puce-nine.vercel.app)
 
@@ -16,14 +16,15 @@ The site has two parts:
 - **All subscriptions:** search, filter, sort, add, edit, pause, cancel and delete.
 - **Cancel guide:** steps for cancelling 18 popular services.
 - **Reminders:** 1, 3 or 7 days before a renewal, shown in the app. You can also download a calendar file (`.ics`) to get alerts on your phone or computer.
-- **Account (optional):** sign in with Google and your subscriptions come back after you clear the browser or change devices.
+- **Account (required):** sign in with Google on the landing page or in the app. Your subscriptions come back after you clear the browser or change devices.
+- **Demo:** `/app/?demo` is the whole app with sample subscriptions. Its data stays in that tab and is gone when the tab closes.
 - **Settings:** currency, monthly budget, usual reminder and theme.
 
 To look around first, choose "Load sample data" on the empty Overview page. "Remove sample data" deletes the samples and keeps anything you added.
 
 ## Limits
 
-- Without signing in, subscriptions belong to one browser and one web address, and clearing the browser's site data erases them.
+- Subscriptions added before accounts were required are still in that browser, and move into the account at the first sign-in there.
 - The online copy is not end-to-end encrypted: whoever manages the Firebase project can open it.
 - In-app reminders appear only while Montra is open. The calendar file is a copy, so download it again after you change a subscription.
 - Spending figures are estimates from the prices you enter, not payment history.
@@ -35,6 +36,7 @@ Montra uses React, Vite, plain CSS and Firebase.
 | Path | What it holds |
 |---|---|
 | `index.html`, `src/landing.jsx`, `src/LandingPage.jsx`, `src/landing.css` | Landing page |
+| `privacy/index.html`, `terms/index.html` | Privacy policy and terms of use. Update them when what Montra stores or shares changes |
 | `app/index.html`, `src/main.jsx`, `src/App.jsx`, `src/pages.jsx` | App |
 | `src/styles.css` | Colours and styles shared by both |
 | `src/lib/store.js` | Reads and writes saved data (`localStorage`, key `subtrack.v1`) |

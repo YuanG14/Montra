@@ -1,2 +1,17 @@
 node_modules
 dist
+
+# Private files: never push these
+.env*
+!.env.example
+*.pem
+*.key
+*.p12
+*service-account*.json
+*serviceAccount*.json
+credentials*.json
+*.sqlite
+*.db
+*.dump
+*.log
+.claude/settings.local.json

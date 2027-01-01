@@ -77,3 +77,21 @@ test('only the owner can open a document, and the site allows the addresses sign
   const csp = readFileSync(new URL('../vercel.json', import.meta.url), 'utf8');
   for (const host of ['apis.google.com', 'identitytoolkit.googleapis.com', 'securetoken.googleapis.com', 'firestore.googleapis.com', '*.firebaseapp.com']) assert.ok(csp.includes('https://' + host), host);
 });
+
+test('the demo keeps its samples out of the browser’s saved subscriptions', async () => {
+  const mine = browser(), tab = browser(), box = m => ({ getItem: k => m.get(k) ?? null, setItem: (k, v) => m.set(k, v) });
+  use(mine);
+  await store.create({ name: 'Mine', cost: 1 });
+  await store.setSettings({ theme: 'dark' });
+  const before = mine.get('subtrack.v1');
+  globalThis.sessionStorage = box(tab);
+  globalThis.location = { pathname: '/app/', search: '?demo' };
+  const { store: demo } = await import('../src/lib/store.js?demo');
+  delete globalThis.location;
+  await demo.startDemo([{ name: 'Sample' }]);
+  await demo.create({ name: 'Tried', cost: 2 });
+  await demo.startDemo([{ name: 'Sample' }]); // a reload keeps what was tried
+  assert.deepEqual((await demo.list()).map(s => s.name), ['Sample', 'Tried']);
+  assert.equal((await demo.settings()).theme, 'dark');
+  assert.equal(mine.get('subtrack.v1'), before);
+});

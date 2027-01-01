@@ -1,6 +1,8 @@
 import { useMemo, useState } from 'react';
+import AccountDialog, { DEMO } from './AccountDialog.jsx';
 import Showcase from './Showcase.jsx';
 import { Clock, MothWallet, Scissors } from './art.jsx';
+import { canSignIn, useAccount } from './account.js';
 import { Icon, Tile } from './components.jsx';
 import { useRolling, useScrolled, useSeen } from './motion.jsx';
 import { CANCEL, guideFor } from './lib/cancel.js';
@@ -14,8 +16,8 @@ import { money, today } from './lib/utils.js';
 const APP = '/app/';
 const points = [
   ['No bank connection', <><path d="M4 10l8-5 8 5M6 10v7M10 10v7M4 20h16" /><path d="M15 14l5 5M20 14l-5 5" /></>],
-  ['No sign-up needed', <><circle cx="10" cy="8" r="4" /><path d="M3 20c0-4 3-6 7-6 1.500 0 2.800.3 3.900.8" /><path d="M16 19l2 2 4-4" /></>],
-  ['Stays in your browser', <><rect x="5" y="11" width="14" height="9" rx="2" /><path d="M8 11V8a4 4 0 0 1 8 0v3" /></>]
+  ['Saved to your account', <><circle cx="10" cy="8" r="4" /><path d="M3 20c0-4 3-6 7-6 1.500 0 2.800.3 3.900.8" /><path d="M16 19l2 2 4-4" /></>],
+  ['Opens on your phone and computer', <><path d="M13 17H3V5h16v3" /><path d="M8 20h5" /><rect x="15" y="10" width="6" height="10" rx="1" /></>]
 ];
 // The HBO Max logo needs a credit beside it, so it is left out here.
 const logos = SERVICES.filter(s => s.name !== 'HBO Max');
@@ -78,7 +80,7 @@ function WalletSection({ subs }) {
   );
 }
 
-function CancelSection({ subs }) {
+function CancelSection({ subs, app }) {
   const [picked, setPicked] = useState(subs[0]);
   const cut = useScrolled(.8, .22);
   const bill = <><span>{picked.name}</span><span>{money(picked.cost)}</span></>;
@@ -98,7 +100,7 @@ function CancelSection({ subs }) {
           </div>
           <div>
             <ol key={picked.id}>{guideFor(picked.name).steps.map((step, i) => <li key={step} style={{ '--i': i }}>{step}</li>)}</ol>
-            <p>Montra has steps like these for {Object.keys(CANCEL).length} services. <a href={APP + '#/guide'}>Open the cancel guide</a></p>
+            <p>Montra has steps like these for {Object.keys(CANCEL).length} services. <a href={app + '#/guide'}>Open the cancel guide</a></p>
           </div>
         </div>
       </div>
@@ -110,13 +112,16 @@ export default function LandingPage() {
   const now = today(), [clock] = useState(() => new Date());
   const subs = useMemo(() => exampleSubs(now.getFullYear(), now.getMonth()), [now.getFullYear(), now.getMonth()]);
   const [wall, wallSeen] = useSeen(), [end, endSeen] = useSeen();
+  const account = useAccount(() => {}, false), [signingIn, setSigningIn] = useState(false);
+  const inside = !canSignIn || !!account.email;
+  const enter = label => inside ? <a className="btn" href={APP}>Open Montra</a> : <button type="button" className="btn" onClick={() => setSigningIn(true)}>{label}</button>;
   const part = o => now.toLocaleDateString('en-US', o);
   return <>
     <header className="lp-head" id="top">
       <div className="lp">
         <a className="brand" href="#top" aria-label="Montra, top of the page">Montra</a>
         <nav aria-label="On this page"><a href="#month">Month</a><a href="#wallet">Wallet</a><a href="#cancel">Cancel</a></nav>
-        <a className="btn" href={APP}>Open Montra</a>
+        {enter('Sign in')}
       </div>
     </header>
 
@@ -130,7 +135,7 @@ export default function LandingPage() {
         <div className="lp-intro">
           <p>See what renews, when, and what it adds up to in a year.</p>
           <div>
-            <div className="lp-acts"><a className="btn" href={APP}>Open Montra</a><a className="text-action" href="#month">Look through a month</a></div>
+            <div className="lp-acts">{enter('Create your account')}<a className="btn ghost" href={DEMO}>Try the demo</a></div>
             <ul className="points">{points.map(([text, icon]) => <li key={text}><Icon size={20}>{icon.props.children}</Icon>{text}</li>)}</ul>
           </div>
         </div>
@@ -139,7 +144,7 @@ export default function LandingPage() {
 
       <MonthSection subs={subs} now={now} />
       <WalletSection subs={subs} />
-      <CancelSection subs={subs} />
+      <CancelSection subs={subs} app={inside ? APP : DEMO} />
 
       <section className="services">
         <div className="lp">
@@ -156,7 +161,7 @@ export default function LandingPage() {
           <div>
             <h2>Fill in your own {part({ month: 'long' })}.</h2>
             <p>All you need is a name, a price and a renewal date.</p>
-            <a className="btn" href={APP}>Open Montra</a>
+            {enter('Create your account')}
           </div>
           <div ref={end} className={'tear-off' + reveal(endSeen)} aria-hidden="true">
             <div><b>{part({ month: 'long' })}</b><strong>{now.getDate()}</strong><span>{part({ weekday: 'long' })}</span></div>
@@ -165,6 +170,7 @@ export default function LandingPage() {
       </section>
     </main>
 
-    <footer className="lp-foot"><div className="lp"><b>What you type stays in your browser unless you sign in.</b><span>Example subscriptions. Logos are trademarks of their owners.</span><span>© {now.getFullYear()} Montra</span></div></footer>
+    <footer className="lp-foot"><div className="lp"><b>Montra</b><span>Example subscriptions. Logos are trademarks of their owners.</span><span>© {now.getFullYear()} Montra</span><a className="text-action" href="/privacy/">Privacy</a><a className="text-action" href="/terms/">Terms</a></div></footer>
+    {signingIn && <AccountDialog account={account} onClose={() => setSigningIn(false)} />}
   </>;
 }

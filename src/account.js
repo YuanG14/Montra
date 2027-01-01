@@ -17,11 +17,13 @@ const REASONS = {
 const closed = e => e.code === 'auth/popup-closed-by-user' || e.code === 'auth/cancelled-popup-request';
 
 // The signed-in account and its online copy. `state` is 'saving', 'saved', 'failed' or 'expired' (Google sign-in ended).
+// `fetched` turns true once the first copy of this visit has finished, whether or not it worked.
 // `reload` runs when the online copy brought something new into this browser.
-export function useAccount(reload) {
+// The landing page and the demo pass `live = false`: they never copy anything, and signing in there opens the app.
+export function useAccount(reload, live = true) {
   const [email, setEmail] = useState(remembered);
   const [state, setState] = useState('saving');
-  const [error, setError] = useState('');
+  const [error, setError] = useState(''), [fetched, setFetched] = useState(false);
   const queue = useRef(Promise.resolve()), waiting = useRef(false);
 
   const copyNow = async () => {
@@ -33,11 +35,11 @@ export function useAccount(reload) {
       if (store.adopt(await fb.exchange(user.uid, store.combine))) await reload();
       setState('saved');
       return true;
-    } catch (e) { console.error(e); setState('failed'); return false; }
+    } catch (e) { console.error(e); setState('failed'); return false; } finally { setFetched(true); }
   };
   // One at a time. Changes made while a copy waits for its turn are included in it.
   const sync = () => {
-    if (!remembered() || waiting.current) return queue.current;
+    if (!live || !remembered() || waiting.current) return queue.current;
     waiting.current = true;
     return queue.current = queue.current.then(() => { waiting.current = false; return copyNow(); });
   };
@@ -49,10 +51,10 @@ export function useAccount(reload) {
       return false;
     }
   };
-  const forget = () => { localStorage.removeItem(KEY); setEmail(null); };
+  const forget = () => { localStorage.removeItem(KEY); setEmail(null); setFetched(false); };
 
   useEffect(() => {
-    if (!canSignIn) return;
+    if (!canSignIn || !live) return;
     const seen = () => { if (document.visibilityState === 'visible') sync(); };
     sync();
     window.addEventListener('online', sync);
@@ -61,7 +63,7 @@ export function useAccount(reload) {
   }, []);
 
   return {
-    email, state, error, sync,
+    email, state, error, fetched, sync,
     // Loads Firebase early: browsers block the Google window if it opens too long after the click.
     prepare: () => { setError(''); firebase().catch(() => {}); },
     signIn: () => act(async fb => {
@@ -69,6 +71,7 @@ export function useAccount(reload) {
       // This browser still holds the first account's subscriptions, which must not end up in another one.
       if (before && before !== user.email) { await fb.signOut(); setError(`This browser still holds the subscriptions of ${before}. Sign in with that account.`); return false; }
       localStorage.setItem(KEY, user.email);
+      if (!live) return location.assign('/app/');
       setEmail(user.email);
       await sync();
     }),
@@ -79,7 +82,6 @@ export function useAccount(reload) {
       store.clear();
       await reload();
     }),
-    // The subscriptions stay in this browser; only the online copy and the account go.
-    remove: () => act(async fb => { await queue.current; await fb.deleteAccount(); forget(); })
+    remove: () => act(async fb => { await queue.current; await fb.deleteAccount(); forget(); store.clear(); await reload(); })
   };
 }

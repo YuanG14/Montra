@@ -1,7 +1,11 @@
-// Data layer: this browser's copy of everything. account.js copies it online for people who sign in.
+// Data layer: this browser's copy of everything. account.js keeps the account's online copy in step with it.
 // Each change is stamped with its time, so copies from two devices can be combined (see merge.js).
 import { markOldSamples } from './samples.js';
 import { merge } from './merge.js';
+
+// The demo at /app/?demo is the same app, but its data lives in this tab only and never mixes with an account's.
+export const demo = typeof location !== 'undefined' && location.pathname.startsWith('/app/') && new URLSearchParams(location.search).has('demo');
+const box = () => demo ? sessionStorage : localStorage;
 
 const ST = {};
 {
@@ -12,13 +16,13 @@ const ST = {};
   // which stops the caller before it can overwrite the only copy.
   const keep = raw => {
     for (let n = 1; ; n++) {
-      const key = KEY + '.damaged' + (n > 1 ? '-' + n : ''), old = localStorage.getItem(key);
-      if (old === null) localStorage.setItem(key, raw);
+      const key = KEY + '.damaged' + (n > 1 ? '-' + n : ''), old = box().getItem(key);
+      if (old === null) box().setItem(key, raw);
       if (old === null || old === raw) return key;
     }
   };
   const load = () => {
-    const raw = localStorage.getItem(KEY);
+    const raw = box().getItem(KEY);
     if (raw === null) return { data: {}, damaged: null };
     let data;
     try { data = JSON.parse(raw); } catch (e) { /* handled below */ }
@@ -28,7 +32,7 @@ const ST = {};
   const write = d => {
     const { damaged } = load();
     if (damaged !== null) keep(damaged);
-    localStorage.setItem(KEY, JSON.stringify(d));
+    box().setItem(KEY, JSON.stringify(d));
   };
   const fill = d => ({ subs: markOldSamples(d.subs || []), dismissed: d.dismissed || [], settings: Object.assign({ currency: 'PHP', budget: 0, remind: 3, theme: 'system', offerSamples: true }, d.settings), deleted: d.deleted || {}, settingsAt: d.settingsAt || {} });
   const get = () => fill(read());
@@ -47,6 +51,14 @@ const ST = {};
     async create(s) { const d = get(); s.id = uid(); s.at = stamp(); d.subs.push(s); write(d); return s; },
     async update(id, p) { const d = get(); d.subs = d.subs.map(x => x.id === id ? { ...x, ...p, at: stamp(x.at) } : x); write(d); },
     async remove(id) { const d = get(); d.deleted[id] = stamp(d.subs.find(x => x.id === id)?.at); d.subs = d.subs.filter(x => x.id !== id); write(d); },
+    // Fills a new demo with samples, in the theme already chosen for Montra.
+    async startDemo(list) {
+      if (box().getItem(KEY) !== null) return;
+      let theme = 'system';
+      try { theme = JSON.parse(localStorage.getItem(KEY)).settings.theme || theme; } catch { /* nothing saved, or unreadable */ }
+      write({ settings: { theme } });
+      await this.addSamples(list);
+    },
     // Samples carry `sample: true` until they are edited. Removing them also stops the offer to load them again.
     async addSamples(list) { const d = get(); d.subs.push(...list.map(s => ({ ...s, id: uid(), sample: true }))); write(d); },
     async removeSamples() { const d = get(); d.subs = d.subs.filter(x => !x.sample); setting(d, { offerSamples: false }); write(d); },
@@ -65,7 +77,7 @@ const ST = {};
       write(next);
       return true;
     },
-    // After signing out: the online copy has everything, so this browser keeps only how it looks.
+    // After signing out or deleting the account, this browser keeps only how Montra looks.
     clear() { write({ settings: { theme: get().settings.theme } }); }
   };
 }

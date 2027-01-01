@@ -8,9 +8,11 @@ A subscription tracking website where users can view all their subscriptions in 
 
 ## 2. Where we are now
 
-**Newest (2027-01-01): optional Google sign-in with a Firebase backup is built and works with the user's real Firebase project, but is not committed.** See item 33 and "What comes next". 59 of 59 tests pass and the build succeeds.
+**Newest (2027-01-01): an account is now required, with a demo for people who want to look first. NOT committed or live yet** (see items 34 to 36). 60 of 60 tests pass and the build succeeds. The user also confirmed that sign-in works on the live site, limited the Firebase key to Montra's addresses, and had a "Secrets and API keys" rule added to their global `CLAUDE.md`.
 
-**Before that (2027-01-01): Montra was prepared for Vercel, and the user deployed it.** Items 1 to 31 are committed (item 31 in `0e113c2`). The user liked the sample data button and the wallet hover, and asked for finishing touches before deployment. Item 32 holds them: done and tested, **not committed**. 54 of 54 tests pass and the build succeeds. The user also asked for **concise code**: compact it wherever nothing is affected.
+**Before that (2027-01-01): optional Google sign-in with a Firebase backup is built, works with the user's real Firebase project, and is live.** The user committed and pushed everything themselves in `2ce79f5`, and https://montra-puce-nine.vercel.app runs it. See item 33 and "What comes next". 59 of 59 tests pass and the build succeeds.
+
+**Before that (2027-01-01): Montra was prepared for Vercel, and the user deployed it.** Items 1 to 31 are committed (item 31 in `0e113c2`). The user liked the sample data button and the wallet hover, and asked for finishing touches before deployment. Item 32 holds them (committed in `2ce79f5`). The user also asked for **concise code**: compact it wherever nothing is affected.
 
 The user chose **design C, "the desk diary"**. All audit findings are done, including 14 and 19, which the user approved on 2027-01-01.
 
@@ -47,6 +49,7 @@ The user chose **design C, "the desk diary"**. All audit findings are done, incl
 | `src/landing.css` | Styles only the landing page uses, including the laptop and phone |
 | `src/art.jsx` | The clock, scissors and wallet drawings, with separate moving parts |
 | `src/theme.js`, `src/lib/examples.js`, `src/lib/card-color.js` | Shared theme hook, the six example subscriptions, card colours |
+| `privacy/index.html`, `terms/index.html` | Privacy policy and terms of use |
 | `src/Showcase.jsx` | The interactive laptop and phone on the landing page |
 | `src/Month.jsx` | The month: name, sentence, date grid, `DayPopup`, "Coming up" |
 | `src/lib/month.js` | `monthSummary()`, `count()`, `longDay()` |
@@ -112,6 +115,19 @@ The user chose **design C, "the desk diary"**. All audit findings are done, incl
 32. **Ready for Vercel (the user chose Vercel and the letter M icon, and approved findings 14 and 19):** `public/start.js` sets the saved theme before the page is drawn, and `useTheme()` does nothing until settings load, so dark mode no longer flashes light. The browser bar colour follows the theme. Added the icon, link-preview text, a no-JavaScript message, `404.html` and `vercel.json`. The old `js/` and `css/` folders and 13 checklists were deleted, and the README was rewritten. Checked on the production build with the `vercel.json` headers, at 375 and 1280px: redirect, theme switch, calendar download, adding a subscription, Escape, 404, empty pages, paused, cancelled, trial and over-budget rows. No security policy violations, sideways scroll, low contrast or small targets. Not checked: Vercel itself, and the flash by eye on a slow connection.
 33. **Accounts (the user asked for subscriptions to survive clearing the browser, then chose Firebase, Google sign-in, and optional):** localStorage stays the working copy. Signed-in users also get one Firestore document, `users/{uid}`, holding all their data as text (`json`) and `updatedAt`. Every subscription and setting carries the time of its last change, deletions are remembered, and `src/lib/merge.js` combines copies inside a transaction, so a cleared browser or second device never overwrites the backup. Copies run on load, after each change, when the tab is shown again and when back online. Samples are never uploaded. Signing out removes subscriptions from the browser (only once they are backed up); deleting the account removes the online copy and keeps the browser's. A browser holding one account's data refuses a different account. Places to sign in: the empty Overview page, a strip once someone has their own subscription ("Not now" hides it for good), and Settings. Landing wording became "No sign-up needed" and "unless you sign in". Everything about signing in is hidden while `apiKey` in `src/firebase-config.js` is empty. Checked in the browser with a stand-in for Firebase: sign in, clear, restore, blocked and closed pop-up, offline, expired, wrong account, sign out, delete, at 320 and 375px, plus Settings at 1280px. Then checked with the real Firebase project and Google account (see "What comes next", item 1). Known effect: if someone re-adds a subscription after clearing and then signs in, it appears twice.
 
+34. **Account required, sign-in on the landing page, and a demo (user request, replaces "optional" in item 33; uncommitted):**
+    - `/app/` shows `SignInPage` until someone signs in (`locked` in `src/App.jsx`). If `apiKey` is empty, the app opens without it.
+    - The landing page opens the same sign-in dialog ("Sign in" in the header, also on phones, and "Create your account"), then goes to `/app/`. Signed-in visitors see "Open Montra". On phones the header's section links are hidden to make room.
+    - `/app/?demo` is the real app with six samples. Its data is in `sessionStorage` (`demo` and `box()` in `src/lib/store.js`), so it never mixes with an account and goes away with the tab. Signed-out visitors reach the cancel guide through the demo.
+    - Subscriptions saved in a browser before this change are kept, mentioned on the sign-in page, and added to the account at the first sign-in there.
+    - Deleting an account now also clears this browser's copy; before, it stayed.
+    - Removed: "Your data stays in this browser.", the "saved in this browser only" strip and the "Used Montra before?" line.
+    - Checked with a stand-in for Google at 320, 375 and 1280px: blocked pop-up, sign in, older data moved, sign out, sign back in, delete, demo, no sideways scroll. Not checked with the real Google window after this change, nor on a real phone.
+
+35. **Exit demo (the user asked for it; uncommitted):** the footer's "About Montra" was too far down, so `/app/?demo` has a thin bar (`.top-bar`) that stays at the top while scrolling: "Exit demo" goes to the landing page, and "Create your account" (or "Open my account") moved there from the demo notice. What was tried is still there on returning in the same tab. The bar never shows outside the demo. Checked at 320 and 1280px, by keyboard, in light and dark mode.
+
+36. **Privacy policy and terms (the user asked for them; uncommitted):** `/privacy/` and `/terms/` are plain HTML pages using `src/styles.css` (`.legal`) and `start.js`. A "Back" button stays at the top (`.top-bar`); `public/back.js` returns to the previous Montra page, or the home page if the page was opened directly. They name the user and their Gmail address, which the user chose to publish, and Philippine law. Both are linked from the landing footer, the app footer and the sign-in window ("By continuing, you agree…"). Every statement matches the code on 2027-01-01, so update the page and its date whenever Montra stores or shares something new (analytics, email reminders, a new provider). They promise that important changes are announced in Montra first; no announcement feature exists yet. Not reviewed by a lawyer. Checked at 320 and 1280px; lowest contrast 6.09:1.
+
 ## 5. What failed
 
 No change made so far has failed. Things that cost time:
@@ -138,10 +154,10 @@ No change made so far has failed. Things that cost time:
 
 ## 6. What comes next
 
-1. Done on 2027-01-01: Firebase project `montra-75175` works. On the production build with the `vercel.json` headers, the user signed in with Google, everything was cleared, and after signing in again the test subscription came back. Deleting it also reached the online copy. Not checked: sign-in on the live site, on a real phone, in Safari and Firefox.
-2. Ask before committing, then before pushing. Nothing since `0468ef2` is committed: item 32, item 33, the README (final form; the user does not want a "Run it" section) and this file. The live site https://montra-puce-nine.vercel.app therefore lacks the icon, 404 page, security headers and dark-mode flash fix. After the push, check it: `/`, `/app/`, `/app`, an unknown address, the headers, sign-in, and a real phone.
-3. Data saved at localhost does not move to the live address. Remind the user.
-4. Once the live address is known, offer a link-preview picture (`og:image` needs the full address) and ask before making it.
+1. Items 34 to 36 are uncommitted, along with this file. Ask the user to try it with real Google sign-in at `http://localhost:5173` (the key only accepts that port), then give them the commands: the user commits and pushes themselves, never Claude. Pushing makes it live. Safari, Firefox and real phones are still unchecked.
+2. Ask the user to read the privacy policy and terms (item 36) before pushing, because they make promises in the user's name.
+3. Subscriptions saved at localhost reach the live site only if the user signs in with the same account in both places. Remind the user.
+4. The live address is known now, so offer a link-preview picture (`og:image` needs the full address) and ask before making it.
 5. Ask the user to import `montra-renewals.ics` into a real calendar, above all to check the month-end repeat rule and the alert times.
 6. Settings, How to cancel and Delete keep their old look; ask before changing them. `assets/logos/README.txt` belongs to the old app and was not in finding 19; ask before deleting it. `src/pages/ImportPage.jsx` is unlinked; leave it.
 
@@ -149,17 +165,19 @@ For later UI work, load the matching skill before starting. The GSAP skills do n
 
 Ideas suggested to the user but **not approved**; ask before building any:
 
-- Download and restore a backup file, since data lives in one browser
+- Download and restore a backup file, for people who don't sign in
 - Email reminders (needs a server)
 - Card states: due ribbon, trial countdown, a cancelled card cut in half
 - Card backs with details, price increase history, shared plans, a "still using this?" check-in, a year-end recap
 
 Lessons from the variations: keep big headline words readable when a drawing replaces a letter (only O became the clock), and check the "off" states for contrast as well as the normal ones.
 
+Checked on the live site on 2027-01-01: `/` and `/app/` load, `/app` redirects to `/app/`, the icon, `start.js` and security headers are served, and an unknown address shows Montra's own 404 page.
+
 ## 7. Architecture
 
 - React 18 and Vite 5, plain CSS, and Firebase (Auth and Firestore Lite), which is downloaded only by people who sign in or open the sign-in window. `npm run dev`, `npm test`, `npm run build`.
-- Two Vite entry pages, `index.html` (landing, `/`) and `app/index.html` (app, `/app/`), set in `vite.config.js`. They share one address, so the app keeps its saved data. The landing page only reads the saved theme.
+- Vite entry pages `index.html` (landing, `/`) and `app/index.html` (app, `/app/`), plus the static privacy, terms and 404 pages, set in `vite.config.js`. They share one address, so the app keeps its saved data. The landing page only reads the saved theme.
 - Hash routes in `src/App.jsx`, all under `/app/`: `#/overview`, `#/cards`, `#/guide`, `#/calendar` (Overview, at the month), `#/wallet` (Overview, at the wallet), `#/insights` (called Spending in the menu).
 - `src/lib/store.js` is the only code that changes saved data. `src/account.js` (`useAccount`) copies it online through `src/lib/firebase.js`, the only file that talks to Firebase. Data is in localStorage under `subtrack.v1`; do not rename that key.
 - Wallet: `layout()` works out every position from the available width, inline styles apply them, and CSS transitions do the motion. Closed, open and resized states all go through it.
@@ -193,10 +211,12 @@ Lessons from the variations: keep big headline words readable when a drawing rep
 ## 9. Security
 
 - `vercel.json` sets a strict Content-Security-Policy: only files from the site itself, plus the Google addresses sign-in needs. Inline `<script>` blocks, outside scripts and framing are blocked, so put early scripts in `public/start.js`.
-- No bank connections. Without signing in, all data stays in the browser. With it, a copy is in Firestore, readable by its owner and by whoever manages the Firebase project; the sign-in window says so.
+- No bank connections. Using the app needs a Google sign-in; the demo's data stays in its tab. A copy of each person's data is in Firestore, readable by its owner and by whoever manages the Firebase project; the sign-in window says so.
 - `firestore.rules` is what protects the online copies. It must be published in the Firebase console, and the database must never be left in test mode.
 - The Firebase web config (including its `apiKey`) is public by design. Service account keys are not: never add one.
-- No passwords, API keys or tokens exist in the project. Keep them out of the code and this file.
+- On 2027-01-01 GitHub secret scanning flagged that `apiKey` (commit `2ce79f5`). It is the only key in the history. Checked live: signed-out Firestore reads are refused and the key has no Gemini access, and since the same day it is limited to Montra's addresses (live site, firebaseapp.com, localhost:5173); a request from another website gets 403. A new domain must be added to that list in Google Cloud and to Firebase's authorized domains. Ask whether the GitHub alert is closed. Rewriting git history or moving the key to an environment variable would not hide it, because the browser needs it.
+- `.gitignore` covers `.env*`, keys, service account files, local databases and logs (added 2027-01-01).
+- No passwords, private keys or tokens exist in the project. Keep them out of the code and this file.
 - Logos are local files shown through `<img>`. Check any new SVG for scripts or outside links before adding it.
 - Cancel links that users paste go through `safeUrl` in `src/lib/cancel.js`. Keep using it for links.
 - Logos are trademarks of their owners; check brand rules before a public launch.

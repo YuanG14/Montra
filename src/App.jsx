@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
-import { store, attempt } from './lib/store.js';
+import { demo, store, attempt } from './lib/store.js';
 import { sampleSubs } from './lib/samples.js';
 import { BackToTop, Icon, cap } from './components.jsx';
 import { transition } from './motion.jsx';
@@ -8,7 +8,7 @@ import InsightsPage from './InsightsPage.jsx';
 import { useTheme } from './theme.js';
 import { dueSoon } from './lib/reminders.js';
 import { canSignIn, useAccount } from './account.js';
-import AccountDialog from './AccountDialog.jsx';
+import AccountDialog, { SignInPage } from './AccountDialog.jsx';
 import { FormDialog, SettingsDialog, RemindersDialog, CancelDialog, DeleteDialog } from './Dialogs.jsx';
 
 const viewOf = hash => ({ '#/cards': 'cards', '#/guide': 'guide', '#/insights': 'insights' })[hash] || 'overview';
@@ -26,7 +26,7 @@ export default function App() {
   const [problem, setProblem] = useState(''); // storage failure, shown until dismissed or a later save works
   const [damaged, setDamaged] = useState(null); // key of the copy kept when saved data was unreadable
   const timer = useRef();
-  const page = useRef();
+  const page = useRef(), wasIn = useRef(false);
 
   const refresh = async () => {
     try {
@@ -39,7 +39,9 @@ export default function App() {
     }
     setReady(true);
   };
-  const account = useAccount(refresh);
+  const account = useAccount(refresh, !demo);
+  // Montra needs an account, except in the demo and in a copy of the project without Firebase set up.
+  const locked = canSignIn && !demo && !account.email;
   // Runs a change, reloads, and reports whether it was saved.
   const change = async (fn, done) => {
     const failed = await attempt(fn);
@@ -50,14 +52,14 @@ export default function App() {
   };
   const show = d => { setProblem(''); setDlg(d); };
   useEffect(() => {
-    refresh();
+    if (demo) store.startDemo(sampleSubs()).then(refresh, refresh); else refresh();
     const h = () => setHash(location.hash);
     window.addEventListener('hashchange', h);
     return () => window.removeEventListener('hashchange', h);
   }, []);
   useTheme(set.theme);
   const view = viewOf(hash);
-  useEffect(() => { document.title = `${TITLES[view]} · Montra`; }, [view]);
+  useEffect(() => { if (!locked) document.title = `${TITLES[view]} · Montra${demo ? ' demo' : ''}`; }, [view, locked]);
   // The wallet and the month are parts of Overview, so their links scroll to them.
   const goTo = h => {
     const el = document.getElementById({ '#/wallet': 'wallet', '#/calendar': 'month' }[h]);
@@ -84,8 +86,7 @@ export default function App() {
     add: () => show({ t: 'form' }),
     edit: id => show({ t: 'form', id }),
     settings: () => show({ t: 'settings' }),
-    account: canSignIn ? () => show({ t: 'account' }) : undefined,
-    signIn: canSignIn && !account.email ? () => show({ t: 'account' }) : undefined,
+    account: canSignIn && !(demo && account.email) ? () => show({ t: 'account' }) : undefined,
     reminders: () => show({ t: 'reminders' }),
     cancel: id => show({ t: 'cancel', id }),
     guide: name => show({ t: 'cancel', name }),
@@ -108,9 +109,17 @@ export default function App() {
 
   const items = dueSoon(subs, set.remind, dismissed);
   const close = () => show(null);
+  const toaster = <div id="toast" className={msg ? 'on' : ''} role="status" aria-live="polite">{msg}</div>;
+  if (!locked) wasIn.current = true;
+  if (locked) return <><SignInPage account={account} left={wasIn.current} />{toaster}</>;
+  const fetching = canSignIn && !demo && !account.fetched && !subs.length;
 
   return (
     <>
+      {demo && <aside className="top-bar" aria-label="Demo"><div>
+        <a className="btn ghost sm-btn" href="/">Exit demo</a>
+        {account.email ? <a className="btn sm-btn" href="/app/">Open my account</a> : A.account && <button className="btn sm-btn" onClick={A.account}>Create your account</button>}
+      </div></aside>}
       <header className="site-head">
         <nav className="site-nav" aria-label="Main">
           <a href="#/insights" aria-current={view === 'insights' ? 'page' : undefined}>Spending</a>
@@ -134,13 +143,13 @@ export default function App() {
       </header>
       <div className="wrap notices">
         {damaged && <div className="notice" role="alert"><p><b>Your saved data couldn’t be read, so Montra started empty.</b> Nothing was erased: a copy is kept in this browser’s storage as “{damaged}”.</p><button className="btn ghost sm-btn" onClick={() => setDamaged(null)}>Dismiss</button></div>}
-        {subs.some(s => s.sample) && <div className="notice samples"><p><b>You’re trying Montra with sample data.</b> Removing it keeps every subscription you added or edited.</p><button className="btn ghost sm-btn" onClick={A.removeSamples}>Remove sample data</button></div>}
-        {account.email && !dlg && (account.state === 'failed' || account.state === 'expired') && <div className="notice" role="status"><p><b>Your latest changes aren’t backed up.</b> {account.state === 'failed' ? 'They are saved in this browser. Montra tries again when you’re back online.' : 'Google signed you out, so sign in again.'}</p><button className="btn ghost sm-btn" onClick={account.state === 'failed' ? account.sync : A.account}>{account.state === 'failed' ? 'Back up now' : 'Sign in'}</button></div>}
-        {A.signIn && set.offerSignIn !== false && subs.some(s => !s.sample) && <div className="notice samples"><p><b>Your subscriptions are saved in this browser only.</b> Clearing it erases them, unless you sign in to keep a copy.</p><div className="racts"><button className="btn ghost sm-btn" onClick={() => change(() => store.setSettings({ offerSignIn: false }))}>Not now</button><button className="btn sm-btn" onClick={A.signIn}>Sign in</button></div></div>}
+        {demo && <div className="notice samples"><p><b>You’re in the demo, with sample subscriptions.</b> Add, edit and delete anything. It all goes away when you close this tab.</p></div>}
+        {!demo && subs.some(s => s.sample) && <div className="notice samples"><p><b>You’re trying Montra with sample data.</b> Removing it keeps every subscription you added or edited.</p><button className="btn ghost sm-btn" onClick={A.removeSamples}>Remove sample data</button></div>}
+        {!demo && account.email && !dlg && (account.state === 'failed' || account.state === 'expired') && <div className="notice" role="status"><p><b>Your latest changes aren’t saved to your account yet.</b> {account.state === 'failed' ? 'They are saved in this browser. Montra tries again when you’re back online.' : 'Google signed you out, so sign in again.'}</p><button className="btn ghost sm-btn" onClick={account.state === 'failed' ? account.sync : A.account}>{account.state === 'failed' ? 'Save now' : 'Sign in'}</button></div>}
         {problem && !dlg && <div className="notice" role="alert"><p>{problem}</p><button className="btn ghost sm-btn" onClick={() => setProblem('')}>Dismiss</button></div>}
       </div>
-      <main className={view === 'overview' ? undefined : 'wrap'}>{ready && (view === 'cards' ? <Cards subs={subs} set={set} f={f} setF={setF} A={A} /> : view === 'guide' ? <GuidePage subs={subs} A={A} /> : view === 'insights' ? <InsightsPage subs={subs} set={set} A={A} /> : <Overview subs={subs} set={set} A={A} />)}</main>
-      <footer className="site-foot"><b>Montra</b><span>{account.email ? `Signed in as ${account.email}` : 'Your data stays in this browser.'}</span><span>Logos are trademarks of their owners.</span><a href="/">About Montra</a></footer>
+      <main className={view === 'overview' ? undefined : 'wrap'}>{fetching ? <p className="fetching" role="status">Getting your subscriptions…</p> : ready && (view === 'cards' ? <Cards subs={subs} set={set} f={f} setF={setF} A={A} /> : view === 'guide' ? <GuidePage subs={subs} A={A} /> : view === 'insights' ? <InsightsPage subs={subs} set={set} A={A} /> : <Overview subs={subs} set={set} A={A} />)}</main>
+      <footer className="site-foot"><b>Montra</b><span>{demo ? 'Demo' : account.email && `Signed in as ${account.email}`}</span><span>Logos are trademarks of their owners.</span><a href="/privacy/">Privacy</a><a href="/terms/">Terms</a><a href="/">About Montra</a></footer>
       {dlg && dlg.t === 'form' && <FormDialog key={dlg.id || 'new'} sub={dlg.id ? subs.find(s => s.id === dlg.id) : null} cur={set.currency} remind={set.remind} onSave={A.save} onClose={close} problem={problem} />}
       {dlg && dlg.t === 'settings' && <SettingsDialog set={set} account={account} onAccount={A.account} onSave={A.saveSettings} onClose={close} problem={problem} />}
       {dlg && dlg.t === 'account' && <AccountDialog account={account} toast={toast} onClose={close} />}
@@ -148,7 +157,7 @@ export default function App() {
       {dlg && dlg.t === 'delete' && <DeleteDialog sub={dlg.sub} onDelete={A.remove} onClose={close} problem={problem} />}
       {dlg && dlg.t === 'cancel' && <CancelDialog key={dlg.id || dlg.name} sub={dlg.id ? subs.find(s => s.id === dlg.id) : null} name={dlg.name} A={A} onClose={close} problem={problem} />}
       <BackToTop after={{ overview: '#wallet', cards: '.sub-list', guide: '.guide-list' }[view]} below={1240} />
-      <div id="toast" className={msg ? 'on' : ''} role="status" aria-live="polite">{msg}</div>
+      {toaster}
     </>
   );
 }
