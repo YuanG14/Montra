@@ -1,6 +1,6 @@
 import { Children, cloneElement, useEffect, useRef, useState } from 'react';
 import { money, fmt, nextRenewal, daysUntil, ink, slug, onTrial } from './lib/utils.js';
-import { calm } from './motion.jsx';
+import { calm, transition } from './motion.jsx';
 
 export const CYC = { weekly: 'wk', monthly: 'mo', yearly: 'yr' };
 export const CYCW = { weekly: 'week', monthly: 'month', yearly: 'year' };
@@ -12,6 +12,26 @@ export const Icon = ({ size = 22, children }) => <svg width={size} height={size}
 
 // Appears once the page has been scrolled about a screen down and, with `after`, once that element is clear of the button.
 // `below` limits that wait to narrower screens, where the button sits over the page instead of in its margin.
+// The sun and moon button. `save` stores the theme and returns whether that worked.
+// Until `theme` is known, the button follows what public/start.js put on the page.
+export function ThemeButton({ theme, save }) {
+  const root = document.documentElement;
+  const dark = theme ? theme === 'dark' || (theme === 'system' && matchMedia('(prefers-color-scheme: dark)').matches) : root.dataset.theme === 'dark';
+  const next = dark ? 'light' : 'dark', label = `Switch to ${next} mode`;
+  const toggle = e => {
+    const box = e.currentTarget.getBoundingClientRect();
+    transition('theme', async () => {
+      if (await save(next)) root.dataset.theme = next;
+      await new Promise(done => setTimeout(done)); // lets React draw the new icon before the picture is taken
+    }, { x: box.x + box.width / 2, y: box.y + box.height / 2 });
+  };
+  return (
+    <button type="button" className="ib" onClick={toggle} aria-label={label} title={label}>
+      <Icon>{dark ? <><circle cx="12" cy="12" r="4" /><path d="M12 3v2M12 19v2M3 12h2M19 12h2M5.6 5.6 7 7M17 17l1.4 1.4M5.6 18.4 7 17M17 7l1.4-1.4" /></> : <path d="M20 14.5A8.5 8.5 0 0 1 9.5 4a8.5 8.5 0 1 0 10.5 10.5z" />}</Icon>
+    </button>
+  );
+}
+
 export function BackToTop({ after, below = Infinity }) {
   const [on, setOn] = useState(false);
   useEffect(() => {

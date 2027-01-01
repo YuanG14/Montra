@@ -108,7 +108,7 @@ function CancelSection({ subs, app }) {
   );
 }
 
-export default function LandingPage() {
+export default function LandingPage({ themeButton }) {
   const now = today(), [clock] = useState(() => new Date());
   const subs = useMemo(() => exampleSubs(now.getFullYear(), now.getMonth()), [now.getFullYear(), now.getMonth()]);
   const [wall, wallSeen] = useSeen(), [end, endSeen] = useSeen();
@@ -121,6 +121,7 @@ export default function LandingPage() {
       <div className="lp">
         <a className="brand" href="#top" aria-label="Montra, top of the page">Montra</a>
         <nav aria-label="On this page"><a href="#month">Month</a><a href="#wallet">Wallet</a><a href="#cancel">Cancel</a></nav>
+        {themeButton}
         {enter('Sign in')}
       </div>
     </header>

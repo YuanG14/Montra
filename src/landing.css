@@ -11,6 +11,8 @@ main>section[id]{scroll-margin-top:72px}
 .lp-head nav{display:flex}
 .lp-head nav a{display:grid;place-items:center;min-height:48px;padding:0 18px;border-radius:4px;font-weight:700}
 .lp-head nav a:hover{background:var(--pick);color:var(--on-pick)}
+.lp-head .btn{white-space:nowrap}
+@media(max-width:700px){.lp-head nav{display:none}}
 .lp-head .btn,.lp-acts .btn,.closing .btn{min-height:48px;font-weight:700}
 
 .lp-hero{padding-block:clamp(28px,5vw,64px) 104px}
@@ -191,8 +193,8 @@ h1 .wings{animation:flap .25s ease-in-out 1.05s 6}
   .lp-month-head p,.lp-wallet p,.services p,.closing p,.cancel-cols li,.try{font-size:18px;line-height:1.45}
   .lp-month,.lp-cancel,.services{padding-block:64px}.lp-wallet,.closing .lp{padding-block:64px}
   .lp-acts .btn,.closing .btn{width:100%;min-height:56px}
-  /* One row: the name and signing in. The sections are a scroll away. */
-  .lp-head .lp{padding-block:4px;gap:8px}.lp-head nav{display:none}
+  /* One row: the name, the theme and signing in. The sections are a scroll away. */
+  .lp-head .lp{padding-block:4px;gap:8px}
   .lp-hero{padding-block:24px 64px}.lp-hero h1 span{font-size:15.2cqw}
   .lp-intro{margin-top:24px;gap:24px}.lp-intro>div{width:100%}.lp-acts{gap:4px 28px}
   .points{flex-direction:column}

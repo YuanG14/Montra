@@ -8,7 +8,9 @@ A subscription tracking website where users can view all their subscriptions in 
 
 ## 2. Where we are now
 
-**Newest (2027-01-01): an account is now required, with a demo for people who want to look first. Committed in `b21e2f1` and live** (see items 34 to 36). 60 of 60 tests pass and the build succeeds. The user also confirmed that sign-in works on the live site, limited the Firebase key to Montra's addresses, and had a "Secrets and API keys" rule added to their global `CLAUDE.md`.
+**Newest (2027-01-01): a light/dark switch on the landing page (item 38), NOT committed yet.** The link-preview picture (item 37) is committed in `fb2b0f4` and live. 60 of 60 tests pass and the build succeeds.
+
+**Before that (2027-01-01): an account is now required, with a demo for people who want to look first. Committed in `b21e2f1` and live** (see items 34 to 36). 60 of 60 tests pass and the build succeeds. The user also confirmed that sign-in works on the live site, limited the Firebase key to Montra's addresses, and had a "Secrets and API keys" rule added to their global `CLAUDE.md`.
 
 **Before that (2027-01-01): optional Google sign-in with a Firebase backup is built, works with the user's real Firebase project, and is live.** The user committed and pushed everything themselves in `2ce79f5`, and https://montra-puce-nine.vercel.app runs it. See item 33 and "What comes next". 59 of 59 tests pass and the build succeeds.
 
@@ -24,7 +26,7 @@ The user chose **design C, "the desk diary"**. All audit findings are done, incl
 
 **Montra is now two separate sites, and the Loud diary landing page is built (2026-12-31, committed).**
 
-- `/` is the landing page and only markets Montra. `/app/` is the main website, where people use it. The user asked for this distinction: keep it. Marketing never goes in the app, and the landing page never saves anything.
+- `/` is the landing page and only markets Montra. `/app/` is the main website, where people use it. The user asked for this distinction: keep it. Marketing never goes in the app, and the landing page saves nothing but the light or dark choice, which the user asked for.
 - The user chose the full Loud diary with entrance and scroll motion, and approved the drawings as final art. That approved and settled findings 16, 17, 23, 24, 25, 26 and 28.
 - Antislop mode for this work: during. The check is in `anti-slop/gate-loud-diary-2026-12-31.md`.
 - 43 of 43 tests pass and the build succeeds. Checked at 320, 375, 768, 900, 1280 and 1440px across the two themes: no sideways scroll, no target under 44px, no text under 4.5:1.
@@ -128,7 +130,9 @@ The user chose **design C, "the desk diary"**. All audit findings are done, incl
 
 36. **Privacy policy and terms (the user asked for them; committed in `b21e2f1`):** `/privacy/` and `/terms/` are plain HTML pages using `src/styles.css` (`.legal`) and `start.js`. A "Back" button stays at the top (`.top-bar`); `public/back.js` returns to the previous Montra page, or the home page if the page was opened directly. They name the user and their Gmail address, which the user chose to publish, and Philippine law. Both are linked from the landing footer, the app footer and the sign-in window ("By continuing, you agree…"). Every statement matches the code on 2027-01-01, so update the page and its date whenever Montra stores or shares something new (analytics, email reminders, a new provider). They promise that important changes are announced in Montra first; no announcement feature exists yet. Not reviewed by a lawyer. Checked at 320 and 1280px; lowest contrast 6.09:1.
 
-37. **Link-preview picture (the user approved the draft; uncommitted):** `public/link-preview.png` (1200 x 630) repeats the landing headline and drawings, with a large wallet and a navy strip. It has no service logos on purpose. Only the landing page's `index.html` points to it, by full address, so update `og:url` and `og:image` if the domain changes. It is a fixed picture: redraw it if the headline or art changes. Contrast 11.4:1 and 14.7:1. Not tested in real chat apps.
+37. **Link-preview picture (the user approved the draft; committed in `fb2b0f4` and live):** `public/link-preview.png` (1200 x 630) repeats the landing headline and drawings, with a large wallet and a navy strip. It has no service logos on purpose. Only the landing page's `index.html` points to it, by full address, so update `og:url` and `og:image` if the domain changes. It is a fixed picture: redraw it if the headline or art changes. Contrast 11.4:1 and 14.7:1. Not tested in real chat apps.
+
+38. **Light/dark switch on the landing page (the user asked for it; uncommitted):** a sun or moon button in the header, at every width, between the section links and "Sign in". `ThemeButton` in `src/components.jsx` is now the one button both sites use, and both share the saved theme. Until someone picks, Montra follows the device. If storage is blocked, the switch still works for that visit. If saved data can't be read, the landing page doesn't write, so the app can still show its warning. The header's section links now hide at 700px instead of 600px, because the extra button pushed "Sign in" onto two lines. Checked at 320, 620, 701 and 1280px, by keyboard, after a reload, and in the demo.
 
 ## 5. What failed
 
@@ -156,10 +160,10 @@ No change made so far has failed. Things that cost time:
 
 ## 6. What comes next
 
-1. Only item 37 and this file are waiting to be committed. Safari, Firefox and real phones are still unchecked.
+1. Item 38 and this file are waiting to be committed by the user. After the push, check the switch on the live site. Safari, Firefox and real phones are still unchecked.
 2. Ask the user whether they read the privacy policy and terms (item 36), which are now public and make promises in their name.
 3. Subscriptions saved at localhost reach the live site only if the user signs in with the same account in both places. Remind the user.
-4. The link-preview picture (item 37) is uncommitted. After the user pushes, check that `/link-preview.png` loads on the live site and ask them to paste the link in Messenger or Facebook.
+4. The live picture and its tags load. Ask the user how the link looks in Messenger or Facebook.
 5. Ask the user to import `montra-renewals.ics` into a real calendar, above all to check the month-end repeat rule and the alert times.
 6. Settings, How to cancel and Delete keep their old look; ask before changing them. `assets/logos/README.txt` belongs to the old app and was not in finding 19; ask before deleting it. `src/pages/ImportPage.jsx` is unlinked; leave it.
 
@@ -181,7 +185,7 @@ Checked on the live site earlier on 2027-01-01: `/` and `/app/` load, `/app` red
 ## 7. Architecture
 
 - React 18 and Vite 5, plain CSS, and Firebase (Auth and Firestore Lite), which is downloaded only by people who sign in or open the sign-in window. `npm run dev`, `npm test`, `npm run build`.
-- Vite entry pages `index.html` (landing, `/`) and `app/index.html` (app, `/app/`), plus the static privacy, terms and 404 pages, set in `vite.config.js`. They share one address, so the app keeps its saved data. The landing page only reads the saved theme.
+- Vite entry pages `index.html` (landing, `/`) and `app/index.html` (app, `/app/`), plus the static privacy, terms and 404 pages, set in `vite.config.js`. They share one address, so the app keeps its saved data. The landing page saves only the theme, through `store.setSettings()`.
 - Hash routes in `src/App.jsx`, all under `/app/`: `#/overview`, `#/cards`, `#/guide`, `#/calendar` (Overview, at the month), `#/wallet` (Overview, at the wallet), `#/insights` (called Spending in the menu).
 - `src/lib/store.js` is the only code that changes saved data. `src/account.js` (`useAccount`) copies it online through `src/lib/firebase.js`, the only file that talks to Firebase. Data is in localStorage under `subtrack.v1`; do not rename that key.
 - Wallet: `layout()` works out every position from the available width, inline styles apply them, and CSS transitions do the motion. Closed, open and resized states all go through it.

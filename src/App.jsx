@@ -1,8 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { demo, store, attempt } from './lib/store.js';
 import { sampleSubs } from './lib/samples.js';
-import { BackToTop, Icon, cap } from './components.jsx';
-import { transition } from './motion.jsx';
+import { BackToTop, Icon, ThemeButton, cap } from './components.jsx';
 import { Overview, Cards, GuidePage } from './pages.jsx';
 import InsightsPage from './InsightsPage.jsx';
 import { useTheme } from './theme.js';
@@ -71,16 +70,6 @@ export default function App() {
     goTo(hash);
   }, [hash, ready]);
   const toast = m => { setMsg(m); clearTimeout(timer.current); timer.current = setTimeout(() => setMsg(''), 2200); };
-  const systemDark = typeof window !== 'undefined' && window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
-  const isDark = set.theme === 'dark' || ((set.theme || 'system') === 'system' && systemDark);
-  const toggleTheme = e => {
-    const theme = isDark ? 'light' : 'dark', box = e.currentTarget.getBoundingClientRect();
-    transition('theme', async () => {
-      const saved = await change(() => store.setSettings({ theme }), `${theme === 'dark' ? 'Dark' : 'Light'} mode enabled`);
-      if (saved) document.documentElement.dataset.theme = theme;
-      await new Promise(done => setTimeout(done)); // lets React draw the new icon before the picture is taken
-    }, { x: box.x + box.width / 2, y: box.y + box.height / 2 });
-  };
 
   const A = {
     add: () => show({ t: 'form' }),
@@ -128,9 +117,7 @@ export default function App() {
         </nav>
         <a className="brand" href="#/overview" aria-current={view === 'overview' ? 'page' : undefined} onClick={() => goTo('#/overview')}>Montra</a>
         <div className="head-acts">
-          <button className="ib" onClick={toggleTheme} aria-label={`Switch to ${isDark ? 'light' : 'dark'} mode`} title={`Switch to ${isDark ? 'light' : 'dark'} mode`}>
-            <Icon>{isDark ? <><circle cx="12" cy="12" r="4" /><path d="M12 3v2M12 19v2M3 12h2M19 12h2M5.6 5.6 7 7M17 17l1.4 1.4M5.6 18.4 7 17M17 7l1.4-1.4" /></> : <path d="M20 14.5A8.5 8.5 0 0 1 9.5 4a8.5 8.5 0 1 0 10.5 10.5z" />}</Icon>
-          </button>
+          <ThemeButton theme={set.theme} save={theme => change(() => store.setSettings({ theme }), `${cap(theme)} mode enabled`)} />
           <button className="ib" onClick={A.reminders} aria-label={`Reminders, ${items.length} due`} title="Reminders">
             <Icon><path d="M6 16V11a6 6 0 0 1 12 0v5l1.5 2h-15z" /><path d="M10 21h4" /></Icon>
             {items.length > 0 && <span className="badge">{items.length}</span>}

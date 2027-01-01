@@ -113,13 +113,12 @@ test('subscription form keeps trial and recurring billing fields', () => {
 });
 
 test('appearance preference supports light, dark and system defaults without changing storage key', () => {
-  const store = readFileSync(new URL('../src/lib/store.js', import.meta.url), 'utf8');
-  const app = readFileSync(new URL('../src/App.jsx', import.meta.url), 'utf8');
-  const dialogs = readFileSync(new URL('../src/Dialogs.jsx', import.meta.url), 'utf8');
+  const read = file => readFileSync(new URL('../src/' + file, import.meta.url), 'utf8');
+  const store = read('lib/store.js'), app = read('App.jsx'), dialogs = read('Dialogs.jsx');
   assert.match(store, /const KEY = 'subtrack\.v1'/);
   assert.match(store, /theme: 'system'/);
-  assert.match(app, /prefers-color-scheme: dark/);
-  assert.match(app, /onClick=\{toggleTheme\}/);
+  assert.match(read('components.jsx'), /prefers-color-scheme: dark/);
+  for (const site of [app, read('landing.jsx')]) assert.match(site, /<ThemeButton theme=/);
   assert.match(app, /store\.setSettings\(\{ theme \}\)/);
   assert.match(dialogs, /role="switch"/);
   assert.match(dialogs, /aria-checked=\{darkEnabled\}/);
