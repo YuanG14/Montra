@@ -8,7 +8,7 @@ A subscription tracking website where users can view all their subscriptions in 
 
 ## 2. Where we are now
 
-**Newest (2027-01-01): a light/dark switch on the landing page (item 38), NOT committed yet.** The link-preview picture (item 37) is committed in `fb2b0f4` and live. 60 of 60 tests pass and the build succeeds.
+**Newest (2027-01-01): final checks done and the README rewritten (item 39), NOT committed yet.** The user said the project is finished after this. The light/dark switch (item 38) is committed in `ef3136a` and live. 60 of 60 tests pass and the build succeeds.
 
 **Before that (2027-01-01): an account is now required, with a demo for people who want to look first. Committed in `b21e2f1` and live** (see items 34 to 36). 60 of 60 tests pass and the build succeeds. The user also confirmed that sign-in works on the live site, limited the Firebase key to Montra's addresses, and had a "Secrets and API keys" rule added to their global `CLAUDE.md`.
 
@@ -132,7 +132,9 @@ The user chose **design C, "the desk diary"**. All audit findings are done, incl
 
 37. **Link-preview picture (the user approved the draft; committed in `fb2b0f4` and live):** `public/link-preview.png` (1200 x 630) repeats the landing headline and drawings, with a large wallet and a navy strip. It has no service logos on purpose. Only the landing page's `index.html` points to it, by full address, so update `og:url` and `og:image` if the domain changes. It is a fixed picture: redraw it if the headline or art changes. Contrast 11.4:1 and 14.7:1. Not tested in real chat apps.
 
-38. **Light/dark switch on the landing page (the user asked for it; uncommitted):** a sun or moon button in the header, at every width, between the section links and "Sign in". `ThemeButton` in `src/components.jsx` is now the one button both sites use, and both share the saved theme. Until someone picks, Montra follows the device. If storage is blocked, the switch still works for that visit. If saved data can't be read, the landing page doesn't write, so the app can still show its warning. The header's section links now hide at 700px instead of 600px, because the extra button pushed "Sign in" onto two lines. Checked at 320, 620, 701 and 1280px, by keyboard, after a reload, and in the demo.
+38. **Light/dark switch on the landing page (the user asked for it; committed in `ef3136a` and live):** a sun or moon button in the header, at every width, between the section links and "Sign in". `ThemeButton` in `src/components.jsx` is now the one button both sites use, and both share the saved theme. Until someone picks, Montra follows the device. If storage is blocked, the switch still works for that visit. If saved data can't be read, the landing page doesn't write, so the app can still show its warning. The header's section links now hide at 700px instead of 600px, because the extra button pushed "Sign in" onto two lines. Checked at 320, 620, 701 and 1280px, by keyboard, after a reload, and in the demo.
+
+39. **Final checks and README (the user asked for both; uncommitted):** the README now has the preview picture, the demo link, how to run Montra (Node 24.12 or newer, required by Firebase) and how to host a copy. "Color, notes and cancel link" in the Add and Edit pop-up became "Colour", matching the other pages. Checked on the live site: the theme switch and its saved choice, no dead links on the landing page, the four demo pages at 375px in both themes (no sideways scroll), the Add pop-up with Escape and focus return, no console errors, signed-out Firestore reads refused (403), and file names matching a local build. `npm audit` found nothing in the packages that ship.
 
 ## 5. What failed
 
@@ -160,10 +162,10 @@ No change made so far has failed. Things that cost time:
 
 ## 6. What comes next
 
-1. Item 38 and this file are waiting to be committed by the user. After the push, check the switch on the live site. Safari, Firefox and real phones are still unchecked.
+1. Item 39 is waiting to be committed by the user. Safari, Firefox and real phones are still unchecked.
 2. Ask the user whether they read the privacy policy and terms (item 36), which are now public and make promises in their name.
 3. Subscriptions saved at localhost reach the live site only if the user signs in with the same account in both places. Remind the user.
-4. The live picture and its tags load. Ask the user how the link looks in Messenger or Facebook.
+4. The user's screenshot of a chat link showed only the address, with no title or picture. The live site sends Facebook's crawler the right tags and picture (200), so the likely cause is an older saved copy at Facebook. The user needs to press "Scrape Again" at https://developers.facebook.com/tools/debug/ (needs their login), then send the link in a new message. Ask whether that worked.
 5. Ask the user to import `montra-renewals.ics` into a real calendar, above all to check the month-end repeat rule and the alert times.
 6. Settings, How to cancel and Delete keep their old look; ask before changing them. `assets/logos/README.txt` belongs to the old app and was not in finding 19; ask before deleting it. `src/pages/ImportPage.jsx` is unlinked; leave it.
 

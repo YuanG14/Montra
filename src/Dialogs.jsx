@@ -103,9 +103,9 @@ export function FormDialog({ sub, cur, remind, onSave, onClose, problem }) {
             <div>{[0, ...TIMINGS].map(n => <label key={n}><input type="radio" name="remind" checked={lead === n} onChange={() => setV({ ...v, remind: n })} /><span>{n ? daysBefore(n) : 'Off'}</span></label>)}</div>
           </fieldset>
           <details className="more" open={!!sub && !!(sub.notes || sub.cancelUrl)}>
-            <summary>Color, notes and cancel link<Icon size={20}><path d="M6 9l6 6 6-6" /></Icon></summary>
-            <span className="field-caption">Card color</span>
-            <div className="color-options" role="group" aria-label="Card color">
+            <summary>Colour, notes and cancel link<Icon size={20}><path d="M6 9l6 6 6-6" /></Icon></summary>
+            <span className="field-caption">Card colour</span>
+            <div className="color-options" role="group" aria-label="Card colour">
               <div>{BRAND_COLORS.map(([color, label]) => <button key={color} type="button" className={'color-swatch' + (v.color === color ? ' selected' : '')} style={{ '--swatch': color }} aria-label={label} title={label} aria-pressed={v.color === color} onClick={() => setV({ ...v, color })} />)}</div>
               <label>Custom<input type="color" value={v.color || '#6C47FF'} onChange={on('color')} /></label>
             </div>

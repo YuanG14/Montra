@@ -1,33 +1,43 @@
 # Montra
 
-Montra puts your subscriptions on one calendar: what renews, when, and what it adds up to in a year. You sign in with Google, and your subscriptions are saved to your account. There is no bank connection. A demo with sample subscriptions works without an account.
+Montra puts your subscriptions on one calendar: what renews, when, and what it adds up to in a year. You type in each subscription yourself, so there is no bank connection.
 
-**Live site:** [montra-puce-nine.vercel.app](https://montra-puce-nine.vercel.app)
+[![Montra: subscriptions, under control](public/link-preview.png)](https://montra-puce-nine.vercel.app)
 
-The site has two parts:
+- [Visit Montra](https://montra-puce-nine.vercel.app)
+- [Try the demo](https://montra-puce-nine.vercel.app/app/?demo) with sample subscriptions, no account needed
 
-- [`/`](https://montra-puce-nine.vercel.app/) is the landing page. It introduces Montra and saves nothing.
-- [`/app/`](https://montra-puce-nine.vercel.app/app/) is the app, where you keep your subscriptions.
+The landing page is at `/`. The app, where you keep your subscriptions, is at `/app/` and needs a Google sign-in.
 
-## What the app does
+## What you can do
 
-- **Overview:** a month calendar with every renewal, and a leather wallet that deals out your subscription cards. "Simulate savings" shows the yearly total without the cards you switch off, and changes nothing you saved.
-- **Spending:** monthly and yearly estimates, spending by category, your budget and your highest costs.
-- **All subscriptions:** search, filter, sort, add, edit, pause, cancel and delete.
-- **Cancel guide:** steps for cancelling 18 popular services.
-- **Reminders:** 1, 3 or 7 days before a renewal, shown in the app. You can also download a calendar file (`.ics`) to get alerts on your phone or computer.
-- **Account (required):** sign in with Google on the landing page or in the app. Your subscriptions come back after you clear the browser or change devices.
-- **Demo:** `/app/?demo` is the whole app with sample subscriptions. Its data stays in that tab and is gone when the tab closes.
-- **Settings:** currency, monthly budget, usual reminder and theme.
+- **See the month:** every renewal sits on its date, with what is coming up next.
+- **Open the wallet:** your subscriptions come out as cards. "Simulate savings" shows the yearly total without the ones you switch off, and changes nothing you saved.
+- **Check your spending:** monthly and yearly estimates, categories, highest costs and an optional budget.
+- **Manage the list:** search, filter, sort, add, edit, pause, cancel and delete.
+- **Cancel a service:** follow the steps for 18 popular ones.
+- **Get reminded:** 1, 3 or 7 days before a renewal in the app, or through a calendar file (`.ics`) you download.
+- **Switch devices:** your subscriptions are saved to your account, so they come back after you clear the browser or sign in somewhere else.
 
-To look around first, choose "Load sample data" on the empty Overview page. "Remove sample data" deletes the samples and keeps anything you added.
+It has light and dark modes and works on phones and computers.
 
-## Limits
+## Good to know
 
-- Subscriptions added before accounts were required are still in that browser, and move into the account at the first sign-in there.
-- The online copy is not end-to-end encrypted: whoever manages the Firebase project can open it.
+- The demo's data stays in its tab and is gone when you close it.
 - In-app reminders appear only while Montra is open. The calendar file is a copy, so download it again after you change a subscription.
 - Spending figures are estimates from the prices you enter, not payment history.
+- Your account's data is not end-to-end encrypted: whoever manages the Firebase project can open it. See the [privacy policy](https://montra-puce-nine.vercel.app/privacy/) and [terms](https://montra-puce-nine.vercel.app/terms/).
+
+## Run it on your computer
+
+You need Node.js 24.12 or newer.
+
+```
+npm install
+npm run dev
+```
+
+Then open http://localhost:5173. `npm test` runs the tests, and `npm run build` makes the production files in `dist/`.
 
 ## Where things are
 
@@ -35,23 +45,25 @@ Montra uses React, Vite, plain CSS and Firebase.
 
 | Path | What it holds |
 |---|---|
-| `index.html`, `src/landing.jsx`, `src/LandingPage.jsx`, `src/landing.css` | Landing page |
-| `privacy/index.html`, `terms/index.html` | Privacy policy and terms of use. Update them when what Montra stores or shares changes |
-| `app/index.html`, `src/main.jsx`, `src/App.jsx`, `src/pages.jsx` | App |
-| `src/styles.css` | Colours and styles shared by both |
-| `src/lib/store.js` | Reads and writes saved data (`localStorage`, key `subtrack.v1`) |
+| `src/LandingPage.jsx`, `src/Showcase.jsx`, `src/landing.css` | Landing page |
+| `src/App.jsx`, `src/pages.jsx`, `src/Month.jsx`, `src/Wallet.jsx`, `src/InsightsPage.jsx`, `src/Dialogs.jsx` | App |
+| `src/styles.css`, `src/theme.js` | Colours, styles and the light or dark theme, shared by both |
+| `src/lib/store.js` | Reads and writes the data saved in the browser |
 | `src/account.js`, `src/lib/firebase.js`, `src/lib/merge.js` | Signing in, the online copy, and combining copies from several devices |
-| `src/firebase-config.js`, `firestore.rules` | Firebase project settings, and who may read the online copy |
-| `src/lib/data.js`, `src/lib/cancel.js` | Services, categories and cancel steps |
-| `public/start.js` | Runs before the page is drawn: redirects old links and sets the saved theme |
-| `public/logos/` | Service logos |
+| `src/lib/data.js`, `src/lib/cancel.js`, `public/logos/` | Services, cancel steps and logos |
+| `privacy/`, `terms/` | Privacy policy and terms. Update them when what Montra stores or shares changes |
 | `tests/` | Tests |
 
-## Hosting
+## Hosting your own copy
 
-The live site runs on Vercel. `vercel.json` selects the Vite preset and sets the security headers and caching, and `404.html` is shown for unknown addresses. The security headers block inline scripts and files from other sites, except the Google addresses that signing in needs, so put any early script in `public/start.js`.
+The live site runs on Vercel, set up by `vercel.json`. Its security headers block inline scripts and files from other sites, except the Google addresses sign-in needs, so early scripts go in `public/start.js`.
 
-Sign-in uses Firebase Authentication (Google) and Cloud Firestore. It stays hidden until `src/firebase-config.js` is filled in.
+Sign-in uses Firebase Authentication (Google) and Cloud Firestore. For your own copy:
+
+1. Create a Firebase project and put its web settings in `src/firebase-config.js`. These are public by design. If you leave `apiKey` empty, the app works without accounts and saves only in the browser.
+2. Publish `firestore.rules` in the Firebase console. The rules keep each person to their own data.
+3. Limit the web key to your site's addresses in Google Cloud, and add your domain to Firebase's authorized domains.
+4. Change the site address in `index.html`, which the link preview uses. Put your own name and contact details in `privacy/` and `terms/`.
 
 ## Credits
 
