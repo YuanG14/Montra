@@ -49,3 +49,8 @@ test('the landing page and the app are separate pages', () => {
 test('landing page motion never loops', () => {
   assert.doesNotMatch(landingCss, /infinite/);
 });
+
+test('every page sets the saved theme before it is drawn', () => {
+  for (const page of ['index.html', 'app/index.html', '404.html']) assert.match(read(page), /<meta name="theme-color"[\s\S]*<script src="\/start\.js"><\/script>\s*<\/head>/, page);
+  for (const file of ['public/start.js', 'src/theme.js']) for (const t of Object.values(themes)) assert.ok(read(file).includes(t['--bg'] || t.bg), file);
+});

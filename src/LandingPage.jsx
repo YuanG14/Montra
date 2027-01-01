@@ -14,7 +14,7 @@ import { money, today } from './lib/utils.js';
 const APP = '/app/';
 const points = [
   ['No bank connection', <><path d="M4 10l8-5 8 5M6 10v7M10 10v7M4 20h16" /><path d="M15 14l5 5M20 14l-5 5" /></>],
-  ['No sign-up', <><circle cx="10" cy="8" r="4" /><path d="M3 20c0-4 3-6 7-6 1.500 0 2.800.3 3.900.8" /><path d="M16 19l2 2 4-4" /></>],
+  ['No sign-up needed', <><circle cx="10" cy="8" r="4" /><path d="M3 20c0-4 3-6 7-6 1.500 0 2.800.3 3.900.8" /><path d="M16 19l2 2 4-4" /></>],
   ['Stays in your browser', <><rect x="5" y="11" width="14" height="9" rx="2" /><path d="M8 11V8a4 4 0 0 1 8 0v3" /></>]
 ];
 // The HBO Max logo needs a credit beside it, so it is left out here.
@@ -165,6 +165,6 @@ export default function LandingPage() {
       </section>
     </main>
 
-    <footer className="lp-foot"><div className="lp"><b>What you type stays in your browser.</b><span>Example subscriptions. Logos are trademarks of their owners.</span><span>© {now.getFullYear()} Montra</span></div></footer>
+    <footer className="lp-foot"><div className="lp"><b>What you type stays in your browser unless you sign in.</b><span>Example subscriptions. Logos are trademarks of their owners.</span><span>© {now.getFullYear()} Montra</span></div></footer>
   </>;
 }

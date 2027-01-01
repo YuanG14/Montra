@@ -8,23 +8,27 @@ A subscription tracking website where users can view all their subscriptions in 
 
 ## 2. Where we are now
 
-The user chose **design C, "the desk diary"**. Audit findings 6 to 13, 15 to 18, and 20 to 44 are done. Findings 14 and 19 are **not approved**.
+**Newest (2027-01-01): optional Google sign-in with a Firebase backup is built and works with the user's real Firebase project, but is not committed.** See item 33 and "What comes next". 59 of 59 tests pass and the build succeeds.
+
+**Before that (2027-01-01): Montra was prepared for Vercel, and the user deployed it.** Items 1 to 31 are committed (item 31 in `0e113c2`). The user liked the sample data button and the wallet hover, and asked for finishing touches before deployment. Item 32 holds them: done and tested, **not committed**. 54 of 54 tests pass and the build succeeds. The user also asked for **concise code**: compact it wherever nothing is affected.
+
+The user chose **design C, "the desk diary"**. All audit findings are done, including 14 and 19, which the user approved on 2027-01-01.
 
 - **Every page is converted:** Overview, Spending, All subscriptions, Cancel guide, dialogs and the landing page (now with dark mode).
 - **Font changed on 2026-12-31:** the user disliked "the editorial look with underlines". They chose **Figtree** instead of Besley, and bold links that tint on hover instead of underlines. Do not bring back serif type or underlines.
 - 41 of 41 tests pass and the production build succeeds. At 375px, in both themes, all five pages and four dialogs had no sideways scroll, no text under 4.5:1 and no target under 44px. That contrast scan ran before the font change; the colours did not change.
-- Not checked: a full Tab-key run by hand, reduced motion live in the browser (only its CSS rule is tested), pages with no subscriptions, paused or cancelled rows, a filled-in budget, real phones.
-- The page conversions and font change are committed (`0811ac9`). The animations and card tilt (items 15 and 16) are committed (`63d3c51`). The day popup and page slide removal (items 17 and 18) are committed (`75e9643`). Item 19 (popup scroll fix) is committed (`df2c6f1`), and so are items 20 and 21 (landing laptop and phone, icons, back to top; `3f26f7c`). The audit file is committed (`d3f49a2`). The fixes for findings 20, 21, 22, 27 and 29 (item 22) are committed (`4db144a`), and findings 30 to 38 (item 23) are committed (`16f5429`). Findings 39 to 44 and the card hover fix (items 24 and 25) are committed (`296103f`). The two-site split and Loud diary (item 26) are committed (`f93b2b7`). The phone layout (item 27) and the new subscription pop-up (item 28) are committed (`64ba5cd`). Reminders and the calendar file (item 29) are committed (`5e92353`). The wallet hover (item 30) is committed (`780e8d0`). Removing sample data (item 31) is **not committed**. Run `git status` to confirm. The user said the laptop and phone look good; the rest wait for feedback. Do not commit or push without the user's go-ahead.
+- Not checked: a full Tab-key run by hand, reduced motion live in the browser (only its CSS rule is tested), real phones.
+- The page conversions and font change are committed (`0811ac9`). The animations and card tilt (items 15 and 16) are committed (`63d3c51`). The day popup and page slide removal (items 17 and 18) are committed (`75e9643`). Item 19 (popup scroll fix) is committed (`df2c6f1`), and so are items 20 and 21 (landing laptop and phone, icons, back to top; `3f26f7c`). The audit file is committed (`d3f49a2`). The fixes for findings 20, 21, 22, 27 and 29 (item 22) are committed (`4db144a`), and findings 30 to 38 (item 23) are committed (`16f5429`). Findings 39 to 44 and the card hover fix (items 24 and 25) are committed (`296103f`). The two-site split and Loud diary (item 26) are committed (`f93b2b7`). The phone layout (item 27) and the new subscription pop-up (item 28) are committed (`64ba5cd`). Reminders and the calendar file (item 29) are committed (`5e92353`). The wallet hover (item 30) is committed (`780e8d0`). Removing sample data (item 31) is committed (`0e113c2`). Run `git status` to confirm. The user said the laptop and phone look good; the rest wait for feedback. Do not commit or push without the user's go-ahead.
 
 **Montra is now two separate sites, and the Loud diary landing page is built (2026-12-31, committed).**
 
 - `/` is the landing page and only markets Montra. `/app/` is the main website, where people use it. The user asked for this distinction: keep it. Marketing never goes in the app, and the landing page never saves anything.
-- The user chose the full Loud diary with entrance and scroll motion, and approved the drawings as final art. That approved and settled findings 16, 17, 23, 24, 25, 26 and 28. Findings 14 and 19 are still **not approved**.
+- The user chose the full Loud diary with entrance and scroll motion, and approved the drawings as final art. That approved and settled findings 16, 17, 23, 24, 25, 26 and 28.
 - Antislop mode for this work: during. The check is in `anti-slop/gate-loud-diary-2026-12-31.md`.
 - 43 of 43 tests pass and the build succeeds. Checked at 320, 375, 768, 900, 1280 and 1440px across the two themes: no sideways scroll, no target under 44px, no text under 4.5:1.
 - Not checked: the reduced-motion setting switched on in a real system (only its fallback state), Firefox and Safari, real phones.
 - **User's feedback:** the landing page looks nice; next, make the phone version more consistent and good-looking. That is done (item 27), and the user said it is better now. They then asked for a less clunky "Add a subscription" pop-up on web and mobile: done (item 28), and the user said it looks better.
-- **Latest work:** the user asked how to set up notifications and chose "In-app plus calendar". Built (item 29) and committed; the user said it is good. They then asked for a better wallet hover on web and mobile: done (item 30) and committed, no feedback yet. They then asked for a way to delete the sample data: done (item 31), **not committed, waiting for their feedback**. 53 of 53 tests pass and the build succeeds.
+- **Latest work:** the user asked how to set up notifications and chose "In-app plus calendar". Built (item 29) and committed; the user said it is good. They then asked for a better wallet hover on web and mobile: done (item 30), and the user said it is good. They then asked for a way to delete the sample data: done (item 31), and the user said it is good.
 
 **Audit 003 is finished.** Findings 30 to 44 in `anti-slop/audit-003-2026-12-31.md` are all fixed and checked. The user approved 39 to 44 on 2026-12-31.
 
@@ -34,8 +38,11 @@ The user chose **design C, "the desk diary"**. Audit findings 6 to 13, 15 to 18,
 |---|---|
 | `src/styles.css` | All styles. Colour tokens at the top, then header, month, band, cancel steps, lists, Spending, dialogs, phone rules, wallet. Loaded by both sites |
 | `src/fonts/` | Figtree files and their open licence (`OFL.txt`) |
-| `index.html`, `src/landing.jsx` | Entry of the landing page. The small script in `index.html` sends old `/#/…` links to the app |
+| `index.html`, `src/landing.jsx` | Entry of the landing page. |
 | `app/index.html`, `src/main.jsx` | Entry of the app |
+| `public/start.js` | Runs before either page is drawn: sends old links to the app and sets the saved theme |
+| `404.html`, `vercel.json` | Page for unknown addresses; Vercel build, security headers and caching |
+| `public/icon.svg`, `public/apple-touch-icon.png` | The letter M icon the user chose |
 | `src/LandingPage.jsx` | The landing page: hero, `MonthSection`, `WalletSection`, `CancelSection`, logo wall, tear-off leaf |
 | `src/landing.css` | Styles only the landing page uses, including the laptop and phone |
 | `src/art.jsx` | The clock, scissors and wallet drawings, with separate moving parts |
@@ -55,6 +62,9 @@ The user chose **design C, "the desk diary"**. Audit findings 6 to 13, 15 to 18,
 | `src/motion.jsx` | Shared motion: `useSeen`, `useScrolled`, `useRolling`, `Amount`, `transition()`, `turnLeaf()` |
 | `src/Wallet.jsx` | The wallet, including `tilt()` for the card lean |
 | `tests/design.test.js` | Contrast of every colour pair in both modes, 44px targets, 16px fields, reduced motion, no outside fonts |
+| `src/account.js`, `src/AccountDialog.jsx` | Signing in and backing up; the account window |
+| `src/lib/firebase.js`, `src/lib/merge.js`, `src/firebase-config.js`, `firestore.rules` | Firebase calls, combining copies, project settings, access rules |
+| `tests/account.test.js` | Tests for backup, merging, sign-out, rules and headers |
 | `tests/samples.test.js` | Tests for removing sample data |
 | `tests/month-summary.test.js` | Tests for the month sentence |
 
@@ -99,6 +109,8 @@ The user chose **design C, "the desk diary"**. Audit findings 6 to 13, 15 to 18,
 29. **Reminders and calendar file (the user approved this plan):** the Add and Edit pop-up has "Remind me before it renews": Off, 1, 3 or 7 days. It is saved as `remind` on the subscription only when picked (0 is off); otherwise the usual timing from Settings applies, with at least 7 days for trials and yearly plans. Ticking or unticking the trial box clears the pick. The Reminders pop-up has the new look, groups "Today" and "Next 7 days", and focuses its heading after a dismiss. The usual timing is now set only in Settings, which otherwise keeps its old look. "Download calendar file" makes `montra-renewals.ics` in the browser: one repeating event per active subscription, alerts at 9 in the morning, a separate event for a trial's end, and no notes or cancel links. Month-end dates use a special repeat rule so short months are not skipped. Events keep the same ID in every download, so some calendars can update them, but events of cancelled subscriptions must be deleted by hand. Checks and gaps: `anti-slop/gate-reminders-2026-12-31.md`.
 30. **Wallet hover (the user disliked the old one):** the front used to swing out like a door, which showed a plain brown slab and was cut off on phones. Now the closed wallet lifts 5px, its two cards slide up and fan out, a soft light follows the mouse on the leather, and the "Open wallet" pill turns cream. Pressing pushes the leather down 2px while the cards stay up. On touch screens the cards also rise once when the wallet scrolls into view, and never again on that visit. Keyboard focus raises the cards too. The button itself never moves, so the mouse cannot lose it. Reduced motion keeps only the pill colour change. Checked at 320, 375 and 1280px, in light mode and, at 320px, dark mode. Not checked: a real phone, Safari and Firefox.
 31. **Remove sample data (the user asked for it):** samples are saved with `sample: true` through `store.addSamples()`. While any exist, a strip at the top of every app page says so and has "Remove sample data" (one click, no confirmation). It removes only samples: subscriptions the user added stay, and saving the edit form on a sample sets `sample: false`, so it counts as theirs. A paused or cancelled sample is still a sample. Removing also saves `settings.offerSamples: false`, which hides "Load sample data" on the empty page for good; there is no button to bring it back. Samples loaded before this change carry no mark; `markOldSamples()` in `src/lib/samples.js` adds it when all six are still there with their original prices and dates. Otherwise they must be deleted one by one.
+32. **Ready for Vercel (the user chose Vercel and the letter M icon, and approved findings 14 and 19):** `public/start.js` sets the saved theme before the page is drawn, and `useTheme()` does nothing until settings load, so dark mode no longer flashes light. The browser bar colour follows the theme. Added the icon, link-preview text, a no-JavaScript message, `404.html` and `vercel.json`. The old `js/` and `css/` folders and 13 checklists were deleted, and the README was rewritten. Checked on the production build with the `vercel.json` headers, at 375 and 1280px: redirect, theme switch, calendar download, adding a subscription, Escape, 404, empty pages, paused, cancelled, trial and over-budget rows. No security policy violations, sideways scroll, low contrast or small targets. Not checked: Vercel itself, and the flash by eye on a slow connection.
+33. **Accounts (the user asked for subscriptions to survive clearing the browser, then chose Firebase, Google sign-in, and optional):** localStorage stays the working copy. Signed-in users also get one Firestore document, `users/{uid}`, holding all their data as text (`json`) and `updatedAt`. Every subscription and setting carries the time of its last change, deletions are remembered, and `src/lib/merge.js` combines copies inside a transaction, so a cleared browser or second device never overwrites the backup. Copies run on load, after each change, when the tab is shown again and when back online. Samples are never uploaded. Signing out removes subscriptions from the browser (only once they are backed up); deleting the account removes the online copy and keeps the browser's. A browser holding one account's data refuses a different account. Places to sign in: the empty Overview page, a strip once someone has their own subscription ("Not now" hides it for good), and Settings. Landing wording became "No sign-up needed" and "unless you sign in". Everything about signing in is hidden while `apiKey` in `src/firebase-config.js` is empty. Checked in the browser with a stand-in for Firebase: sign in, clear, restore, blocked and closed pop-up, offline, expired, wrong account, sign out, delete, at 320 and 375px, plus Settings at 1280px. Then checked with the real Firebase project and Google account (see "What comes next", item 1). Known effect: if someone re-adds a subscription after clearing and then signs in, it appears twice.
 
 ## 5. What failed
 
@@ -126,19 +138,19 @@ No change made so far has failed. Things that cost time:
 
 ## 6. What comes next
 
-1. Get the user's feedback on removing sample data (item 31) and the wallet hover (item 30), then ask before committing item 31. Settings, How to cancel and Delete keep their old look; ask before changing them.
-2. Not checked: importing `montra-renewals.ics` into a real calendar (Google, Apple, Outlook), above all the month-end repeat rule and the alert times. Ask the user to try it on their phone.
-3. Get the user's feedback on the landing icons, logo wall and tear-off leaf, the back to top button, the day popup and the animations. They already said the laptop and phone look good.
-4. Ask before committing this handoff and any later work.
-5. Check what section 2 lists as not checked, using test data at `http://[::1]:5174` so the user's saved data is not changed.
-6. Ask separately before findings 14 or 19. Finding 14 (a light flash in dark mode) affects both sites. `src/pages/ImportPage.jsx` is unlinked; leave it.
+1. Done on 2027-01-01: Firebase project `montra-75175` works. On the production build with the `vercel.json` headers, the user signed in with Google, everything was cleared, and after signing in again the test subscription came back. Deleting it also reached the online copy. Not checked: sign-in on the live site, on a real phone, in Safari and Firefox.
+2. Ask before committing, then before pushing. Nothing since `0468ef2` is committed: item 32, item 33, the README (final form; the user does not want a "Run it" section) and this file. The live site https://montra-puce-nine.vercel.app therefore lacks the icon, 404 page, security headers and dark-mode flash fix. After the push, check it: `/`, `/app/`, `/app`, an unknown address, the headers, sign-in, and a real phone.
+3. Data saved at localhost does not move to the live address. Remind the user.
+4. Once the live address is known, offer a link-preview picture (`og:image` needs the full address) and ask before making it.
+5. Ask the user to import `montra-renewals.ics` into a real calendar, above all to check the month-end repeat rule and the alert times.
+6. Settings, How to cancel and Delete keep their old look; ask before changing them. `assets/logos/README.txt` belongs to the old app and was not in finding 19; ask before deleting it. `src/pages/ImportPage.jsx` is unlinked; leave it.
 
 For later UI work, load the matching skill before starting. The GSAP skills do not apply: Montra does not use that library.
 
 Ideas suggested to the user but **not approved**; ask before building any:
 
 - Download and restore a backup file, since data lives in one browser
-- Accounts, sync and email reminders (needs a server)
+- Email reminders (needs a server)
 - Card states: due ribbon, trial countdown, a cancelled card cut in half
 - Card backs with details, price increase history, shared plans, a "still using this?" check-in, a year-end recap
 
@@ -146,13 +158,12 @@ Lessons from the variations: keep big headline words readable when a drawing rep
 
 ## 7. Architecture
 
-- React 18 and Vite 5, plain CSS, no other runtime libraries. `npm run dev`, `npm test`, `npm run build`.
+- React 18 and Vite 5, plain CSS, and Firebase (Auth and Firestore Lite), which is downloaded only by people who sign in or open the sign-in window. `npm run dev`, `npm test`, `npm run build`.
 - Two Vite entry pages, `index.html` (landing, `/`) and `app/index.html` (app, `/app/`), set in `vite.config.js`. They share one address, so the app keeps its saved data. The landing page only reads the saved theme.
 - Hash routes in `src/App.jsx`, all under `/app/`: `#/overview`, `#/cards`, `#/guide`, `#/calendar` (Overview, at the month), `#/wallet` (Overview, at the wallet), `#/insights` (called Spending in the menu).
-- `src/lib/store.js` is the only data layer. It is async on purpose so a backend can replace it later. Data is in localStorage under `subtrack.v1`; do not rename that key.
+- `src/lib/store.js` is the only code that changes saved data. `src/account.js` (`useAccount`) copies it online through `src/lib/firebase.js`, the only file that talks to Firebase. Data is in localStorage under `subtrack.v1`; do not rename that key.
 - Wallet: `layout()` works out every position from the available width, inline styles apply them, and CSS transitions do the motion. Closed, open and resized states all go through it.
 - CSV import code remains in `src/lib/import` and `src/pages/ImportPage.jsx`, but the feature was removed on purpose and is not linked. Do not bring it back unasked.
-- The root `js/` and `css/` folders are an older version of the app; the live code is in `src/`.
 
 ## 8. Design
 
@@ -181,9 +192,11 @@ Lessons from the variations: keep big headline words readable when a drawing rep
 
 ## 9. Security
 
-- No server, accounts or bank connections. All data stays in the user's browser, and clearing site data erases it.
+- `vercel.json` sets a strict Content-Security-Policy: only files from the site itself, plus the Google addresses sign-in needs. Inline `<script>` blocks, outside scripts and framing are blocked, so put early scripts in `public/start.js`.
+- No bank connections. Without signing in, all data stays in the browser. With it, a copy is in Firestore, readable by its owner and by whoever manages the Firebase project; the sign-in window says so.
+- `firestore.rules` is what protects the online copies. It must be published in the Firebase console, and the database must never be left in test mode.
+- The Firebase web config (including its `apiKey`) is public by design. Service account keys are not: never add one.
 - No passwords, API keys or tokens exist in the project. Keep them out of the code and this file.
 - Logos are local files shown through `<img>`. Check any new SVG for scripts or outside links before adding it.
 - Cancel links that users paste go through `safeUrl` in `src/lib/cancel.js`. Keep using it for links.
 - Logos are trademarks of their owners; check brand rules before a public launch.
-- Accounts or sync would need proper sign-in, encrypted connections and per-user access checks, planned before building.

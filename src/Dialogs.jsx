@@ -9,19 +9,23 @@ import { calendarFile } from './lib/ics.js';
 const reveal = el => { if (el) el.scrollIntoView({ block: 'nearest' }); };
 
 // `problem` is a failed save. It shows in here because the page behind an open dialog is covered.
-function Modal({ onClose, problem, children, ...rest }) {
+export function Modal({ onClose, problem, children, ...rest }) {
   const r = useRef();
   // The buttons remove the dialog without closing it, so the browser doesn't hand focus back by itself.
   useEffect(() => {
     const from = document.activeElement;
     r.current.showModal();
     // A deleted row takes its button with it, so focus goes to the page heading instead.
-    return () => (from.isConnected ? from : document.querySelector('main h1'))?.focus({ preventScroll: true });
+    return () => {
+      const heading = document.querySelector('main h1');
+      if (heading) heading.tabIndex = -1;
+      (from.isConnected ? from : heading)?.focus({ preventScroll: true });
+    };
   }, []);
   return <dialog ref={r} onClose={onClose} {...rest}>{children}{problem && <p className="form-error" role="alert" ref={reveal}>{problem}</p>}</dialog>;
 }
 
-const DialogHead = ({ id, heading, onClose, children }) => (
+export const DialogHead = ({ id, heading, onClose, children }) => (
   <header>
     <h2 id={id} ref={heading} tabIndex={-1}>{children}</h2>
     <button type="button" className="ib" aria-label="Close" onClick={onClose}><Icon><path d="M6 6l12 12M18 6L6 18" /></Icon></button>
@@ -119,7 +123,7 @@ export function FormDialog({ sub, cur, remind, onSave, onClose, problem }) {
   );
 }
 
-export function SettingsDialog({ set, onSave, onClose, problem }) {
+export function SettingsDialog({ set, account, onAccount, onSave, onClose, problem }) {
   const [v, setV] = useState(set);
   const on = k => e => setV({ ...v, [k]: e.target.value });
   const systemDark = typeof window !== 'undefined' && window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
@@ -140,6 +144,7 @@ export function SettingsDialog({ set, onSave, onClose, problem }) {
           <select value={v.remind} onChange={on('remind')} aria-describedby="remind-hint">{TIMINGS.map(n => <option key={n} value={n}>{daysBefore(n)} before renewal</option>)}</select>
         </label>
         <p id="remind-hint" className="settings-hint mu sm">Free trials and yearly plans get at least 7 days. To change one subscription, edit it.</p>
+        {onAccount && <div className="account-setting"><div><b>Account</b><p className="settings-hint mu sm">{account.email ? `Signed in as ${account.email}` : 'Sign in to get your subscriptions back after clearing this browser.'}</p></div><button type="button" className="btn ghost sm-btn" onClick={onAccount}>{account.email ? 'Manage account' : 'Sign in'}</button></div>}
         <div className="acts"><button type="button" className="btn ghost" onClick={onClose}>Cancel</button><button className="btn">Save settings</button></div>
       </form>
     </Modal>

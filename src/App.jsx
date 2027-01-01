@@ -7,6 +7,8 @@ import { Overview, Cards, GuidePage } from './pages.jsx';
 import InsightsPage from './InsightsPage.jsx';
 import { useTheme } from './theme.js';
 import { dueSoon } from './lib/reminders.js';
+import { canSignIn, useAccount } from './account.js';
+import AccountDialog from './AccountDialog.jsx';
 import { FormDialog, SettingsDialog, RemindersDialog, CancelDialog, DeleteDialog } from './Dialogs.jsx';
 
 const viewOf = hash => ({ '#/cards': 'cards', '#/guide': 'guide', '#/insights': 'insights' })[hash] || 'overview';
@@ -37,12 +39,13 @@ export default function App() {
     }
     setReady(true);
   };
+  const account = useAccount(refresh);
   // Runs a change, reloads, and reports whether it was saved.
   const change = async (fn, done) => {
     const failed = await attempt(fn);
     setProblem('');
     await refresh();
-    if (failed) setProblem(failed); else if (done) toast(done);
+    if (failed) setProblem(failed); else { account.sync(); if (done) toast(done); }
     return !failed;
   };
   const show = d => { setProblem(''); setDlg(d); };
@@ -81,6 +84,8 @@ export default function App() {
     add: () => show({ t: 'form' }),
     edit: id => show({ t: 'form', id }),
     settings: () => show({ t: 'settings' }),
+    account: canSignIn ? () => show({ t: 'account' }) : undefined,
+    signIn: canSignIn && !account.email ? () => show({ t: 'account' }) : undefined,
     reminders: () => show({ t: 'reminders' }),
     cancel: id => show({ t: 'cancel', id }),
     guide: name => show({ t: 'cancel', name }),
@@ -130,12 +135,15 @@ export default function App() {
       <div className="wrap notices">
         {damaged && <div className="notice" role="alert"><p><b>Your saved data couldn’t be read, so Montra started empty.</b> Nothing was erased: a copy is kept in this browser’s storage as “{damaged}”.</p><button className="btn ghost sm-btn" onClick={() => setDamaged(null)}>Dismiss</button></div>}
         {subs.some(s => s.sample) && <div className="notice samples"><p><b>You’re trying Montra with sample data.</b> Removing it keeps every subscription you added or edited.</p><button className="btn ghost sm-btn" onClick={A.removeSamples}>Remove sample data</button></div>}
+        {account.email && !dlg && (account.state === 'failed' || account.state === 'expired') && <div className="notice" role="status"><p><b>Your latest changes aren’t backed up.</b> {account.state === 'failed' ? 'They are saved in this browser. Montra tries again when you’re back online.' : 'Google signed you out, so sign in again.'}</p><button className="btn ghost sm-btn" onClick={account.state === 'failed' ? account.sync : A.account}>{account.state === 'failed' ? 'Back up now' : 'Sign in'}</button></div>}
+        {A.signIn && set.offerSignIn !== false && subs.some(s => !s.sample) && <div className="notice samples"><p><b>Your subscriptions are saved in this browser only.</b> Clearing it erases them, unless you sign in to keep a copy.</p><div className="racts"><button className="btn ghost sm-btn" onClick={() => change(() => store.setSettings({ offerSignIn: false }))}>Not now</button><button className="btn sm-btn" onClick={A.signIn}>Sign in</button></div></div>}
         {problem && !dlg && <div className="notice" role="alert"><p>{problem}</p><button className="btn ghost sm-btn" onClick={() => setProblem('')}>Dismiss</button></div>}
       </div>
       <main className={view === 'overview' ? undefined : 'wrap'}>{ready && (view === 'cards' ? <Cards subs={subs} set={set} f={f} setF={setF} A={A} /> : view === 'guide' ? <GuidePage subs={subs} A={A} /> : view === 'insights' ? <InsightsPage subs={subs} set={set} A={A} /> : <Overview subs={subs} set={set} A={A} />)}</main>
-      <footer className="site-foot"><b>Montra</b><span>Your data stays in this browser.</span><span>Logos are trademarks of their owners.</span><a href="/">About Montra</a></footer>
+      <footer className="site-foot"><b>Montra</b><span>{account.email ? `Signed in as ${account.email}` : 'Your data stays in this browser.'}</span><span>Logos are trademarks of their owners.</span><a href="/">About Montra</a></footer>
       {dlg && dlg.t === 'form' && <FormDialog key={dlg.id || 'new'} sub={dlg.id ? subs.find(s => s.id === dlg.id) : null} cur={set.currency} remind={set.remind} onSave={A.save} onClose={close} problem={problem} />}
-      {dlg && dlg.t === 'settings' && <SettingsDialog set={set} onSave={A.saveSettings} onClose={close} problem={problem} />}
+      {dlg && dlg.t === 'settings' && <SettingsDialog set={set} account={account} onAccount={A.account} onSave={A.saveSettings} onClose={close} problem={problem} />}
+      {dlg && dlg.t === 'account' && <AccountDialog account={account} toast={toast} onClose={close} />}
       {dlg && dlg.t === 'reminders' && <RemindersDialog items={items} subs={subs} set={set} A={A} onClose={close} problem={problem} />}
       {dlg && dlg.t === 'delete' && <DeleteDialog sub={dlg.sub} onDelete={A.remove} onClose={close} problem={problem} />}
       {dlg && dlg.t === 'cancel' && <CancelDialog key={dlg.id || dlg.name} sub={dlg.id ? subs.find(s => s.id === dlg.id) : null} name={dlg.name} A={A} onClose={close} problem={problem} />}

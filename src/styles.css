@@ -64,6 +64,7 @@ button:disabled{opacity:.55;cursor:not-allowed}
 .sm-btn{padding-inline:14px;font-size:15px}
 .text-action{display:inline-flex;align-items:center;min-height:44px;margin-inline:-10px;padding:0 10px;border:0;border-radius:4px;background:none;font-weight:700}
 .text-action:hover{background:var(--tint)}
+.wrap.not-found{padding-block:18vh}.not-found p{max-width:46ch;margin-top:20px}.not-found .btn{margin-right:24px}
 .pill{display:inline-block;padding:2px 9px;border-radius:4px;font-size:14px;font-weight:600;white-space:nowrap;background:var(--acs)}
 .red{background:var(--bad-bg);color:var(--bad)}.amb{background:var(--amb-bg);color:var(--amb)}.grn{background:var(--good-bg);color:var(--good)}
 .tile{position:relative;flex:none;display:grid;place-items:center;overflow:hidden;width:40px;height:40px;border-radius:8px;font-size:18px;font-weight:700}
@@ -72,6 +73,7 @@ button:disabled{opacity:.55;cursor:not-allowed}
 .notice{display:flex;align-items:center;justify-content:space-between;gap:16px;margin-bottom:20px;padding:12px 16px;border-radius:6px;background:var(--bad-bg);color:var(--bad)}
 .notice p{min-width:0;overflow-wrap:anywhere}.notice .btn{flex:none;color:inherit;border-color:currentColor}
 .notice.samples{background:var(--card);color:var(--tx)}
+.notice .btn:not(.ghost){border-color:var(--ac);color:var(--on-ac)}
 .wrap.notices{padding-block:0}
 .empty{max-width:640px;margin:0 auto;padding:12vh 24px 16vh;text-align:center}
 .empty h1{font-size:clamp(38px,6vw,60px)}.empty p{margin:20px 0 28px;font-size:19px}
@@ -207,6 +209,9 @@ dialog .acts{justify-content:flex-end}
 .to-calendar p{margin:6px 0 14px;font-size:15px}
 .to-calendar .saved{margin:0}.to-calendar .saved:not(:empty){margin-top:12px}
 .steps{margin:18px 0;padding-left:26px}.steps li{margin:10px 0;padding-left:6px}
+.account-setting{display:flex;align-items:center;justify-content:space-between;gap:18px;margin-top:16px;padding-top:16px;border-top:1px solid var(--bd)}.account-setting div{min-width:0;overflow-wrap:anywhere}.account-setting .btn{flex:none}
+.account .form-body{padding-bottom:20px}.account p{margin:0 0 14px;overflow-wrap:anywhere}.account .acts{justify-content:flex-start;margin:0 0 18px}
+.empty .returning{margin:28px 0 0;font-size:17px}
 .appearance-setting{display:flex;align-items:center;justify-content:space-between;gap:18px;padding:16px 0;border-bottom:1px solid var(--bd)}
 .switch-control{position:relative;width:56px;height:44px;flex:none;padding:0;border:0;background:none}
 .switch-control:before{content:"";position:absolute;inset:7px 0;border-radius:15px;background:var(--mu)}
