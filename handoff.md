@@ -8,7 +8,7 @@ A subscription tracking website where users can view all their subscriptions in 
 
 ## 2. Where we are now
 
-**Newest (2027-01-01): an account is now required, with a demo for people who want to look first. NOT committed or live yet** (see items 34 to 36). 60 of 60 tests pass and the build succeeds. The user also confirmed that sign-in works on the live site, limited the Firebase key to Montra's addresses, and had a "Secrets and API keys" rule added to their global `CLAUDE.md`.
+**Newest (2027-01-01): an account is now required, with a demo for people who want to look first. Committed in `b21e2f1` and live** (see items 34 to 36). 60 of 60 tests pass and the build succeeds. The user also confirmed that sign-in works on the live site, limited the Firebase key to Montra's addresses, and had a "Secrets and API keys" rule added to their global `CLAUDE.md`.
 
 **Before that (2027-01-01): optional Google sign-in with a Firebase backup is built, works with the user's real Firebase project, and is live.** The user committed and pushed everything themselves in `2ce79f5`, and https://montra-puce-nine.vercel.app runs it. See item 33 and "What comes next". 59 of 59 tests pass and the build succeeds.
 
@@ -115,18 +115,20 @@ The user chose **design C, "the desk diary"**. All audit findings are done, incl
 32. **Ready for Vercel (the user chose Vercel and the letter M icon, and approved findings 14 and 19):** `public/start.js` sets the saved theme before the page is drawn, and `useTheme()` does nothing until settings load, so dark mode no longer flashes light. The browser bar colour follows the theme. Added the icon, link-preview text, a no-JavaScript message, `404.html` and `vercel.json`. The old `js/` and `css/` folders and 13 checklists were deleted, and the README was rewritten. Checked on the production build with the `vercel.json` headers, at 375 and 1280px: redirect, theme switch, calendar download, adding a subscription, Escape, 404, empty pages, paused, cancelled, trial and over-budget rows. No security policy violations, sideways scroll, low contrast or small targets. Not checked: Vercel itself, and the flash by eye on a slow connection.
 33. **Accounts (the user asked for subscriptions to survive clearing the browser, then chose Firebase, Google sign-in, and optional):** localStorage stays the working copy. Signed-in users also get one Firestore document, `users/{uid}`, holding all their data as text (`json`) and `updatedAt`. Every subscription and setting carries the time of its last change, deletions are remembered, and `src/lib/merge.js` combines copies inside a transaction, so a cleared browser or second device never overwrites the backup. Copies run on load, after each change, when the tab is shown again and when back online. Samples are never uploaded. Signing out removes subscriptions from the browser (only once they are backed up); deleting the account removes the online copy and keeps the browser's. A browser holding one account's data refuses a different account. Places to sign in: the empty Overview page, a strip once someone has their own subscription ("Not now" hides it for good), and Settings. Landing wording became "No sign-up needed" and "unless you sign in". Everything about signing in is hidden while `apiKey` in `src/firebase-config.js` is empty. Checked in the browser with a stand-in for Firebase: sign in, clear, restore, blocked and closed pop-up, offline, expired, wrong account, sign out, delete, at 320 and 375px, plus Settings at 1280px. Then checked with the real Firebase project and Google account (see "What comes next", item 1). Known effect: if someone re-adds a subscription after clearing and then signs in, it appears twice.
 
-34. **Account required, sign-in on the landing page, and a demo (user request, replaces "optional" in item 33; uncommitted):**
+34. **Account required, sign-in on the landing page, and a demo (user request, replaces "optional" in item 33; committed in `b21e2f1`):**
     - `/app/` shows `SignInPage` until someone signs in (`locked` in `src/App.jsx`). If `apiKey` is empty, the app opens without it.
     - The landing page opens the same sign-in dialog ("Sign in" in the header, also on phones, and "Create your account"), then goes to `/app/`. Signed-in visitors see "Open Montra". On phones the header's section links are hidden to make room.
     - `/app/?demo` is the real app with six samples. Its data is in `sessionStorage` (`demo` and `box()` in `src/lib/store.js`), so it never mixes with an account and goes away with the tab. Signed-out visitors reach the cancel guide through the demo.
     - Subscriptions saved in a browser before this change are kept, mentioned on the sign-in page, and added to the account at the first sign-in there.
     - Deleting an account now also clears this browser's copy; before, it stayed.
     - Removed: "Your data stays in this browser.", the "saved in this browser only" strip and the "Used Montra before?" line.
-    - Checked with a stand-in for Google at 320, 375 and 1280px: blocked pop-up, sign in, older data moved, sign out, sign back in, delete, demo, no sideways scroll. Not checked with the real Google window after this change, nor on a real phone.
+    - Checked with a stand-in for Google at 320, 375 and 1280px: blocked pop-up, sign in, older data moved, sign out, sign back in, delete, demo, no sideways scroll. The user confirmed that real Google sign-in works after this change. Not checked on a real phone.
 
-35. **Exit demo (the user asked for it; uncommitted):** the footer's "About Montra" was too far down, so `/app/?demo` has a thin bar (`.top-bar`) that stays at the top while scrolling: "Exit demo" goes to the landing page, and "Create your account" (or "Open my account") moved there from the demo notice. What was tried is still there on returning in the same tab. The bar never shows outside the demo. Checked at 320 and 1280px, by keyboard, in light and dark mode.
+35. **Exit demo (the user asked for it; committed in `b21e2f1`):** the footer's "About Montra" was too far down, so `/app/?demo` has a thin bar (`.top-bar`) that stays at the top while scrolling: "Exit demo" goes to the landing page, and "Create your account" (or "Open my account") moved there from the demo notice. What was tried is still there on returning in the same tab. The bar never shows outside the demo. Checked at 320 and 1280px, by keyboard, in light and dark mode.
 
-36. **Privacy policy and terms (the user asked for them; uncommitted):** `/privacy/` and `/terms/` are plain HTML pages using `src/styles.css` (`.legal`) and `start.js`. A "Back" button stays at the top (`.top-bar`); `public/back.js` returns to the previous Montra page, or the home page if the page was opened directly. They name the user and their Gmail address, which the user chose to publish, and Philippine law. Both are linked from the landing footer, the app footer and the sign-in window ("By continuing, you agree…"). Every statement matches the code on 2027-01-01, so update the page and its date whenever Montra stores or shares something new (analytics, email reminders, a new provider). They promise that important changes are announced in Montra first; no announcement feature exists yet. Not reviewed by a lawyer. Checked at 320 and 1280px; lowest contrast 6.09:1.
+36. **Privacy policy and terms (the user asked for them; committed in `b21e2f1`):** `/privacy/` and `/terms/` are plain HTML pages using `src/styles.css` (`.legal`) and `start.js`. A "Back" button stays at the top (`.top-bar`); `public/back.js` returns to the previous Montra page, or the home page if the page was opened directly. They name the user and their Gmail address, which the user chose to publish, and Philippine law. Both are linked from the landing footer, the app footer and the sign-in window ("By continuing, you agree…"). Every statement matches the code on 2027-01-01, so update the page and its date whenever Montra stores or shares something new (analytics, email reminders, a new provider). They promise that important changes are announced in Montra first; no announcement feature exists yet. Not reviewed by a lawyer. Checked at 320 and 1280px; lowest contrast 6.09:1.
+
+37. **Link-preview picture (the user approved the draft; uncommitted):** `public/link-preview.png` (1200 x 630) repeats the landing headline and drawings, with a large wallet and a navy strip. It has no service logos on purpose. Only the landing page's `index.html` points to it, by full address, so update `og:url` and `og:image` if the domain changes. It is a fixed picture: redraw it if the headline or art changes. Contrast 11.4:1 and 14.7:1. Not tested in real chat apps.
 
 ## 5. What failed
 
@@ -154,10 +156,10 @@ No change made so far has failed. Things that cost time:
 
 ## 6. What comes next
 
-1. Items 34 to 36 are uncommitted, along with this file. Ask the user to try it with real Google sign-in at `http://localhost:5173` (the key only accepts that port), then give them the commands: the user commits and pushes themselves, never Claude. Pushing makes it live. Safari, Firefox and real phones are still unchecked.
-2. Ask the user to read the privacy policy and terms (item 36) before pushing, because they make promises in the user's name.
+1. Only item 37 and this file are waiting to be committed. Safari, Firefox and real phones are still unchecked.
+2. Ask the user whether they read the privacy policy and terms (item 36), which are now public and make promises in their name.
 3. Subscriptions saved at localhost reach the live site only if the user signs in with the same account in both places. Remind the user.
-4. The live address is known now, so offer a link-preview picture (`og:image` needs the full address) and ask before making it.
+4. The link-preview picture (item 37) is uncommitted. After the user pushes, check that `/link-preview.png` loads on the live site and ask them to paste the link in Messenger or Facebook.
 5. Ask the user to import `montra-renewals.ics` into a real calendar, above all to check the month-end repeat rule and the alert times.
 6. Settings, How to cancel and Delete keep their old look; ask before changing them. `assets/logos/README.txt` belongs to the old app and was not in finding 19; ask before deleting it. `src/pages/ImportPage.jsx` is unlinked; leave it.
 
@@ -172,7 +174,9 @@ Ideas suggested to the user but **not approved**; ask before building any:
 
 Lessons from the variations: keep big headline words readable when a drawing replaces a letter (only O became the clock), and check the "off" states for contrast as well as the normal ones.
 
-Checked on the live site on 2027-01-01: `/` and `/app/` load, `/app` redirects to `/app/`, the icon, `start.js` and security headers are served, and an unknown address shows Montra's own 404 page.
+Checked again on 2027-01-01 after the `b21e2f1` push: the live pages and their script and style file names match a local build of that commit, the demo and `/app/` load without console errors, and signed-out Firestore reads get 403. A signed-in visit took about 4 seconds to show the subscriptions.
+
+Checked on the live site earlier on 2027-01-01: `/` and `/app/` load, `/app` redirects to `/app/`, the icon, `start.js` and security headers are served, and an unknown address shows Montra's own 404 page.
 
 ## 7. Architecture
 
